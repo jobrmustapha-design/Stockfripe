@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/calcul/presentation/calcul_page.dart';
 import '../../features/dashboard/presentation/dashboard_page.dart';
 import '../../features/reglages/presentation/reglages_page.dart';
+import '../../features/stock/presentation/article_form_page.dart';
 import '../../features/stock/presentation/stock_page.dart';
 import '../../features/ventes/presentation/ventes_page.dart';
 import 'coquille_navigation.dart';
@@ -34,6 +35,22 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/stock',
                 name: 'stock',
                 builder: (context, state) => const StockPage(),
+                routes: [
+                  GoRoute(
+                    path: 'nouveau',
+                    name: 'stock-nouveau',
+                    builder: (context, state) => ArticleFormPage(
+                      prefill: state.uri.queryParameters,
+                    ),
+                  ),
+                  GoRoute(
+                    path: ':id/modifier',
+                    name: 'stock-modifier',
+                    builder: (context, state) => ArticleFormPage(
+                      articleId: int.parse(state.pathParameters['id']!),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

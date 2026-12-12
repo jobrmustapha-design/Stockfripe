@@ -1,0 +1,250 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+part 'database.g.dart';
+
+/// Statuts possibles d'un article du stock.
+enum StatutArticle {
+  enStock('en_stock', 'En stock'),
+  enVente('en_vente', 'En vente'),
+  vendu('vendu', 'Vendu');
+
+  const StatutArticle(this.code, this.libelle);
+
+  /// Valeur stockée en base.
+  final String code;
+
+  /// Libellé affiché en français.
+  final String libelle;
+
+  static StatutArticle depuisCode(String code) => StatutArticle.values
+      .firstWhere((s) => s.code == code, orElse: () => StatutArticle.enStock);
+}
+
+/// Articles du stock.
+class Articles extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get nom => text()();
+  TextColumn get categorie => text().withDefault(const Constant('Divers'))();
+  DateTimeColumn get dateAchat => dateTime()();
+  RealColumn get prixAchat => real()();
+  TextColumn get lieuAchat => text().withDefault(const Constant(''))();
+  TextColumn get statut =>
+      text().withDefault(Constant(StatutArticle.enStock.code))();
+  RealColumn get prixVenteVise => real().nullable()();
+  RealColumn get fraisEnvoiEstime => real().withDefault(const Constant(0))();
+  RealColumn get autresFrais => real().withDefault(const Constant(0))();
+  TextColumn get plateforme => text().withDefault(const Constant(''))();
+  TextColumn get photoPath => text().nullable()();
+  DateTimeColumn get creeLe => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// Ventes réalisées : une vente par article vendu.
+class Ventes extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get articleId =>
+      integer().unique().references(Articles, #id, onDelete: KeyAction.cascade)();
+  RealColumn get prixReel => real()();
+  DateTimeColumn get dateVente => dateTime()();
+  RealColumn get fraisReels => real().withDefault(const Constant(0))();
+  TextColumn get plateforme => text().withDefault(const Constant(''))();
+}
+
+/// Profils de frais par plateforme (modifiables, persistés).
+class ProfilsFraisTable extends Table {
+  TextColumn get plateforme => text()();
+  RealColumn get pourcentage => real()();
+  RealColumn get fixe => real()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {plateforme};
+}
+
+/// Base de données locale StockFripe (Drift / SQLite).
+///
+/// Les données restent sur l'appareil : aucun compte, aucun serveur.
+@DriftDatabase(tables: [Articles, Ventes, ProfilsFraisTable])
+class BaseDeDonnees extends _$BaseDeDonnees {
+  BaseDeDonnees([QueryExecutor? executor])
+      : super(
+          executor ??
+              driftDatabase(
+                name: 'stockfripe',
+                web: DriftWebOptions(
+                  sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+                  driftWorker: Uri.parse('drift_worker.js'),
+                ),
+              ),
+        );
+
+  /// Base en mémoire pour les tests.
+  BaseDeDonnees.pourTests(super.executor);
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) async {
+          await m.createAll();
+          // Profils de frais par défaut : tous à zéro (aucun tarif
+          // « officiel »), modifiables par l'utilisateur.
+          await batch((b) {
+            b.insertAll(profilsFraisTable, [
+              for (final nom in const [
+                'Vinted',
+                'Leboncoin',
+                'Vestiaire Collective',
+                'eBay',
+                'Autre / en main propre',
+              ])
+                ProfilsFraisTableCompanion.insert(
+                  plateforme: nom,
+                  pourcentage: 0,
+                  fixe: 0,
+                ),
+            ]);
+          });
+        },
+      );
+
+  // ------------------------------------------------------------------
+  // Articles
+  // ------------------------------------------------------------------
+
+  /// Observe les articles selon recherche, statut et tri.
+  Stream<List<Article>> observerArticles({
+    String recherche = '',
+    StatutArticle? statut,
+    TriArticles tri = TriArticles.dateRecente,
+  }) {
+    final requete = select(articles);
+    if (statut != null) {
+      requete.where((a) => a.statut.equals(statut.code));
+    }
+    if (recherche.trim().isNotEmpty) {
+      final motif = '%${recherche.trim()}%';
+      requete.where(
+        (a) => a.nom.like(motif) | a.categorie.like(motif) | a.lieuAchat.like(motif),
+      );
+    }
+    switch (tri) {
+      case TriArticles.dateRecente:
+        requete.orderBy([(a) => OrderingTerm.desc(a.dateAchat)]);
+      case TriArticles.dateAncienne:
+        requete.orderBy([(a) => OrderingTerm.asc(a.dateAchat)]);
+      case TriArticles.prixCroissant:
+        requete.orderBy([(a) => OrderingTerm.asc(a.prixAchat)]);
+      case TriArticles.prixDecroissant:
+        requete.orderBy([(a) => OrderingTerm.desc(a.prixAchat)]);
+      case TriArticles.nom:
+        requete.orderBy([(a) => OrderingTerm.asc(a.nom)]);
+    }
+    return requete.watch();
+  }
+
+  Future<int> ajouterArticle(ArticlesCompanion article) =>
+      into(articles).insert(article);
+
+  Future<bool> modifierArticle(ArticlesCompanion article) =>
+      update(articles).replace(article);
+
+  Future<int> supprimerArticle(int id) =>
+      (delete(articles)..where((a) => a.id.equals(id))).go();
+
+  Future<Article> articleParId(int id) =>
+      (select(articles)..where((a) => a.id.equals(id))).getSingle();
+
+  // ------------------------------------------------------------------
+  // Ventes
+  // ------------------------------------------------------------------
+
+  /// Marque un article comme vendu : insère la vente et met à jour le
+  /// statut, dans une transaction.
+  Future<void> marquerVendu({
+    required int articleId,
+    required double prixReel,
+    required DateTime dateVente,
+    required double fraisReels,
+    required String plateforme,
+  }) {
+    return transaction(() async {
+      await into(ventes).insert(
+        VentesCompanion.insert(
+          articleId: articleId,
+          prixReel: prixReel,
+          dateVente: dateVente,
+          fraisReels: Value(fraisReels),
+          plateforme: Value(plateforme),
+        ),
+      );
+      await (update(articles)..where((a) => a.id.equals(articleId))).write(
+        ArticlesCompanion(statut: Value(StatutArticle.vendu.code)),
+      );
+    });
+  }
+
+  /// Observe les ventes avec leur article, plus récentes d'abord.
+  Stream<List<VenteAvecArticle>> observerVentes() {
+    final requete = select(ventes).join([
+      innerJoin(articles, articles.id.equalsExp(ventes.articleId)),
+    ])
+      ..orderBy([OrderingTerm.desc(ventes.dateVente)]);
+    return requete.watch().map(
+          (lignes) => [
+            for (final ligne in lignes)
+              VenteAvecArticle(
+                vente: ligne.readTable(ventes),
+                article: ligne.readTable(articles),
+              ),
+          ],
+        );
+  }
+
+  Future<int> supprimerVente(int id) =>
+      (delete(ventes)..where((v) => v.id.equals(id))).go();
+
+  // ------------------------------------------------------------------
+  // Profils de frais
+  // ------------------------------------------------------------------
+
+  Stream<List<ProfilsFraisTableData>> observerProfils() =>
+      select(profilsFraisTable).watch();
+
+  Future<void> majProfil(String plateforme, double pourcentage, double fixe) {
+    return into(profilsFraisTable).insertOnConflictUpdate(
+      ProfilsFraisTableCompanion.insert(
+        plateforme: plateforme,
+        pourcentage: pourcentage,
+        fixe: fixe,
+      ),
+    );
+  }
+}
+
+/// Tris disponibles sur la liste d'articles.
+enum TriArticles {
+  dateRecente('Date (récent)'),
+  dateAncienne('Date (ancien)'),
+  prixCroissant('Prix croissant'),
+  prixDecroissant('Prix décroissant'),
+  nom('Nom A-Z');
+
+  const TriArticles(this.libelle);
+  final String libelle;
+}
+
+/// Une vente jointe à son article.
+class VenteAvecArticle {
+  const VenteAvecArticle({required this.vente, required this.article});
+
+  final Vente vente;
+  final Article article;
+
+  /// Marge réelle : prix réel − prix d'achat − frais réels.
+  double get margeReelle => vente.prixReel - article.prixAchat - vente.fraisReels;
+
+  /// Délai de vente en jours.
+  int get delaiVenteJours =>
+      vente.dateVente.difference(article.dateAchat).inDays;
+}

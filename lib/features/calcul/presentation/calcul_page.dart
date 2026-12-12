@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,8 +44,8 @@ class _CalculPageState extends ConsumerState<CalculPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final profils = ref.watch(profilsFraisProvider);
+    final profils =
+        ref.watch(profilsFraisProvider).value ?? profilsFraisDefaut;
     final nomPlateforme = ref.watch(plateformeSelectionneeProvider);
     final profil = profils.firstWhere(
       (p) => p.plateforme == nomPlateforme,
@@ -166,15 +167,26 @@ class _CalculPageState extends ConsumerState<CalculPage> {
             const SizedBox(height: AppTokens.espaceM),
             FilledButton.icon(
               key: const Key('bouton_ajouter_stock'),
-              onPressed: null, // Branché à l'étape 3 (base de données).
+              onPressed: () {
+                // Reprend les valeurs saisies dans le formulaire d'article.
+                final params = <String, String>{
+                  if (parseMontant(_prixAchat.text) != null)
+                    'prixAchat': _prixAchat.text,
+                  if (parseMontant(_prixVente.text) != null)
+                    'prixVente': _prixVente.text,
+                  if (parseMontant(_fraisEnvoi.text) != null)
+                    'envoi': _fraisEnvoi.text,
+                  if (parseMontant(_autresFrais.text) != null)
+                    'autres': _autresFrais.text,
+                  'plateforme': profil.plateforme,
+                };
+                context.go(
+                  Uri(path: '/stock/nouveau', queryParameters: params)
+                      .toString(),
+                );
+              },
               icon: const Icon(Icons.add),
               label: const Text('Ajouter au stock'),
-            ),
-            const SizedBox(height: AppTokens.espaceXs),
-            Text(
-              'L’ajout au stock arrive à l’étape 3.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
             ),
           ],
         ),
@@ -286,9 +298,7 @@ class _EditeurProfil extends ConsumerWidget {
               : _formatPourcent.format(profil.pourcentage * 100),
           onChange: (v) {
             final taux = (parseMontant(v) ?? 0) / 100;
-            ref
-                .read(profilsFraisProvider.notifier)
-                .mettreAJour(profil.copyWith(pourcentage: taux));
+            majProfilFrais(ref, profil.copyWith(pourcentage: taux));
           },
         ),
         const SizedBox(height: AppTokens.espaceS),
@@ -298,9 +308,7 @@ class _EditeurProfil extends ConsumerWidget {
           initiale:
               profil.fixe == 0 ? '' : _formatPourcent.format(profil.fixe),
           onChange: (v) {
-            ref
-                .read(profilsFraisProvider.notifier)
-                .mettreAJour(profil.copyWith(fixe: parseMontant(v) ?? 0));
+            majProfilFrais(ref, profil.copyWith(fixe: parseMontant(v) ?? 0));
           },
         ),
         const SizedBox(height: AppTokens.espaceS),

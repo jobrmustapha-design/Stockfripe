@@ -1,0 +1,291 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/data/database.dart';
+import '../../../core/data/providers.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../calcul/application/profils_frais_provider.dart';
+import '../../calcul/domain/calcul_marge.dart';
+
+final _formatDate = DateFormat('dd/MM/yyyy', 'fr_FR');
+
+/// Formulaire d'ajout ou de modification d'un article du stock.
+class ArticleFormPage extends ConsumerStatefulWidget {
+  const ArticleFormPage({super.key, this.articleId, this.prefill = const {}});
+
+  /// Identifiant de l'article à modifier (null = nouvel article).
+  final int? articleId;
+
+  /// Valeurs préremplies (depuis le Calcul rapide) : prixAchat, prixVente,
+  /// envoi, autres, plateforme.
+  final Map<String, String> prefill;
+
+  @override
+  ConsumerState<ArticleFormPage> createState() => _ArticleFormPageState();
+}
+
+class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
+  final _nom = TextEditingController();
+  final _categorie = TextEditingController(text: 'Divers');
+  final _lieuAchat = TextEditingController();
+  final _prixAchat = TextEditingController();
+  final _prixVenteVise = TextEditingController();
+  final _fraisEnvoi = TextEditingController();
+  final _autresFrais = TextEditingController();
+  DateTime _dateAchat = DateTime.now();
+  StatutArticle _statut = StatutArticle.enStock;
+  String? _plateforme;
+  bool _charge = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Préremplissage depuis le Calcul rapide.
+    _prixAchat.text = widget.prefill['prixAchat'] ?? '';
+    _prixVenteVise.text = widget.prefill['prixVente'] ?? '';
+    _fraisEnvoi.text = widget.prefill['envoi'] ?? '';
+    _autresFrais.text = widget.prefill['autres'] ?? '';
+    _plateforme = widget.prefill['plateforme'];
+    if (widget.articleId != null) _chargerArticle();
+  }
+
+  Future<void> _chargerArticle() async {
+    final article = await ref
+        .read(baseDeDonneesProvider)
+        .articleParId(widget.articleId!);
+    if (!mounted) return;
+    setState(() {
+      _nom.text = article.nom;
+      _categorie.text = article.categorie;
+      _lieuAchat.text = article.lieuAchat;
+      _prixAchat.text =
+          article.prixAchat.toStringAsFixed(2).replaceAll('.', ',');
+      _prixVenteVise.text = article.prixVenteVise == null
+          ? ''
+          : article.prixVenteVise!.toStringAsFixed(2).replaceAll('.', ',');
+      _fraisEnvoi.text = article.fraisEnvoiEstime == 0
+          ? ''
+          : article.fraisEnvoiEstime.toStringAsFixed(2).replaceAll('.', ',');
+      _autresFrais.text = article.autresFrais == 0
+          ? ''
+          : article.autresFrais.toStringAsFixed(2).replaceAll('.', ',');
+      _dateAchat = article.dateAchat;
+      _statut = StatutArticle.depuisCode(article.statut);
+      _plateforme = article.plateforme.isEmpty ? null : article.plateforme;
+      _charge = true;
+    });
+  }
+
+  @override
+  void dispose() {
+    for (final c in [
+      _nom,
+      _categorie,
+      _lieuAchat,
+      _prixAchat,
+      _prixVenteVise,
+      _fraisEnvoi,
+      _autresFrais,
+    ]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _enregistrer() async {
+    final nom = _nom.text.trim();
+    final prixAchat = parseMontant(_prixAchat.text);
+    if (nom.isEmpty || prixAchat == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Le nom et le prix d’achat sont obligatoires.'),
+        ),
+      );
+      return;
+    }
+    final base = ref.read(baseDeDonneesProvider);
+    final compagnon = ArticlesCompanion(
+      nom: Value(nom),
+      categorie: Value(_categorie.text.trim().isEmpty
+          ? 'Divers'
+          : _categorie.text.trim()),
+      dateAchat: Value(_dateAchat),
+      prixAchat: Value(prixAchat),
+      lieuAchat: Value(_lieuAchat.text.trim()),
+      statut: Value(_statut.code),
+      prixVenteVise: Value(parseMontant(_prixVenteVise.text)),
+      fraisEnvoiEstime: Value(parseMontant(_fraisEnvoi.text) ?? 0),
+      autresFrais: Value(parseMontant(_autresFrais.text) ?? 0),
+      plateforme: Value(_plateforme ?? ''),
+    );
+    if (widget.articleId == null) {
+      await base.ajouterArticle(compagnon);
+    } else {
+      await base.modifierArticle(compagnon.copyWith(id: Value(widget.articleId!)));
+    }
+    if (mounted) context.go('/stock');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.articleId != null && !_charge) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    final profils =
+        ref.watch(profilsFraisProvider).value ?? profilsFraisDefaut;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          widget.articleId == null ? 'Nouvel article' : 'Modifier l’article',
+        ),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(AppTokens.espaceM),
+          children: [
+            TextField(
+              key: const Key('article_nom'),
+              controller: _nom,
+              autofocus: widget.articleId == null,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(labelText: 'Nom de l’article'),
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            TextField(
+              key: const Key('article_categorie'),
+              controller: _categorie,
+              decoration: const InputDecoration(
+                labelText: 'Catégorie',
+                hintText: 'Vêtements, Chaussures, Électronique…',
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const Key('article_prix_achat'),
+                    controller: _prixAchat,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(
+                      labelText: 'Prix d’achat',
+                      suffixText: '€',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppTokens.espaceM),
+                Expanded(
+                  child: TextField(
+                    key: const Key('article_prix_vente'),
+                    controller: _prixVenteVise,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(
+                      labelText: 'Prix de revente visé',
+                      suffixText: '€',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            ListTile(
+              key: const Key('article_date'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Date d’achat'),
+              subtitle: Text(_formatDate.format(_dateAchat)),
+              trailing: const Icon(Icons.calendar_today_outlined),
+              onTap: () async {
+                final choisie = await showDatePicker(
+                  context: context,
+                  initialDate: _dateAchat,
+                  firstDate: DateTime(2020),
+                  lastDate: DateTime.now(),
+                  locale: const Locale('fr', 'FR'),
+                );
+                if (choisie != null) setState(() => _dateAchat = choisie);
+              },
+            ),
+            TextField(
+              key: const Key('article_lieu'),
+              controller: _lieuAchat,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                labelText: 'Lieu d’achat (vide-grenier, boutique…)',
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const Key('article_envoi'),
+                    controller: _fraisEnvoi,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(
+                      labelText: 'Frais d’envoi estimés',
+                      suffixText: '€',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppTokens.espaceM),
+                Expanded(
+                  child: TextField(
+                    key: const Key('article_autres'),
+                    controller: _autresFrais,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(
+                      labelText: 'Autres frais',
+                      suffixText: '€',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            DropdownMenu<String>(
+              key: const Key('article_plateforme'),
+              label: const Text('Plateforme de vente'),
+              initialSelection: _plateforme,
+              expandedInsets: EdgeInsets.zero,
+              dropdownMenuEntries: [
+                for (final p in profils)
+                  DropdownMenuEntry(value: p.plateforme, label: p.plateforme),
+              ],
+              onSelected: (v) => setState(() => _plateforme = v),
+            ),
+            const SizedBox(height: AppTokens.espaceL),
+            Text('Statut', style: Theme.of(context).textTheme.bodyMedium),
+            const SizedBox(height: AppTokens.espaceS),
+            SegmentedButton<StatutArticle>(
+              key: const Key('article_statut'),
+              segments: [
+                for (final s in StatutArticle.values)
+                  ButtonSegment(value: s, label: Text(s.libelle)),
+              ],
+              selected: {_statut},
+              onSelectionChanged: (choix) =>
+                  setState(() => _statut = choix.first),
+            ),
+            const SizedBox(height: AppTokens.espaceXl),
+            FilledButton.icon(
+              key: const Key('article_enregistrer'),
+              onPressed: _enregistrer,
+              icon: const Icon(Icons.check),
+              label: Text(
+                widget.articleId == null ? 'Ajouter au stock' : 'Enregistrer',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
