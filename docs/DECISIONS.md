@@ -433,3 +433,27 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   `--dart-define=CAPTURES=true` pour ne pas rendre la CI sensible
   aux polices de la machine ; anciennes captures conservées dans
   `docs/screenshots/avant/` pour l'avant/après.
+
+### D27. V9 rentabilité réelle : dépenses en table Drift, sources par lieu, prix psychologiques (étape 19, 2026-12-12)
+
+- Dépenses annexes stockées en table Drift `Depenses` plutôt
+  qu'en SharedPreferences : données métier requêtables, migration
+  additive schemaVersion 1 → 2 (`createTable` uniquement, aucune
+  donnée existante touchée, testée avec une base v1 réelle).
+  Effacement total et restauration couvrent la table.
+- Sauvegarde JSON : clé `depenses` ajoutée sans changer la
+  version du format ; les anciennes sauvegardes (sans la clé)
+  restent lisibles avec une liste vide, les nouvelles restaurent
+  les dépenses. Identifiants en double rejetés comme les articles.
+- Bénéfice net réel = bénéfice des ventes du mois − dépenses du
+  mois, affiché à côté des indicateurs existants sans les
+  modifier ; rapport mensuel et livre des recettes enrichis
+  seulement quand des dépenses existent (formats inchangés sinon).
+- Sources : regroupement par `lieuAchat` ; un lot avec lieu est
+  rattaché à son lieu, un lot sans lieu garde son libellé
+  « Lot : nom », lieu vide = « Sans lieu précisé ». Tri par
+  bénéfice réalisé décroissant.
+- Prix psychologiques : pas selon la magnitude (1/5/10/50/100 €),
+  suggestions arrondi − 0,01 / arrondi / palier suivant − 0,01,
+  strictement positives, marge recalculée avec les mêmes frais.
+  Aucun tarif de plateforme n'est présenté comme officiel.

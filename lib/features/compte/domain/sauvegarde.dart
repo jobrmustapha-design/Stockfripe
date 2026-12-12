@@ -21,6 +21,7 @@ class Sauvegarde {
     required this.ventes,
     required this.profilsFrais,
     required this.preferences,
+    this.depenses = const [],
   });
 
   final DateTime exporteLe;
@@ -28,13 +29,18 @@ class Sauvegarde {
   final List<Vente> ventes;
   final List<ProfilFrais> profilsFrais;
 
+  /// Dépenses annexes (étape 19, V9). Absentes des anciennes
+  /// sauvegardes : liste vide à la lecture, rétrocompatible.
+  final List<Depense> depenses;
+
   /// Préférences locales (nom de boutique, cotisations, objectif…),
   /// valeurs JSON simples (String/num/bool).
   final Map<String, Object?> preferences;
 
   String get resume =>
       '${articles.length} article(s), ${ventes.length} vente(s), '
-      '${profilsFrais.length} profil(s) de frais';
+      '${profilsFrais.length} profil(s) de frais'
+      '${depenses.isEmpty ? '' : ', ${depenses.length} dépense(s)'}';
 }
 
 /// Sérialise toutes les données en JSON indenté, prêt à partager.
@@ -44,6 +50,7 @@ String encoderSauvegarde({
   required List<ProfilFrais> profilsFrais,
   required Map<String, Object?> preferences,
   required DateTime maintenant,
+  List<Depense> depenses = const [],
 }) {
   final donnees = <String, Object?>{
     'application': 'StockFripe',
@@ -84,6 +91,18 @@ String encoderSauvegarde({
           'plateforme': p.plateforme,
           'pourcentage': p.pourcentage,
           'fixe': p.fixe,
+        },
+    ],
+    'depenses': [
+      for (final d in depenses)
+        {
+          'id': d.id,
+          'libelle': d.libelle,
+          'montant': d.montant,
+          'date': d.date.toIso8601String(),
+          'categorie': d.categorie,
+          'note': d.note,
+          'creeLe': d.creeLe.toIso8601String(),
         },
     ],
     'preferences': preferences,
@@ -234,6 +253,27 @@ Sauvegarde decoderSauvegarde(String texte) {
       ),
   ];
 
+  // Dépenses annexes (V9) : clé absente dans les anciennes
+  // sauvegardes → liste vide, lecture rétrocompatible.
+  final depenses = [
+    for (final m in liste('depenses'))
+      Depense(
+        id: entier(m, 'id'),
+        libelle: chaine(m, 'libelle'),
+        montant: nombre(m, 'montant'),
+        date: date(m, 'date'),
+        categorie: chaine(m, 'categorie', defaut: 'autre'),
+        note: chaine(m, 'note'),
+        creeLe: m['creeLe'] == null ? date(m, 'date') : date(m, 'creeLe'),
+      ),
+  ];
+  final idsDepenses = depenses.map((d) => d.id).toSet();
+  if (idsDepenses.length != depenses.length) {
+    throw const FormatException(
+      'Sauvegarde invalide : identifiants de dépenses en double.',
+    );
+  }
+
   final prefsBrutes = brut['preferences'];
   final preferences = <String, Object?>{};
   if (prefsBrutes is Map<String, Object?>) {
@@ -254,5 +294,6 @@ Sauvegarde decoderSauvegarde(String texte) {
     ventes: ventes,
     profilsFrais: profils,
     preferences: preferences,
+    depenses: depenses,
   );
 }

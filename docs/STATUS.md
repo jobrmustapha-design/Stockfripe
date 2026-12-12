@@ -1,7 +1,31 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 18, design pro
-v2.0, version 2.0.0+11, branche feature/design-pro).
+Dernière mise à jour : 12 décembre 2026 (étape 19, V9
+rentabilité réelle, version 2.1.0+12).
+
+## Étape 19 — V9 : rentabilité réelle : TERMINÉE
+
+Fait :
+
+- [x] Dépenses annexes : table Drift `Depenses`, migration
+      additive schemaVersion 1 → 2 (données existantes intactes,
+      testée), CRUD complet, écran « Dépenses » (total du mois,
+      chips par catégorie, ajout rapide, modification, suppression
+      confirmée), accès depuis le bilan et les Réglages.
+- [x] Bénéfice net réel du mois au tableau de bord (bénéfice des
+      ventes − dépenses du mois), rapport mensuel et livre des
+      recettes enrichis des dépenses, sauvegarde JSON incluant les
+      dépenses de façon rétrocompatible (anciennes sauvegardes
+      lisibles, dépenses vides).
+- [x] « Tes meilleures sources » au bilan : rentabilité par lieu
+      d'achat (achetés, vendus, capital investi, bénéfice réalisé,
+      taux de vente, barres animées) ; les lots sont rattachés à
+      leur lieu quand il est renseigné, sinon au libellé du lot.
+- [x] Prix psychologiques au Calcul rapide : suggestions
+      d'arrondi vendeur selon la magnitude (19,99 / 20 / 24,99…),
+      marge recalculée pour chacune, application en 1 tap.
+- [x] Logique pure + migration testées (`test/features/v9/`).
+      Version 2.1.0+12.
 
 ## Étape 18 — Design pro v2.0 : TERMINÉE (branche feature/design-pro)
 

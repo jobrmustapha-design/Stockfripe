@@ -12,6 +12,7 @@ import '../../reglages/application/preferences_pro_provider.dart';
 import '../application/profils_frais_provider.dart';
 import '../domain/calcul_marge.dart';
 import '../domain/prix_plancher.dart';
+import '../domain/prix_psychologiques.dart';
 import 'calculateur_envoi.dart';
 
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
@@ -199,6 +200,17 @@ class _CalculPageState extends ConsumerState<CalculPage> {
                 prixVente: entree.prixVente,
                 tauxCotisations: tauxCotisations,
               ),
+            if (entree.prixVente > 0) ...[
+              const SizedBox(height: AppTokens.espaceM),
+              _SuggestionsPrixPsychologiques(
+                suggestions: suggestionsPrixPsychologiques(entree),
+                onChoisir: (prix) {
+                  _prixVente.text = prix
+                      .toStringAsFixed(2)
+                      .replaceAll('.', ',');
+                },
+              ),
+            ],
             const SizedBox(height: AppTokens.espaceL),
             _OutilsNegociation(
               entree: entree,
@@ -351,6 +363,64 @@ class _CarteResultat extends StatelessWidget {
                   titre: 'Frais totaux',
                   valeur: _formatEuros.format(resultat.totalFrais),
                 ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Suggestions d'arrondi vendeur (étape 19, V9) : prix charme / rond
+/// autour du prix visé, marge recalculée, application en 1 tap.
+class _SuggestionsPrixPsychologiques extends StatelessWidget {
+  const _SuggestionsPrixPsychologiques({
+    required this.suggestions,
+    required this.onChoisir,
+  });
+
+  final List<SuggestionPrix> suggestions;
+  final ValueChanged<double> onChoisir;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    if (suggestions.isEmpty) return const SizedBox.shrink();
+    return Card(
+      key: const Key('suggestions_prix_psychologiques'),
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.espaceM),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.sell_outlined, size: 20),
+                const SizedBox(width: AppTokens.espaceS),
+                Text('Prix psychologiques', style: theme.textTheme.titleSmall),
+              ],
+            ),
+            const SizedBox(height: AppTokens.espaceXs),
+            Text(
+              'Des arrondis qui vendent mieux, marge recalculée. '
+              'Touchez pour appliquer.',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+            Wrap(
+              spacing: AppTokens.espaceS,
+              runSpacing: AppTokens.espaceS,
+              children: [
+                for (final s in suggestions)
+                  ActionChip(
+                    key: Key('prix_psycho_${s.prix.toStringAsFixed(2)}'),
+                    label: Text(
+                      '${_formatEuros.format(s.prix)} · marge '
+                      '${_formatEuros.format(s.margeNette)}',
+                    ),
+                    onPressed: () => onChoisir(s.prix),
+                  ),
               ],
             ),
           ],

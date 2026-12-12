@@ -1,4 +1,5 @@
 import '../../../core/data/database.dart';
+import '../../depenses/domain/depense.dart';
 import 'bilan_pro.dart';
 
 /// Insights automatiques et score de santé du stock (étape 12, V3).
@@ -345,6 +346,7 @@ String rapportMensuelTexte({
   double tauxCotisations = 0,
   double objectifMensuel = 0,
   String nomBoutique = '',
+  List<Depense> depenses = const [],
 }) {
   const moisNoms = [
     'janvier',
@@ -390,6 +392,12 @@ String rapportMensuelTexte({
     'Ventes : ${ventesMois.length}',
     'Chiffre d’affaires : ${_euros(ca)}',
     'Bénéfice : ${_euros(benefice)}',
+    if (depenses.isNotEmpty) ...[
+      'Dépenses annexes du mois : '
+          '−${_euros(totalDepensesMois(depenses, maintenant))}',
+      'Bénéfice net réel : '
+          '${_euros(beneficeNetReelMois(beneficeVentesMois: benefice, depenses: depenses, maintenant: maintenant))}',
+    ],
     if (tauxCotisations > 0)
       'Après cotisations estimées : ${_euros(apresCotisations)}',
     'Tendance vs mois précédent : '

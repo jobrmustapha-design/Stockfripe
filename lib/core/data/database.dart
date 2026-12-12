@@ -65,10 +65,24 @@ class ProfilsFraisTable extends Table {
   Set<Column<Object>> get primaryKey => {plateforme};
 }
 
+/// Dépenses annexes (étape 19, V9) : emballage, déplacements, stand
+/// de brocante, abonnements… pour un bénéfice net réellement net.
+/// La catégorie est stockée en code texte (voir
+/// features/depenses/domain/depense.dart).
+class Depenses extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get libelle => text()();
+  RealColumn get montant => real()();
+  DateTimeColumn get date => dateTime()();
+  TextColumn get categorie => text().withDefault(const Constant('autre'))();
+  TextColumn get note => text().withDefault(const Constant(''))();
+  DateTimeColumn get creeLe => dateTime().withDefault(currentDateAndTime)();
+}
+
 /// Base de données locale StockFripe (Drift / SQLite).
 ///
 /// Les données restent sur l'appareil : aucun compte, aucun serveur.
-@DriftDatabase(tables: [Articles, Ventes, ProfilsFraisTable])
+@DriftDatabase(tables: [Articles, Ventes, ProfilsFraisTable, Depenses])
 class BaseDeDonnees extends _$BaseDeDonnees {
   BaseDeDonnees([QueryExecutor? executor])
     : super(
@@ -86,10 +100,18 @@ class BaseDeDonnees extends _$BaseDeDonnees {
   BaseDeDonnees.pourTests(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    // V9 (étape 19) : ajout de la table des dépenses annexes.
+    // Migration additive uniquement : les données existantes
+    // (articles, ventes, profils) ne sont pas touchées.
+    onUpgrade: (m, depuis, vers) async {
+      if (depuis < 2) {
+        await m.createTable(depenses);
+      }
+    },
     onCreate: (m) async {
       await m.createAll();
       // Profils de frais par défaut : tous à zéro (aucun tarif
@@ -247,6 +269,32 @@ class BaseDeDonnees extends _$BaseDeDonnees {
   }
 
   // ------------------------------------------------------------------
+  // Dépenses annexes (étape 19, V9)
+  // ------------------------------------------------------------------
+
+  /// Observe les dépenses, plus récentes d'abord.
+  Stream<List<Depense>> observerDepenses() {
+    final requete = select(depenses)
+      ..orderBy([
+        (d) => OrderingTerm.desc(d.date),
+        (d) => OrderingTerm.desc(d.id),
+      ]);
+    return requete.watch();
+  }
+
+  Future<int> ajouterDepense(DepensesCompanion depense) =>
+      into(depenses).insert(depense);
+
+  Future<bool> modifierDepense(DepensesCompanion depense) =>
+      update(depenses).replace(depense);
+
+  Future<int> supprimerDepense(int id) =>
+      (delete(depenses)..where((d) => d.id.equals(id))).go();
+
+  /// Toutes les dépenses brutes (pour la sauvegarde JSON).
+  Future<List<Depense>> toutesDepenses() => select(depenses).get();
+
+  // ------------------------------------------------------------------
   // Sauvegarde / restauration / effacement (étape 12, V3)
   // ------------------------------------------------------------------
 
@@ -263,6 +311,7 @@ class BaseDeDonnees extends _$BaseDeDonnees {
     return transaction(() async {
       await delete(ventes).go();
       await delete(articles).go();
+      await delete(depenses).go();
       await delete(profilsFraisTable).go();
       await batch((b) {
         b.insertAll(profilsFraisTable, [
@@ -298,10 +347,12 @@ class BaseDeDonnees extends _$BaseDeDonnees {
     required List<Vente> ventesRestaurees,
     required List<({String plateforme, double pourcentage, double fixe})>
     profilsRestaures,
+    List<Depense> depensesRestaurees = const [],
   }) {
     return transaction(() async {
       await delete(ventes).go();
       await delete(articles).go();
+      await delete(depenses).go();
       await delete(profilsFraisTable).go();
       await batch((b) {
         b.insertAll(articles, [
@@ -339,6 +390,18 @@ class BaseDeDonnees extends _$BaseDeDonnees {
               plateforme: p.plateforme,
               pourcentage: p.pourcentage,
               fixe: p.fixe,
+            ),
+        ]);
+        b.insertAll(depenses, [
+          for (final d in depensesRestaurees)
+            DepensesCompanion.insert(
+              id: Value(d.id),
+              libelle: d.libelle,
+              montant: d.montant,
+              date: d.date,
+              categorie: Value(d.categorie),
+              note: Value(d.note),
+              creeLe: Value(d.creeLe),
             ),
         ]);
       });

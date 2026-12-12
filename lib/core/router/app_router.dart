@@ -10,6 +10,7 @@ import '../../features/brocante/presentation/brocante_page.dart';
 import '../../features/calcul/presentation/calcul_page.dart';
 import '../../features/dashboard/presentation/calendrier_page.dart';
 import '../../features/dashboard/presentation/dashboard_page.dart';
+import '../../features/depenses/presentation/depenses_page.dart';
 import '../../features/notifications/presentation/notifications_page.dart';
 import '../../features/onboarding/presentation/onboarding_page.dart';
 import '../../features/plateformes/presentation/plateformes_page.dart';
@@ -82,6 +83,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'activite',
         pageBuilder: (context, state) =>
             _pageDouce(state, const ActivitePage()),
+      ),
+      GoRoute(
+        path: '/depenses',
+        name: 'depenses',
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const DepensesPage()),
       ),
       GoRoute(
         path: '/compte',

@@ -103,7 +103,17 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
     splash cohérents, captures avant/après dans
     [docs/screenshots/](docs/screenshots/).
 
-Les étapes sont livrées jusqu'à l'étape 18 : voir
+15. **V9 rentabilité réelle (étape 19)** : dépenses annexes
+    (emballage, déplacements, stand brocante, abonnements — table
+    Drift avec migration additive, incluses dans la sauvegarde
+    JSON rétrocompatible), bénéfice net réel du mois au tableau de
+    bord (ventes − dépenses), rapport mensuel et livre des
+    recettes enrichis des dépenses, section « Tes meilleures
+    sources » (rentabilité par lieu d'achat, lots rattachés à leur
+    lieu), prix psychologiques au Calcul rapide (arrondis vendeur
+    19,99 / 20 / 24,99 avec marge recalculée, application en 1 tap).
+
+Les étapes sont livrées jusqu'à l'étape 19 : voir
 [docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
 [docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).

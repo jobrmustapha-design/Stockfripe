@@ -1423,6 +1423,440 @@ class ProfilsFraisTableCompanion
   }
 }
 
+class $DepensesTable extends Depenses with TableInfo<$DepensesTable, Depense> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DepensesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _libelleMeta = const VerificationMeta(
+    'libelle',
+  );
+  @override
+  late final GeneratedColumn<String> libelle = GeneratedColumn<String>(
+    'libelle',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _montantMeta = const VerificationMeta(
+    'montant',
+  );
+  @override
+  late final GeneratedColumn<double> montant = GeneratedColumn<double>(
+    'montant',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categorieMeta = const VerificationMeta(
+    'categorie',
+  );
+  @override
+  late final GeneratedColumn<String> categorie = GeneratedColumn<String>(
+    'categorie',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('autre'),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _creeLeMeta = const VerificationMeta('creeLe');
+  @override
+  late final GeneratedColumn<DateTime> creeLe = GeneratedColumn<DateTime>(
+    'cree_le',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    libelle,
+    montant,
+    date,
+    categorie,
+    note,
+    creeLe,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'depenses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Depense> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('libelle')) {
+      context.handle(
+        _libelleMeta,
+        libelle.isAcceptableOrUnknown(data['libelle']!, _libelleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_libelleMeta);
+    }
+    if (data.containsKey('montant')) {
+      context.handle(
+        _montantMeta,
+        montant.isAcceptableOrUnknown(data['montant']!, _montantMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_montantMeta);
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('categorie')) {
+      context.handle(
+        _categorieMeta,
+        categorie.isAcceptableOrUnknown(data['categorie']!, _categorieMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('cree_le')) {
+      context.handle(
+        _creeLeMeta,
+        creeLe.isAcceptableOrUnknown(data['cree_le']!, _creeLeMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Depense map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Depense(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      libelle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}libelle'],
+      )!,
+      montant: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}montant'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date'],
+      )!,
+      categorie: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}categorie'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      creeLe: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}cree_le'],
+      )!,
+    );
+  }
+
+  @override
+  $DepensesTable createAlias(String alias) {
+    return $DepensesTable(attachedDatabase, alias);
+  }
+}
+
+class Depense extends DataClass implements Insertable<Depense> {
+  final int id;
+  final String libelle;
+  final double montant;
+  final DateTime date;
+  final String categorie;
+  final String note;
+  final DateTime creeLe;
+  const Depense({
+    required this.id,
+    required this.libelle,
+    required this.montant,
+    required this.date,
+    required this.categorie,
+    required this.note,
+    required this.creeLe,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['libelle'] = Variable<String>(libelle);
+    map['montant'] = Variable<double>(montant);
+    map['date'] = Variable<DateTime>(date);
+    map['categorie'] = Variable<String>(categorie);
+    map['note'] = Variable<String>(note);
+    map['cree_le'] = Variable<DateTime>(creeLe);
+    return map;
+  }
+
+  DepensesCompanion toCompanion(bool nullToAbsent) {
+    return DepensesCompanion(
+      id: Value(id),
+      libelle: Value(libelle),
+      montant: Value(montant),
+      date: Value(date),
+      categorie: Value(categorie),
+      note: Value(note),
+      creeLe: Value(creeLe),
+    );
+  }
+
+  factory Depense.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Depense(
+      id: serializer.fromJson<int>(json['id']),
+      libelle: serializer.fromJson<String>(json['libelle']),
+      montant: serializer.fromJson<double>(json['montant']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      categorie: serializer.fromJson<String>(json['categorie']),
+      note: serializer.fromJson<String>(json['note']),
+      creeLe: serializer.fromJson<DateTime>(json['creeLe']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'libelle': serializer.toJson<String>(libelle),
+      'montant': serializer.toJson<double>(montant),
+      'date': serializer.toJson<DateTime>(date),
+      'categorie': serializer.toJson<String>(categorie),
+      'note': serializer.toJson<String>(note),
+      'creeLe': serializer.toJson<DateTime>(creeLe),
+    };
+  }
+
+  Depense copyWith({
+    int? id,
+    String? libelle,
+    double? montant,
+    DateTime? date,
+    String? categorie,
+    String? note,
+    DateTime? creeLe,
+  }) => Depense(
+    id: id ?? this.id,
+    libelle: libelle ?? this.libelle,
+    montant: montant ?? this.montant,
+    date: date ?? this.date,
+    categorie: categorie ?? this.categorie,
+    note: note ?? this.note,
+    creeLe: creeLe ?? this.creeLe,
+  );
+  Depense copyWithCompanion(DepensesCompanion data) {
+    return Depense(
+      id: data.id.present ? data.id.value : this.id,
+      libelle: data.libelle.present ? data.libelle.value : this.libelle,
+      montant: data.montant.present ? data.montant.value : this.montant,
+      date: data.date.present ? data.date.value : this.date,
+      categorie: data.categorie.present ? data.categorie.value : this.categorie,
+      note: data.note.present ? data.note.value : this.note,
+      creeLe: data.creeLe.present ? data.creeLe.value : this.creeLe,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Depense(')
+          ..write('id: $id, ')
+          ..write('libelle: $libelle, ')
+          ..write('montant: $montant, ')
+          ..write('date: $date, ')
+          ..write('categorie: $categorie, ')
+          ..write('note: $note, ')
+          ..write('creeLe: $creeLe')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, libelle, montant, date, categorie, note, creeLe);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Depense &&
+          other.id == this.id &&
+          other.libelle == this.libelle &&
+          other.montant == this.montant &&
+          other.date == this.date &&
+          other.categorie == this.categorie &&
+          other.note == this.note &&
+          other.creeLe == this.creeLe);
+}
+
+class DepensesCompanion extends UpdateCompanion<Depense> {
+  final Value<int> id;
+  final Value<String> libelle;
+  final Value<double> montant;
+  final Value<DateTime> date;
+  final Value<String> categorie;
+  final Value<String> note;
+  final Value<DateTime> creeLe;
+  const DepensesCompanion({
+    this.id = const Value.absent(),
+    this.libelle = const Value.absent(),
+    this.montant = const Value.absent(),
+    this.date = const Value.absent(),
+    this.categorie = const Value.absent(),
+    this.note = const Value.absent(),
+    this.creeLe = const Value.absent(),
+  });
+  DepensesCompanion.insert({
+    this.id = const Value.absent(),
+    required String libelle,
+    required double montant,
+    required DateTime date,
+    this.categorie = const Value.absent(),
+    this.note = const Value.absent(),
+    this.creeLe = const Value.absent(),
+  }) : libelle = Value(libelle),
+       montant = Value(montant),
+       date = Value(date);
+  static Insertable<Depense> custom({
+    Expression<int>? id,
+    Expression<String>? libelle,
+    Expression<double>? montant,
+    Expression<DateTime>? date,
+    Expression<String>? categorie,
+    Expression<String>? note,
+    Expression<DateTime>? creeLe,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (libelle != null) 'libelle': libelle,
+      if (montant != null) 'montant': montant,
+      if (date != null) 'date': date,
+      if (categorie != null) 'categorie': categorie,
+      if (note != null) 'note': note,
+      if (creeLe != null) 'cree_le': creeLe,
+    });
+  }
+
+  DepensesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? libelle,
+    Value<double>? montant,
+    Value<DateTime>? date,
+    Value<String>? categorie,
+    Value<String>? note,
+    Value<DateTime>? creeLe,
+  }) {
+    return DepensesCompanion(
+      id: id ?? this.id,
+      libelle: libelle ?? this.libelle,
+      montant: montant ?? this.montant,
+      date: date ?? this.date,
+      categorie: categorie ?? this.categorie,
+      note: note ?? this.note,
+      creeLe: creeLe ?? this.creeLe,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (libelle.present) {
+      map['libelle'] = Variable<String>(libelle.value);
+    }
+    if (montant.present) {
+      map['montant'] = Variable<double>(montant.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<DateTime>(date.value);
+    }
+    if (categorie.present) {
+      map['categorie'] = Variable<String>(categorie.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (creeLe.present) {
+      map['cree_le'] = Variable<DateTime>(creeLe.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DepensesCompanion(')
+          ..write('id: $id, ')
+          ..write('libelle: $libelle, ')
+          ..write('montant: $montant, ')
+          ..write('date: $date, ')
+          ..write('categorie: $categorie, ')
+          ..write('note: $note, ')
+          ..write('creeLe: $creeLe')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$BaseDeDonnees extends GeneratedDatabase {
   _$BaseDeDonnees(QueryExecutor e) : super(e);
   $BaseDeDonneesManager get managers => $BaseDeDonneesManager(this);
@@ -1430,6 +1864,7 @@ abstract class _$BaseDeDonnees extends GeneratedDatabase {
   late final $VentesTable ventes = $VentesTable(this);
   late final $ProfilsFraisTableTable profilsFraisTable =
       $ProfilsFraisTableTable(this);
+  late final $DepensesTable depenses = $DepensesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1438,6 +1873,7 @@ abstract class _$BaseDeDonnees extends GeneratedDatabase {
     articles,
     ventes,
     profilsFraisTable,
+    depenses,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2422,6 +2858,239 @@ typedef $$ProfilsFraisTableTableProcessedTableManager =
       ProfilsFraisTableData,
       PrefetchHooks Function()
     >;
+typedef $$DepensesTableCreateCompanionBuilder = DepensesCompanion Function({
+  Value<int> id,
+  required String libelle,
+  required double montant,
+  required DateTime date,
+  Value<String> categorie,
+  Value<String> note,
+  Value<DateTime> creeLe,
+});
+typedef $$DepensesTableUpdateCompanionBuilder = DepensesCompanion Function({
+  Value<int> id,
+  Value<String> libelle,
+  Value<double> montant,
+  Value<DateTime> date,
+  Value<String> categorie,
+  Value<String> note,
+  Value<DateTime> creeLe,
+});
+
+class $$DepensesTableFilterComposer
+    extends Composer<_$BaseDeDonnees, $DepensesTable> {
+  $$DepensesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get libelle => $composableBuilder(
+    column: $table.libelle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get montant => $composableBuilder(
+    column: $table.montant,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categorie => $composableBuilder(
+    column: $table.categorie,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creeLe => $composableBuilder(
+    column: $table.creeLe,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DepensesTableOrderingComposer
+    extends Composer<_$BaseDeDonnees, $DepensesTable> {
+  $$DepensesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get libelle => $composableBuilder(
+    column: $table.libelle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get montant => $composableBuilder(
+    column: $table.montant,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categorie => $composableBuilder(
+    column: $table.categorie,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creeLe => $composableBuilder(
+    column: $table.creeLe,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DepensesTableAnnotationComposer
+    extends Composer<_$BaseDeDonnees, $DepensesTable> {
+  $$DepensesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get libelle =>
+      $composableBuilder(column: $table.libelle, builder: (column) => column);
+
+  GeneratedColumn<double> get montant =>
+      $composableBuilder(column: $table.montant, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get categorie =>
+      $composableBuilder(column: $table.categorie, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get creeLe =>
+      $composableBuilder(column: $table.creeLe, builder: (column) => column);
+}
+
+class $$DepensesTableTableManager
+    extends
+        RootTableManager<
+          _$BaseDeDonnees,
+          $DepensesTable,
+          Depense,
+          $$DepensesTableFilterComposer,
+          $$DepensesTableOrderingComposer,
+          $$DepensesTableAnnotationComposer,
+          $$DepensesTableCreateCompanionBuilder,
+          $$DepensesTableUpdateCompanionBuilder,
+          (Depense, BaseReferences<_$BaseDeDonnees, $DepensesTable, Depense>),
+          Depense,
+          PrefetchHooks Function()
+        > {
+  $$DepensesTableTableManager(_$BaseDeDonnees db, $DepensesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DepensesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DepensesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DepensesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> libelle = const Value.absent(),
+                Value<double> montant = const Value.absent(),
+                Value<DateTime> date = const Value.absent(),
+                Value<String> categorie = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<DateTime> creeLe = const Value.absent(),
+              }) => DepensesCompanion(
+                id: id,
+                libelle: libelle,
+                montant: montant,
+                date: date,
+                categorie: categorie,
+                note: note,
+                creeLe: creeLe,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String libelle,
+                required double montant,
+                required DateTime date,
+                Value<String> categorie = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<DateTime> creeLe = const Value.absent(),
+              }) => DepensesCompanion.insert(
+                id: id,
+                libelle: libelle,
+                montant: montant,
+                date: date,
+                categorie: categorie,
+                note: note,
+                creeLe: creeLe,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DepensesTable, Depense>(table),
+                  BaseReferences<_$BaseDeDonnees, $DepensesTable, Depense>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DepensesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BaseDeDonnees,
+      $DepensesTable,
+      Depense,
+      $$DepensesTableFilterComposer,
+      $$DepensesTableOrderingComposer,
+      $$DepensesTableAnnotationComposer,
+      $$DepensesTableCreateCompanionBuilder,
+      $$DepensesTableUpdateCompanionBuilder,
+      (Depense, BaseReferences<_$BaseDeDonnees, $DepensesTable, Depense>),
+      Depense,
+      PrefetchHooks Function()
+    >;
 
 class $BaseDeDonneesManager {
   final _$BaseDeDonnees _db;
@@ -2432,4 +3101,6 @@ class $BaseDeDonneesManager {
       $$VentesTableTableManager(_db, _db.ventes);
   $$ProfilsFraisTableTableTableManager get profilsFraisTable =>
       $$ProfilsFraisTableTableTableManager(_db, _db.profilsFraisTable);
+  $$DepensesTableTableManager get depenses =>
+      $$DepensesTableTableManager(_db, _db.depenses);
 }

@@ -12,6 +12,8 @@ import '../../../core/widgets/logo_marque.dart';
 import '../../calcul/application/profils_frais_provider.dart';
 import '../../calcul/domain/calcul_marge.dart';
 import '../../compte/application/compte_providers.dart';
+import '../../depenses/application/depenses_provider.dart';
+import '../../depenses/domain/depense.dart';
 import '../../notifications/presentation/notifications_page.dart';
 import '../../plateformes/presentation/badge_plateforme.dart';
 import '../../calcul/domain/prix_plancher.dart';
@@ -24,10 +26,12 @@ import '../domain/bilan_pro.dart';
 import '../domain/defis_hebdo.dart';
 import '../domain/prevision_tresorerie.dart';
 import '../domain/insights.dart';
+import '../domain/rentabilite_sources.dart';
 import '../domain/stats_avancees.dart';
 import 'graphique_benefices.dart';
 import 'section_defis.dart';
 import 'section_prevision.dart';
+import 'section_sources.dart';
 import 'section_statistiques.dart';
 import 'widgets_animes.dart';
 
@@ -48,6 +52,7 @@ class DashboardPage extends ConsumerWidget {
     final profils = ref.watch(profilsFraisProvider).value ?? profilsFraisDefaut;
     final maintenant = DateTime.now();
     final reposts = ref.watch(repostsProvider);
+    final depenses = ref.watch(depensesProvider).value ?? const [];
 
     return Scaffold(
       appBar: AppBar(
@@ -132,6 +137,15 @@ class DashboardPage extends ConsumerWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: AppTokens.espaceM),
+              _CarteBeneficeNetReel(
+                beneficeNetReel: beneficeNetReelMois(
+                  beneficeVentesMois: s.beneficeMois,
+                  depenses: depenses,
+                  maintenant: maintenant,
+                ),
+                depensesMois: totalDepensesMois(depenses, maintenant),
+              ),
               const SizedBox(height: AppTokens.espaceL),
               Text(
                 'Bénéfices des 6 derniers mois',
@@ -172,6 +186,7 @@ class DashboardPage extends ConsumerWidget {
                     maintenant: maintenant,
                     tauxCotisations: tauxCotisations,
                     objectifMensuel: objectif,
+                    depenses: depenses,
                   ),
                 ),
               ),
@@ -228,6 +243,10 @@ class DashboardPage extends ConsumerWidget {
                 stats: calculerStatsAvancees(ventes, articles),
               ),
               const SizedBox(height: AppTokens.espaceL),
+              SectionSources(
+                sources: calculerRentabiliteSources(articles, ventes),
+              ),
+              const SizedBox(height: AppTokens.espaceL),
               SectionDefis(
                 defis: genererDefisSemaine(
                   ventes: ventes,
@@ -278,6 +297,7 @@ extension _RapportMensuel on DashboardPage {
     required DateTime maintenant,
     required double tauxCotisations,
     required double objectifMensuel,
+    List<Depense> depenses = const [],
   }) async {
     final rapport = rapportMensuelTexte(
       ventes: ventes,
@@ -286,6 +306,7 @@ extension _RapportMensuel on DashboardPage {
       tauxCotisations: tauxCotisations,
       objectifMensuel: objectifMensuel,
       nomBoutique: ref.read(nomBoutiqueProvider),
+      depenses: depenses,
     );
     try {
       await SharePlus.instance.share(
@@ -476,6 +497,47 @@ class _PastilleHeros extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Bénéfice net réel du mois (étape 19, V9) : bénéfice des ventes
+/// moins les dépenses annexes du mois. Tap = écran Dépenses.
+class _CarteBeneficeNetReel extends StatelessWidget {
+  const _CarteBeneficeNetReel({
+    required this.beneficeNetReel,
+    required this.depensesMois,
+  });
+
+  final double beneficeNetReel;
+  final double depensesMois;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: ListTile(
+        key: const Key('tuile_benefice_net_reel'),
+        leading: const Icon(Icons.receipt_long_outlined),
+        title: const Text('Bénéfice net réel du mois'),
+        subtitle: Text(
+          depensesMois > 0
+              ? 'Après ${_formatEuros.format(depensesMois)} de dépenses '
+                    'annexes ce mois-ci'
+              : 'Aucune dépense annexe ce mois-ci : touchez pour en '
+                    'ajouter (emballage, déplacements…)',
+        ),
+        trailing: Text(
+          _formatEuros.format(beneficeNetReel),
+          key: const Key('ind_benefice_net_reel'),
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: beneficeNetReel >= 0
+                ? AppTokens.vertSucces
+                : AppTokens.rougeErreur,
+          ),
+        ),
+        onTap: () => context.go('/depenses'),
       ),
     );
   }

@@ -80,12 +80,14 @@ Future<String> construireSauvegardeDepuis({
 }) async {
   final articles = await base.tousArticles();
   final ventes = await base.toutesVentes();
+  final depenses = await base.toutesDepenses();
   return encoderSauvegarde(
     articles: articles,
     ventes: ventes,
     profilsFrais: profils,
     preferences: preferences,
     maintenant: maintenant ?? DateTime.now(),
+    depenses: depenses,
   );
 }
 
@@ -116,6 +118,7 @@ Future<String> restaurerSauvegarde(WidgetRef ref, Sauvegarde sauvegarde) async {
       for (final p in sauvegarde.profilsFrais)
         (plateforme: p.plateforme, pourcentage: p.pourcentage, fixe: p.fixe),
     ],
+    depensesRestaurees: sauvegarde.depenses,
   );
   try {
     final prefs = ref.read(sharedPrefsProvider);

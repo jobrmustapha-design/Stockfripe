@@ -19,6 +19,7 @@ import '../../calcul/application/profils_frais_provider.dart';
 import '../../calcul/domain/calcul_marge.dart';
 import '../../calcul/domain/prix_plancher.dart';
 import '../../compte/application/compte_providers.dart';
+import '../../depenses/application/depenses_provider.dart';
 import '../../notifications/application/notifications_provider.dart';
 import '../../plateformes/presentation/badge_plateforme.dart';
 import '../../stock/application/stock_providers.dart';
@@ -229,6 +230,19 @@ class ReglagesPage extends ConsumerWidget {
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go('/etiquettes'),
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: ListTile(
+                key: const Key('tuile_depenses'),
+                leading: const Icon(Icons.receipt_long_outlined),
+                title: const Text('Dépenses'),
+                subtitle: const Text(
+                  'Emballage, déplacements, stand : le bénéfice net réel',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/depenses'),
               ),
             ),
             const SizedBox(height: AppTokens.espaceS),
@@ -448,9 +462,10 @@ class ReglagesPage extends ConsumerWidget {
     WidgetRef ref,
   ) async {
     final ventes = ref.read(ventesProvider).value ?? [];
+    final depenses = ref.read(depensesProvider).value ?? [];
     await _partagerCsv(
       context,
-      genererCsvLivreRecettes(ventes),
+      genererCsvLivreRecettes(ventes, depenses: depenses),
       'livre_recettes_stockfripe.csv',
       'Livre des recettes StockFripe',
     );
