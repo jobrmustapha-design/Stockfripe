@@ -1,6 +1,20 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 7).
+Dernière mise à jour : 12 décembre 2026 (étape 8).
+
+## Étape 8 — Relecture finale : TERMINÉE
+
+Fait :
+
+- [x] Analyse statique : 0 problème ; 47/47 tests.
+- [x] Nettoyage des restes du modèle Flutter : nom affiché StockFripe
+      (Android, iOS, web), descriptions FR dans le manifest et index.html.
+- [x] Dépendance inutilisée retirée (image_picker, photo repoussée).
+- [x] Conformité : aucune marque dans le nom ni l'icône, mention
+      « application indépendante, non affiliée » (À propos, CGU,
+      description store), aucun tarif de plateforme codé, données locales.
+- [x] App Store : restaurer les achats + liens légaux présents au paywall.
+- [x] README et STATUS à jour.
 
 ## Étape 7 — Préparation des stores : TERMINÉE
 
@@ -115,4 +129,7 @@ sur le dépôt (résolu le 12/12 par activation, sans changer aucun réglage).
 
 ## Prochaine étape
 
-Étape 8 : relecture finale (bugs, performances, conformité, docs).
+Les 8 étapes sont livrées. Restent les actions humaines de
+[MANUAL_STEPS.md](MANUAL_STEPS.md) : comptes développeur, produits
+d'abonnement + RevenueCat, relecture des pages légales (champs
+[à compléter]), icône finale, signature et soumission.
