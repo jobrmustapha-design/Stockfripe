@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+
+jobs:
+  verifier:
+    name: Analyse, tests et build web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+
+      - name: Installer les dépendances
+        run: flutter pub get
+
+      - name: Analyser le code
+        run: flutter analyze
+
+      - name: Lancer les tests
+        run: flutter test
+
+      - name: Vérifier le build web
+        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
