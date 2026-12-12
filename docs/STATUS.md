@@ -1,6 +1,19 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 2).
+Dernière mise à jour : 12 décembre 2026 (étape 3).
+
+## Étape 3 — Base de données, Stock et Ventes : TERMINÉE
+
+Fait :
+
+- [x] Base Drift (SQLite) : articles, ventes, profils de frais persistés.
+- [x] Stock : recherche, filtres (statut), 5 tris, ajout, modification,
+      suppression avec confirmation.
+- [x] Préremplissage du formulaire depuis « Ajouter au stock » (Calcul).
+- [x] Ventes : dialogue « Marquer vendu » (prix réel, date, frais réels,
+      plateforme) en transaction ; marge réelle et délai de détention.
+- [x] Démo web : SQLite en WASM (sqlite3.wasm + drift_worker.js dans web/).
+- [x] 9 nouveaux tests (33 au total).
 
 ## Étape 2 — Écran Calcul rapide : TERMINÉE
 
@@ -53,5 +66,5 @@ sur le dépôt (résolu le 12/12 par activation, sans changer aucun réglage).
 
 ## Prochaine étape
 
-Étape 3 : base de données locale (Drift) + écrans Stock et Ventes,
-branchement du bouton « Ajouter au stock ».
+Étape 4 : tableau de bord (bénéfices, chiffre d'affaires, meilleures
+catégories, délai moyen de vente, valeur du stock, graphiques simples).

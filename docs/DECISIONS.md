@@ -90,3 +90,18 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   de coder des taux « officiels ». Un avertissement permanent invite à
   renseigner les frais réels ; ils sont modifiables depuis l'écran Calcul
   rapide (et depuis Réglages à l'étape 5) et seront persistés à l'étape 3.
+
+### D12. Persistance Drift et web wasm (étape 3)
+
+- Drift (SQLite) avec 3 tables : articles, ventes (1 par article, vente
+  unique), profils de frais (persistés dès l'étape 3 au lieu de l'étape 5,
+  pour que les modifications faites dans Calcul rapide survivent au
+  redémarrage).
+- Sur le web, Drift fonctionne en WASM : `sqlite3.wasm` (téléchargé depuis
+  la release officielle sqlite3.dart 3.9.3, hash SHA-256 vérifié) et
+  `drift_worker.js` (copié du paquet drift) sont commités dans `web/`.
+- Photo d'article : champ prévu en base (`photoPath`), sélecteur de photo
+  repoussé (mobile uniquement, pas persistant sur web) — à reprendre avant
+  les stores si souhaité.
+- Les tests de widgets ne ferment pas la base en mémoire : les flux Drift
+  peuvent émettre pendant la fermeture et bloquer l'exécution de test.
