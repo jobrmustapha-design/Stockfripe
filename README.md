@@ -1,0 +1,77 @@
+# StockFripe
+
+- **Dépôt** : https://github.com/jobrmustapha-design/stockfripe
+- **Démo web (cliquable)** : https://jobrmustapha-design.github.io/stockfripe/
+- **Captures d'écran** : [docs/screenshots/](docs/screenshots/)
+- **Suivi d'avancement** : [docs/STATUS.md](docs/STATUS.md) · **Choix techniques** : [docs/DECISIONS.md](docs/DECISIONS.md) · **Étapes manuelles** : [docs/MANUAL_STEPS.md](docs/MANUAL_STEPS.md)
+
+Calculateur de marge et suivi de stock pour les revendeurs d'occasion en
+France (Vinted, Leboncoin, Vestiaire Collective…). Application indépendante,
+non affiliée à ces plateformes. Interface 100 % en français, données stockées
+uniquement sur l'appareil, sans compte utilisateur ni serveur.
+
+## Fonctionnalités prévues
+
+1. **Calcul rapide** : marge nette, marge en % et retour sur investissement
+   en quelques secondes, frais par plateforme modifiables.
+2. **Stock** : articles avec photo, catégorie, prix et lieu d'achat, statut
+   (en stock, en vente, vendu), recherche, filtres et tri.
+3. **Ventes** : vente d'un article avec prix et frais réels, marge réelle
+   calculée automatiquement.
+4. **Tableau de bord** : bénéfices, chiffre d'affaires, meilleures
+   catégories, délai moyen de vente, valeur du stock.
+5. **Réglages et abonnement** : frais par plateforme, export CSV, thème,
+   abonnement (gratuit jusqu'à 20 articles en stock).
+
+## Stack technique
+
+- **Flutter** (Dart), une seule base de code pour iOS, Android et web.
+- **Riverpod** pour la gestion d'état, **go_router** pour la navigation.
+- **Drift** (SQLite) pour la base locale — ajouté à l'étape 3.
+- **RevenueCat** (`purchases_flutter`) derrière une interface d'abstraction
+  pour l'abonnement — ajouté à l'étape 6.
+- CI GitHub Actions : `flutter analyze`, `flutter test`, build web.
+- Déploiement de la démo web sur GitHub Pages à chaque push sur `main`.
+
+## Lancer l'application
+
+```bash
+flutter pub get        # installer les dépendances
+flutter run -d chrome  # démo web locale
+flutter test           # lancer les tests
+flutter analyze        # vérifier le code
+```
+
+## Structure du projet
+
+```
+lib/
+  app.dart                 # application racine (thème, routeur)
+  main.dart                # point d'entrée
+  core/
+    router/                # navigation par onglets (go_router)
+    theme/                 # design tokens + thèmes clair/sombre
+    widgets/               # widgets partagés
+  features/
+    calcul/                # écran Calcul rapide (étape 2)
+    stock/                 # écran Stock (étape 3)
+    ventes/                # écran Ventes (étape 3)
+    dashboard/             # écran Tableau de bord (étape 4)
+    reglages/              # écran Réglages et abonnement (étapes 5-6)
+test/                      # tests unitaires et de widgets
+docs/                      # STATUS, DECISIONS, MANUAL_STEPS, captures
+```
+
+## Nom et icône
+
+Le nom « StockFripe » est **provisoire** (voir
+[docs/DECISIONS.md](docs/DECISIONS.md)). Trois propositions sans marque
+protégée : **StockFripe** (recommandé), **MargeStock**, **FripeMarge**.
+L'icône provisoire : [`assets/icon/app_icon.svg`](assets/icon/app_icon.svg)
+(étiquette de prix « € » sur fond vert).
+
+## Secrets
+
+Aucun secret dans ce dépôt. Les futures clés publiques du SDK RevenueCat
+seront lues depuis un fichier `.env` non commité : voir
+[.env.example](.env.example).

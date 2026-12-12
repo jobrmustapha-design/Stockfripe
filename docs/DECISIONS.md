@@ -1,0 +1,77 @@
+# StockFripe — décisions techniques
+
+Chaque choix est daté et motivé. Les hypothèses en attente de validation
+sont marquées **[à valider]**.
+
+## 2026-12-12 — Étape 1
+
+### D1. Nom de l'application : « StockFripe » (provisoire) **[à valider]**
+
+Trois propositions sans marque protégée, vérifiées libres par recherche web
+le 12/12/2026 :
+
+1. **StockFripe** (recommandé) : « fripe » évoque la seconde main, « stock »
+   la fonction principale. Aucune collision trouvée.
+2. **MargeStock** : descriptif. « Marge » seul est évité : une app
+   « Marge : Bénéfice Revendeur » existe sur l'App Store français.
+3. **FripeMarge** : variante des deux.
+
+Écartés : **Margeo** (déjà pris par margeoapp.com, une app concurrente
+quasi identique) et **BrocStock** (projet existant du Groupe MINASTE).
+
+Le nom du dépôt GitHub (`stockfripe`) suit cette proposition. Renommer
+reste possible avant la soumission aux stores ; la décision finale
+appartient à Yassir.
+
+### D2. Flutter stable 3.50.3 (Dart 3.14.3)
+
+Dernière version stable au 12/12/2026, conformément au brief.
+
+### D3. Riverpod sans générateur de code
+
+Providers écrits à la main (`Provider`, `ConsumerWidget`). La génération de
+code (riverpod_generator + build_runner) n'est ajoutée que si le besoin
+apparaît, pour garder la CI simple et rapide.
+
+### D4. Navigation go_router avec `StatefulShellRoute`
+
+Barre de navigation à 5 onglets (un par écran du cahier des charges), état
+conservé par onglet. Les écrans provisoires sont navigables dès l'étape 1,
+ce qui rend la démo web cliquable immédiatement.
+
+### D5. Drift reporté à l'étape 3
+
+La base locale (Drift/SQLite) n'est pas dans les dépendances de l'étape 1 :
+aucune table n'existe encore, et la dépendance exige build_runner. Elle
+sera ajoutée avec les écrans Stock et Ventes qui l'utilisent.
+
+### D6. Paramètre d'URL `?theme=clair|sombre`
+
+Force le thème en web (captures d'écran et QA). Sans paramètre, le thème
+suit la préférence système. Aucun impact sur l'usage normal.
+
+### D7. Aucun secret dans le dépôt
+
+`.env` est exclu par `.gitignore` ; `.env.example` documente les futures
+clés publiques du SDK RevenueCat (clés publiques par conception, étape 6).
+Aucune clé API, mot de passe ou fichier de signature ne sera commité.
+
+### D8. Code et documentation en français
+
+Commentaires, documentation et messages de commit en français, comme
+demandé dans le brief.
+
+### D9. Déploiement web sur GitHub Pages via GitHub Actions
+
+Le workflow `pages.yml` construit la version web
+(`flutter build web --release --base-href "/stockfripe/"`) et la déploie
+sur Pages à chaque push sur `main`. La CI (`ci.yml`) lance analyse, tests
+et build web à chaque push et pull request.
+
+### D10. Icône provisoire **[à valider]**
+
+Étiquette de prix blanche frappée d'un « € » sur un carré vert arrondi
+(dégradé des deux verts de marque) : métaphore « marge sur un article
+d'occasion », sans aucune marque citée. Fichier source :
+`assets/icon/app_icon.svg`, export PNG 1024 px pour les stores. L'icône
+finale (adaptative Android, coins iOS) sera produite à l'étape 7.

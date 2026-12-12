@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Icône provisoire StockFripe : étiquette de prix « € » sur fond vert.
+       Carré arrondi compatible iOS ; la version adaptative Android sera
+       produite à l'étape 7. -->
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0F766E"/>
+      <stop offset="1" stop-color="#14B8A6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#fond)"/>
+  <g transform="rotate(-45 512 512)">
+    <!-- Corps de l'étiquette, pointe à droite, centrée sur (512, 512) -->
+    <path d="M 232 332 L 582 332 L 792 512 L 582 692 L 232 692 Z" fill="#FFFFFF"/>
+    <!-- Trou de l'étiquette -->
+    <circle cx="330" cy="512" r="36" fill="#0F766E"/>
+    <!-- Symbole euro -->
+    <text x="478" y="596" font-family="DejaVu Sans, Arial, sans-serif"
+          font-size="240" font-weight="bold" fill="#0F766E"
+          text-anchor="middle">€</text>
+  </g>
+</svg>
