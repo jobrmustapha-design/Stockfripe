@@ -20,17 +20,19 @@ Fait :
 
 Reste à faire pour clôturer l'étape 1 :
 
-- [ ] Création du dépôt public par Yassir (voir ci-dessous).
-- [ ] Ajout de la clé de déploiement par Yassir, puis premier push.
-- [ ] Activation de GitHub Pages par Yassir, puis vérification du site en ligne.
+- [x] Création du dépôt public par Yassir (jobrmustapha-design/Stockfripe).
+- [x] Ajout de la clé de déploiement par Yassir, puis premier push (12/12).
+- [x] Activation de GitHub Pages (source : GitHub Actions) par Yassir.
+- [x] Activation de GitHub Actions sur le dépôt (bouton « Enable Actions »,
+      12/12 — Actions était désactivé au niveau du dépôt, d'où l'absence de
+      runs au premier push).
+- [ ] Vérification des runs CI et du déploiement Pages en cours.
 - [ ] Validation de l'étape 1 par Yassir.
 
 ## Blocages
 
-1. **Publication GitHub** : la création du dépôt et l'ajout de la clé de
-   déploiement sont des actions manuelles de Yassir (détail dans
-   [MANUAL_STEPS.md](MANUAL_STEPS.md), section GitHub). Aucun secret dans
-   le dépôt ni dans les conversations.
+Aucun blocage connu à ce stade. Historique : GitHub Actions était désactivé
+sur le dépôt (résolu le 12/12 par activation, sans changer aucun réglage).
 
 ## Prochaine étape
 
