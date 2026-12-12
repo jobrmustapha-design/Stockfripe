@@ -16,6 +16,7 @@ import '../domain/code_inventaire.dart';
 import '../domain/photo_article.dart';
 import '../../terrain/application/terrain_providers.dart';
 import '../../terrain/domain/historique_prix.dart';
+import 'estimation_prix_card.dart';
 import 'photo_article_widget.dart';
 
 final _formatDate = DateFormat('dd/MM/yyyy', 'fr_FR');
@@ -66,6 +67,10 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
     _fraisEnvoi.text = widget.prefill['envoi'] ?? '';
     _autresFrais.text = widget.prefill['autres'] ?? '';
     _plateforme = widget.prefill['plateforme'];
+    // Estimation par historique (V12) : recalculée à la saisie du
+    // nom et de la catégorie.
+    _nom.addListener(() => setState(() {}));
+    _categorie.addListener(() => setState(() {}));
     if (widget.articleId != null) _chargerArticle();
   }
 
@@ -413,6 +418,21 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
                 ),
               ],
             ),
+            if (_nom.text.trim().length >= 3 ||
+                (_categorie.text.trim().isNotEmpty &&
+                    _categorie.text.trim() != 'Divers')) ...[
+              const SizedBox(height: AppTokens.espaceM),
+              EstimationPrixCard(
+                nom: _nom.text,
+                categorie: _categorie.text,
+                exclureArticleId: widget.articleId,
+                onAppliquer: (prix) {
+                  _prixVenteVise.text = prix
+                      .toStringAsFixed(2)
+                      .replaceAll('.', ',');
+                },
+              ),
+            ],
             const SizedBox(height: AppTokens.espaceM),
             ListTile(
               key: const Key('article_date'),

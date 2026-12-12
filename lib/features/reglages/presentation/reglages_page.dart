@@ -97,6 +97,8 @@ class ReglagesPage extends ConsumerWidget {
             const _SectionCotisations(),
             const SizedBox(height: AppTokens.espaceM),
             const _SectionObjectif(),
+            const SizedBox(height: AppTokens.espaceL),
+            const _SectionObjectifAnnuel(),
             const SizedBox(height: AppTokens.espaceM),
             Text('Export', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: AppTokens.espaceS),
@@ -737,6 +739,52 @@ class _SectionObjectif extends ConsumerWidget {
                     .read(objectifMensuelProvider.notifier)
                     .choisir(parseMontant(v) ?? 0);
               },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Objectif de bénéfice annuel (étape 22, V12). 0 = désactivé.
+class _SectionObjectifAnnuel extends ConsumerWidget {
+  const _SectionObjectifAnnuel();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final objectif = ref.watch(objectifAnnuelProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Objectif annuel', style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: AppTokens.espaceS),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(AppTokens.espaceM),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ChampReglage(
+                  cle: const Key('champ_objectif_annuel'),
+                  label: 'Objectif de bénéfice net par an',
+                  suffixe: '€',
+                  valeurInitiale: objectif <= 0
+                      ? ''
+                      : _formatPourcent.format(objectif),
+                  onValider: (v) {
+                    ref
+                        .read(objectifAnnuelProvider.notifier)
+                        .choisir(parseMontant(v) ?? 0);
+                  },
+                ),
+                const SizedBox(height: AppTokens.espaceS),
+                Text(
+                  'Jauge de progression au tableau de bord, sur le '
+                  'bénéfice net réel de l’année. Vide ou 0 = désactivé.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
             ),
           ),
         ),

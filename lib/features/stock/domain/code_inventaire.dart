@@ -62,3 +62,14 @@ String texteEtiquettes(List<Article> articles) {
   ];
   return lignes.join('\n');
 }
+
+/// Contenu du QR code d'étiquette (étape 22, V12) : texte simple
+/// lisible par n'importe quel scanner — code, nom et prix visé.
+/// Aucun lien externe, aucune donnée personnelle.
+String texteQrEtiquette(Article article) {
+  final prix = prixEtiquette(article).toStringAsFixed(2).replaceAll('.', ',');
+  final mention = article.prixVenteVise == null
+      ? 'Prix d’achat : $prix €'
+      : 'Prix visé : $prix €';
+  return '${codeInventaire(article.id)}\n${article.nom}\n$mention';
+}

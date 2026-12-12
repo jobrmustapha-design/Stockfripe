@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/data/database.dart';
@@ -62,9 +63,10 @@ class EtiquettesPage extends ConsumerWidget {
           padding: const EdgeInsets.all(AppTokens.espaceM),
           children: [
             Text(
-              'Un code par article (SF-0001, SF-0002…). Collez-le sur '
-              'vos boîtes ou sachets, puis retrouvez l’article en '
-              'tapant son code dans la recherche du Stock.',
+              'Un code par article (SF-0001, SF-0002…) avec son QR '
+              'code. Collez l’étiquette sur vos boîtes ou sachets : '
+              'le QR contient le code, le nom et le prix, et le code '
+              'se tape aussi dans la recherche du Stock.',
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: AppTokens.espaceM),
@@ -102,23 +104,65 @@ class EtiquettesPage extends ConsumerWidget {
                 Card(
                   key: Key('etiquette_${article.id}'),
                   margin: const EdgeInsets.only(bottom: AppTokens.espaceS),
-                  child: ListTile(
-                    leading: PhotoArticle(
-                      photoPath: article.photoPath,
-                      taille: 48,
-                    ),
-                    title: Text(
-                      '${codeInventaire(article.id)} · ${article.nom}',
-                    ),
-                    subtitle: Text(
-                      '${article.categorie} · '
-                      '${StatutArticle.depuisCode(article.statut).libelle}',
-                    ),
-                    trailing: Text(
-                      _formatEuros.format(prixEtiquette(article)),
-                      style: theme.textTheme.titleSmall,
-                    ),
+                  child: InkWell(
                     onTap: () => context.go('/stock/${article.id}/annonce'),
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppTokens.espaceM),
+                      child: Row(
+                        children: [
+                          PhotoArticle(
+                            photoPath: article.photoPath,
+                            taille: 48,
+                          ),
+                          const SizedBox(width: AppTokens.espaceM),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${codeInventaire(article.id)} · '
+                                  '${article.nom}',
+                                  style: theme.textTheme.titleSmall,
+                                ),
+                                Text(
+                                  '${article.categorie} · '
+                                  '${StatutArticle.depuisCode(article.statut).libelle}',
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                                const SizedBox(height: AppTokens.espaceXs),
+                                Text(
+                                  _formatEuros.format(prixEtiquette(article)),
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    color: theme.colorScheme.primary,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: AppTokens.espaceM),
+                          // Fond blanc + marge : lisible par les
+                          // scanners en clair comme en sombre.
+                          Container(
+                            key: Key('etiquette_qr_${article.id}'),
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(
+                                AppTokens.rayonS,
+                              ),
+                            ),
+                            child: QrImageView(
+                              data: texteQrEtiquette(article),
+                              size: 72,
+                              backgroundColor: Colors.white,
+                              semanticsLabel:
+                                  'QR code ${codeInventaire(article.id)}',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
           ],

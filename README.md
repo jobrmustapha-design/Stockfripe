@@ -131,7 +131,17 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
     par article (formulaire, baisse dormant, création ; affiché
     dans les actions de l'article avec variation totale).
 
-Les étapes sont livrées jusqu'à l'étape 21 : voir
+18. **V12 intelligence prix (étape 22)** : estimation de prix par
+    l'historique dans le formulaire article (médiane des ventes
+    comparables au nom proche ou de même catégorie, fourchette,
+    délai moyen, message honnête sous 2 comparables, application
+    en 1 tap), comparateur de périodes au bilan (mois et année vs
+    précédents, deltas € et %), objectif annuel de bénéfice net
+    réel (jauge animée, reste et rythme mensuel, réglable dans
+    Réglages), QR code sur chaque étiquette inventaire (code, nom,
+    prix — texte simple, aucun lien externe).
+
+Les étapes sont livrées jusqu'à l'étape 22 : voir
 [docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
 [docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).

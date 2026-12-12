@@ -92,3 +92,30 @@ final objectifMensuelProvider =
     NotifierProvider<ObjectifMensuelNotifier, double>(
       ObjectifMensuelNotifier.new,
     );
+
+const _cleObjectifAnnuel = 'objectif_annuel';
+
+/// Objectif de bénéfice annuel en euros (0 = désactivé, étape 22).
+class ObjectifAnnuelNotifier extends Notifier<double> {
+  @override
+  double build() {
+    try {
+      return ref.read(sharedPrefsProvider).getDouble(_cleObjectifAnnuel) ?? 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  Future<void> choisir(double objectif) async {
+    state = objectif < 0 ? 0 : objectif;
+    try {
+      await ref.read(sharedPrefsProvider).setDouble(_cleObjectifAnnuel, state);
+    } catch (_) {
+      // Pas de stockage (tests) : le choix reste en mémoire.
+    }
+  }
+}
+
+final objectifAnnuelProvider = NotifierProvider<ObjectifAnnuelNotifier, double>(
+  ObjectifAnnuelNotifier.new,
+);

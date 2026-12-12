@@ -23,13 +23,17 @@ import '../../stock/application/stock_providers.dart';
 import '../../stock/domain/lots.dart';
 import '../application/stats_providers.dart';
 import '../domain/bilan_pro.dart';
+import '../domain/comparateur_periodes.dart';
+import '../domain/objectif_annuel.dart';
 import '../domain/defis_hebdo.dart';
 import '../domain/prevision_tresorerie.dart';
 import '../domain/insights.dart';
 import '../domain/rentabilite_sources.dart';
 import '../domain/stats_avancees.dart';
 import 'graphique_benefices.dart';
+import 'section_comparateur.dart';
 import 'section_defis.dart';
+import 'section_objectif_annuel.dart';
 import 'section_prevision.dart';
 import 'section_sources.dart';
 import 'section_statistiques.dart';
@@ -49,6 +53,7 @@ class DashboardPage extends ConsumerWidget {
     final articles = ref.watch(tousArticlesProvider).value ?? const [];
     final tauxCotisations = ref.watch(cotisationsProvider).taux;
     final objectif = ref.watch(objectifMensuelProvider);
+    final objectifAnnuel = ref.watch(objectifAnnuelProvider);
     final profils = ref.watch(profilsFraisProvider).value ?? profilsFraisDefaut;
     final maintenant = DateTime.now();
     final reposts = ref.watch(repostsProvider);
@@ -262,6 +267,23 @@ class DashboardPage extends ConsumerWidget {
                   ventes: ventes,
                   profils: profils,
                   tauxCotisations: tauxCotisations,
+                  maintenant: maintenant,
+                ),
+              ),
+              const SizedBox(height: AppTokens.espaceL),
+              SectionComparateur(
+                comparaisons: calculerComparaisonsPeriodes(
+                  ventes: ventes,
+                  depenses: depenses,
+                  maintenant: maintenant,
+                ),
+              ),
+              const SizedBox(height: AppTokens.espaceL),
+              SectionObjectifAnnuel(
+                progression: progressionObjectifAnnuel(
+                  objectif: objectifAnnuel,
+                  ventes: ventes,
+                  depenses: depenses,
                   maintenant: maintenant,
                 ),
               ),

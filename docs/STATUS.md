@@ -1,7 +1,32 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 21, V11
-terrain, version 2.3.0+14).
+Dernière mise à jour : 12 décembre 2026 (étape 22, V12
+intelligence prix, version 2.4.0+15).
+
+## Étape 22 — V12 : intelligence prix : TERMINÉE
+
+Fait :
+
+- [x] Estimation de prix par l'historique (formulaire article) :
+      ventes comparables au nom proche (similarité ≥ 0,55) sinon
+      même catégorie (hors « Divers »), prix médian vendu suggéré,
+      fourchette quartiles dès 4 ventes (sinon min–max), délai
+      moyen de vente, bouton Appliquer. Sous 2 ventes
+      comparables : message honnête, aucun prix inventé.
+- [x] Comparateur de périodes au bilan : ce mois vs mois
+      précédent et année en cours vs année précédente (CA,
+      bénéfice, net réel avec dépenses, ventes, panier moyen),
+      deltas € et % colorés avec flèches, pourcentage non
+      calculable affiché « nouveau » plutôt qu'infini.
+- [x] Objectif annuel de bénéfice net réel : réglage dans
+      Réglages (0 = désactivé, persisté), jauge animée au tableau
+      de bord (réalisé net réel de l'année, reste à faire,
+      rythme net nécessaire par mois restant).
+- [x] QR code sur chaque étiquette inventaire (`qr_flutter`,
+      compatible web/mobile) : texte simple code SF + nom + prix,
+      aucun lien externe, fond blanc lisible en clair et sombre.
+- [x] Logique pure testée (`test/features/v12/`).
+      Version 2.4.0+15.
 
 ## Étape 21 — V11 : terrain : TERMINÉE
 

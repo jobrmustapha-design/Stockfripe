@@ -503,3 +503,29 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
 - Actions rapides sur l'écran Calcul plutôt que dashboard : c'est
   l'écran d'accueil et le point de départ terrain ; le plafond
   gratuit réutilise le gating existant.
+
+## 2026-12-12 — Étape 22 (V12 « Intelligence prix »)
+
+### D30. Estimation locale honnête, comparateur, objectif annuel, QR
+
+- Estimation de prix : uniquement l'historique de l'utilisateur.
+  Groupe « nom proche » (similarité ≥ 0,55, réutilise la
+  normalisation anti-doublon) prioritaire, sinon même catégorie
+  normalisée hors « Divers » (trop large). Médiane plutôt que
+  moyenne (robuste aux ventes extrêmes), fourchette en quartiles
+  dès 4 comparables sinon min–max. Seuil de 2 comparables :
+  en dessous, aucun chiffre n'est affiché, juste le constat.
+  Aucun tarif ni prix de marché externe présenté comme officiel.
+- Comparateur de périodes : mois courant vs précédent (janvier
+  regarde décembre) et année en cours — partielle, libellé
+  explicite — vs année précédente. Pourcentage null quand la
+  référence est à zéro et la valeur non nulle (« nouveau »),
+  jamais d'infini ni de division masquée.
+- Objectif annuel : bénéfice net réel (ventes − dépenses) de
+  l'année courante, persisté en SharedPreferences comme
+  l'objectif mensuel, 0 = désactivé. Rythme nécessaire calculé
+  sur les mois restants mois courant inclus.
+- Étiquettes QR : package libre `qr_flutter` (pur affichage,
+  compatible web/mobile, aucun `dart:io`), contenu texte simple
+  (code, nom, prix) sans lien externe ni donnée personnelle,
+  fond blanc avec marge pour la lisibilité scanner.
