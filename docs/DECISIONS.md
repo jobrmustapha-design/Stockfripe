@@ -78,3 +78,15 @@ et build web à chaque push et pull request.
 d'occasion », sans aucune marque citée. Fichier source :
 `assets/icon/app_icon.svg`, export PNG 1024 px pour les stores. L'icône
 finale (adaptative Android, coins iOS) sera produite à l'étape 7.
+
+### D11. Formules de marge et profils de frais à zéro (étape 2)
+
+- Frais plateforme = prix de vente × taux + fixe.
+- Marge nette = prix de vente − prix d'achat − tous les frais.
+- Marge % rapportée au **prix de vente** (convention « marge sur vente »).
+- ROI rapporté à l'**argent engagé** (achat + frais payés d'avance, hors
+  frais de plateforme prélevés sur la vente).
+- Les profils de frais par défaut sont **tous à zéro** : le brief interdit
+  de coder des taux « officiels ». Un avertissement permanent invite à
+  renseigner les frais réels ; ils sont modifiables depuis l'écran Calcul
+  rapide (et depuis Réglages à l'étape 5) et seront persistés à l'étape 3.

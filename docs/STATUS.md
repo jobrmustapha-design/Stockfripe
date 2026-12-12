@@ -1,8 +1,23 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 1).
+Dernière mise à jour : 12 décembre 2026 (étape 2).
 
-## Étape 1 — Initialisation : EN COURS
+## Étape 2 — Écran Calcul rapide : TERMINÉE
+
+Fait :
+
+- [x] Formules de marge dans `lib/features/calcul/domain/calcul_marge.dart`
+      (marge nette, marge % sur prix de vente, ROI sur argent engagé).
+- [x] Parsing des montants à la française (virgule, espaces, symbole €).
+- [x] Écran Calcul rapide : saisie en direct, résultat instantané (marge €,
+      %, ROI, frais totaux), choix de plateforme, modification en place des
+      frais (% + fixe), avertissement « les frais changent ».
+- [x] Profils de frais par défaut à zéro (aucun tarif « officiel » codé),
+      modifiables ; persistance prévue à l'étape 3.
+- [x] Bouton « Ajouter au stock » présent, activé à l'étape 3.
+- [x] Tests : 6 cas de formules, 4 cas de parsing, 3 tests de widget.
+
+## Étape 1 — Initialisation : TERMINÉE
 
 Fait :
 
@@ -38,6 +53,5 @@ sur le dépôt (résolu le 12/12 par activation, sans changer aucun réglage).
 
 ## Prochaine étape
 
-Étape 2 : écran « Calcul rapide » (formulaire + résultats instantanés) et
-tests unitaires des formules de marge. **Démarrage uniquement après
-validation explicite de l'étape 1.**
+Étape 3 : base de données locale (Drift) + écrans Stock et Ventes,
+branchement du bouton « Ajouter au stock ».
