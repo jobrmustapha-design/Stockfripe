@@ -70,10 +70,29 @@ abstract final class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         height: 72,
-        indicatorColor: scheme.primary.withValues(alpha: 0.15),
-        labelTextStyle: WidgetStatePropertyAll(
-          TextStyle(fontSize: AppTokens.texteS, color: scheme.onSurface),
-        ),
+        // Pastille et icône de l'onglet actif : contraste ≥ 4,5 dans les
+        // deux thèmes (vérifié par test).
+        indicatorColor: sombre
+            ? AppTokens.pastilleOngletActifSombre
+            : AppTokens.pastilleOngletActifClair,
+        iconTheme: WidgetStateProperty.resolveWith((etats) {
+          final actif = etats.contains(WidgetState.selected);
+          return IconThemeData(
+            color: actif
+                ? scheme.primary
+                : scheme.onSurface.withValues(alpha: 0.7),
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((etats) {
+          final actif = etats.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: AppTokens.texteS,
+            fontWeight: actif ? FontWeight.w600 : FontWeight.w400,
+            color: actif
+                ? scheme.primary
+                : scheme.onSurface.withValues(alpha: 0.7),
+          );
+        }),
       ),
     );
   }
