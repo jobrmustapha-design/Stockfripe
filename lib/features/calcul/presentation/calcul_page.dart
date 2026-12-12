@@ -13,6 +13,7 @@ import '../application/profils_frais_provider.dart';
 import '../domain/calcul_marge.dart';
 import '../domain/prix_plancher.dart';
 import '../domain/prix_psychologiques.dart';
+import '../../terrain/presentation/actions_rapides.dart';
 import 'calculateur_envoi.dart';
 
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
@@ -93,7 +94,15 @@ class _CalculPageState extends ConsumerState<CalculPage> {
     return Scaffold(
       appBar: AppBar(
         title: const TitreMarque('Calcul rapide'),
-        actions: const [ClocheNotifications()],
+        actions: [
+          IconButton(
+            key: const Key('bouton_recherche_globale'),
+            icon: const Icon(Icons.search),
+            tooltip: 'Recherche globale',
+            onPressed: () => context.go('/recherche'),
+          ),
+          const ClocheNotifications(),
+        ],
       ),
       body: SafeArea(
         child: ListView(
@@ -193,6 +202,8 @@ class _CalculPageState extends ConsumerState<CalculPage> {
                 ),
               ),
             ),
+            const SizedBox(height: AppTokens.espaceL),
+            const ActionsRapides(),
             const SizedBox(height: AppTokens.espaceL),
             if (saisie)
               _CarteResultat(

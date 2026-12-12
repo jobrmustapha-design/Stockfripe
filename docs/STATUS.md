@@ -1,7 +1,40 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 20, V10
-confiance & aide, version 2.2.0+13).
+Dernière mise à jour : 12 décembre 2026 (étape 21, V11
+terrain, version 2.3.0+14).
+
+## Étape 21 — V11 : terrain : TERMINÉE
+
+Fait :
+
+- [x] Mode inventaire (`/inventaire`, icône dans l'AppBar Stock +
+      action rapide Calcul) : comptage des articles actifs, coches
+      persistées en SharedPreferences (reprendre plus tard),
+      recherche nom/catégorie/lieu/code SF, filtres
+      tous/restants/trouvés, progression animée x/y, terminer =
+      résumé des écarts (manquants listés, capital concerné),
+      réinitialiser avec confirmation. Le stock n'est jamais
+      modifié par l'inventaire.
+- [x] Recherche globale (`/recherche`, loupe dans les AppBars
+      Calcul et Stock) : une requête cherche articles
+      (nom/catégorie/code/lieu), ventes, dépenses, plateformes et
+      aide FAQ, insensible aux accents/casse, résultats groupés
+      par type avec navigation au tap, état vide illustré,
+      requêtes récentes locales (max 5, effaçables).
+- [x] Actions rapides sur l'écran Calcul : nouvel article
+      (plafond gratuit respecté), mode brocante, acheter un lot,
+      ajouter une dépense, créer une annonce (dernier article
+      actif), inventaire — tuiles signature défilantes.
+- [x] Historique des prix visés : changements enregistrés en
+      SharedPreferences JSON par article (date, ancien, nouveau,
+      source : création, formulaire, baisse stock dormant),
+      plafond 30 entrées, affiché dans la feuille d'actions de
+      l'article avec variation totale en %. Aucune migration
+      Drift. Les prix psychologiques du Calcul rapide ne sont pas
+      rattachés à un article (pas de contexte article) : non
+      historisés.
+- [x] Logique pure testée (`test/features/v11/`).
+      Version 2.3.0+14.
 
 ## Étape 20 — V10 : confiance & aide : TERMINÉE
 

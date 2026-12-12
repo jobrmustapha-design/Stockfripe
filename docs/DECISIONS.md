@@ -479,3 +479,27 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   réelles (ventes + dépenses), meilleur mois parmi les mois avec
   ventes, égalités départagées par nom (déterministe), texte
   partageable. Aucun tarif de plateforme présenté comme officiel.
+
+## 2026-12-12 — Étape 21 (V11 « Terrain »)
+
+### D29. Inventaire, recherche globale et historique des prix sans migration
+
+- Mode inventaire : session de comptage persistée en
+  SharedPreferences (ids cochés, début, terminée), lecture
+  tolérante. Aucune écriture dans le stock : l'inventaire constate
+  les écarts, il ne corrige rien tout seul.
+- Recherche globale : logique pure sur les données déjà observées
+  (articles, ventes, dépenses, plateformes, FAQ), normalisation
+  accents/casse réutilisée de l'aide, requêtes récentes locales
+  plafonnées à 5. Aucun index ni envoi réseau.
+- Historique des prix visés : JSON SharedPreferences par article
+  (plafond 30 entrées), sources création / formulaire / baisse
+  stock dormant. Les prix psychologiques du Calcul rapide ne sont
+  pas historisés : ils ne sont rattachés à aucun article tant que
+  l'article n'est pas créé (le prix de création, lui, l'est).
+  Aucune migration Drift pour ces données d'appoint locales ;
+  elles ne sont pas incluses dans la sauvegarde JSON (comme les
+  dates de repost), à reconsidérer si l'usage le demande.
+- Actions rapides sur l'écran Calcul plutôt que dashboard : c'est
+  l'écran d'accueil et le point de départ terrain ; le plafond
+  gratuit réutilise le gating existant.

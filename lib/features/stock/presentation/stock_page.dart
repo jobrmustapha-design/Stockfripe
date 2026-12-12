@@ -18,6 +18,9 @@ import '../application/stock_providers.dart';
 import '../domain/code_inventaire.dart';
 import '../domain/dormants.dart';
 import '../domain/filtres_stock.dart';
+import '../../terrain/application/terrain_providers.dart';
+import '../../terrain/domain/historique_prix.dart';
+import '../../terrain/presentation/historique_prix_widget.dart';
 import 'photo_article_widget.dart';
 
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
@@ -77,6 +80,18 @@ class _StockPageState extends ConsumerState<StockPage> {
       appBar: AppBar(
         title: const TitreMarque('Stock'),
         actions: [
+          IconButton(
+            key: const Key('bouton_recherche_globale'),
+            icon: const Icon(Icons.search),
+            tooltip: 'Recherche globale',
+            onPressed: () => context.go('/recherche'),
+          ),
+          IconButton(
+            key: const Key('bouton_inventaire'),
+            icon: const Icon(Icons.fact_check_outlined),
+            tooltip: 'Inventaire',
+            onPressed: () => context.go('/inventaire'),
+          ),
           PopupMenuButton<TriArticles>(
             key: const Key('menu_tri'),
             icon: const Icon(Icons.sort),
@@ -354,6 +369,7 @@ class _CarteArticle extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              HistoriquePrixArticle(article: article),
               ListTile(
                 key: const Key('action_annonce'),
                 leading: const Icon(Icons.campaign_outlined),
@@ -476,6 +492,14 @@ class _CarteArticle extends ConsumerWidget {
             article
                 .toCompanion(true)
                 .copyWith(prixVenteVise: Value(nouveauPrix)),
+          );
+      await ref
+          .read(historiquePrixProvider.notifier)
+          .enregistrer(
+            articleId: article.id,
+            ancienPrix: ancien,
+            nouveauPrix: nouveauPrix,
+            source: SourceChangementPrix.baisseDormant,
           );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

@@ -121,7 +121,17 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
     (CA, bénéfice net réel, meilleur mois/catégorie/plateforme/
     source, graphique mensuel, partage).
 
-Les étapes sont livrées jusqu'à l'étape 20 : voir
+17. **V11 terrain (étape 21)** : mode inventaire (comptage des
+    articles actifs, coches persistées reprenables, résumé des
+    écarts avec capital concerné, sans modifier le stock),
+    recherche globale (articles, ventes, dépenses, plateformes,
+    aide — insensible aux accents, requêtes récentes locales),
+    actions rapides sur l'écran Calcul (nouvel article, brocante,
+    lot, dépense, annonce, inventaire), historique des prix visés
+    par article (formulaire, baisse dormant, création ; affiché
+    dans les actions de l'article avec variation totale).
+
+Les étapes sont livrées jusqu'à l'étape 21 : voir
 [docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
 [docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).

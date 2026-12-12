@@ -26,6 +26,8 @@ import '../../features/aide/presentation/page_legale_page.dart';
 import '../../features/dashboard/presentation/bilan_annuel_page.dart';
 import '../../features/ventes/presentation/recu_page.dart';
 import '../../features/ventes/presentation/ventes_page.dart';
+import '../../features/terrain/presentation/inventaire_page.dart';
+import '../../features/terrain/presentation/recherche_globale_page.dart';
 import 'coquille_navigation.dart';
 
 /// Routeur de l'application : une coquille à 5 onglets, un par écran
@@ -116,6 +118,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'bilan-annuel',
         pageBuilder: (context, state) =>
             _pageDouce(state, const BilanAnnuelPage()),
+      ),
+      GoRoute(
+        path: '/inventaire',
+        name: 'inventaire',
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const InventairePage()),
+      ),
+      GoRoute(
+        path: '/recherche',
+        name: 'recherche',
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const RechercheGlobalePage()),
       ),
       GoRoute(
         path: '/compte',

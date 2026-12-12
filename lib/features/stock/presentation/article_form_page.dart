@@ -14,6 +14,8 @@ import '../application/photo_stockage.dart';
 import '../domain/anti_doublon.dart';
 import '../domain/code_inventaire.dart';
 import '../domain/photo_article.dart';
+import '../../terrain/application/terrain_providers.dart';
+import '../../terrain/domain/historique_prix.dart';
 import 'photo_article_widget.dart';
 
 final _formatDate = DateFormat('dd/MM/yyyy', 'fr_FR');
@@ -45,6 +47,9 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
   StatutArticle _statut = StatutArticle.enStock;
   String? _plateforme;
   bool _charge = false;
+
+  /// Prix visé d'origine (édition) pour l'historique des prix (V11).
+  double? _prixViseInitial;
 
   /// Photos courantes (jusqu'à 4, première = couverture) et photos
   /// d'origine, pour nettoyer les fichiers retirés après
@@ -88,6 +93,7 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
       _dateAchat = article.dateAchat;
       _statut = StatutArticle.depuisCode(article.statut);
       _plateforme = article.plateforme.isEmpty ? null : article.plateforme;
+      _prixViseInitial = article.prixVenteVise;
       _photos = decoderPhotos(article.photoPath);
       _photosInitiales = List.of(_photos);
       _charge = true;
@@ -204,12 +210,29 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
       plateforme: Value(_plateforme ?? ''),
       photoPath: Value(encoderPhotos(_photos)),
     );
+    final nouveauPrixVise = parseMontant(_prixVenteVise.text);
     if (widget.articleId == null) {
-      await base.ajouterArticle(compagnon);
+      final id = await base.ajouterArticle(compagnon);
+      await ref
+          .read(historiquePrixProvider.notifier)
+          .enregistrer(
+            articleId: id,
+            ancienPrix: null,
+            nouveauPrix: nouveauPrixVise,
+            source: SourceChangementPrix.creation,
+          );
     } else {
       await base.modifierArticle(
         compagnon.copyWith(id: Value(widget.articleId!)),
       );
+      await ref
+          .read(historiquePrixProvider.notifier)
+          .enregistrer(
+            articleId: widget.articleId!,
+            ancienPrix: _prixViseInitial,
+            nouveauPrix: nouveauPrixVise,
+            source: SourceChangementPrix.formulaire,
+          );
     }
     // Nettoyage des fichiers photo retirés (mobile uniquement).
     for (final ancienne in _photosInitiales) {
