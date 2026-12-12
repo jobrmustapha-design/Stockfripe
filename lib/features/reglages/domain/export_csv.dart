@@ -1,5 +1,6 @@
 import '../../../core/data/database.dart';
 import '../../depenses/domain/depense.dart';
+import '../../stock/domain/code_inventaire.dart';
 
 /// En-tête du CSV d'export des ventes (séparateur « ; » pour Excel FR).
 const enteteCsvVentes =
@@ -104,6 +105,67 @@ String genererCsvLivreRecettes(
         ..write(';')
         ..write(_csv(d.note));
     }
+  }
+  return lignes.toString();
+}
+
+/// En-tête de l'export complet du stock (étape 24, V14). Les sept
+/// premières colonnes reprennent exactement l'ordre de l'import
+/// d'articles par collage (nom;catégorie;prix d'achat;date d'achat;
+/// prix de vente visé;plateforme;lieu d'achat) : le fichier est donc
+/// réimportable tel quel par l'import stock existant. Les colonnes
+/// suivantes (code, statut, frais, vente) sont informatives et
+/// ignorées à la réimportation — un article vendu réimporté repart
+/// donc en stock actif, et les photos ne transitent pas par CSV.
+const enteteCsvStock =
+    'Nom;Catégorie;Prix d\'achat;Date d\'achat;Prix de vente visé;'
+    'Plateforme;Lieu d\'achat;Code;Statut;Frais d\'envoi estimé;'
+    'Autres frais;Date de vente;Prix de vente;Frais réels';
+
+String _dateIso(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
+
+/// Génère l'export CSV complet des articles (actifs et vendus),
+/// séparateur « ; », décimales françaises, dates ISO. [ventes]
+/// fournit la vente de chaque article vendu (colonnes de fin).
+/// Fonction pure, testée.
+String genererCsvStock(List<Article> articles, List<Vente> ventes) {
+  final venteParArticle = {for (final v in ventes) v.articleId: v};
+  final tries = [...articles]..sort((a, b) => a.id.compareTo(b.id));
+  final lignes = StringBuffer(enteteCsvStock);
+  for (final a in tries) {
+    final vente = venteParArticle[a.id];
+    lignes
+      ..write('\n')
+      ..write(_csv(a.nom))
+      ..write(';')
+      ..write(_csv(a.categorie))
+      ..write(';')
+      ..write(_montant(a.prixAchat))
+      ..write(';')
+      ..write(_dateIso(a.dateAchat))
+      ..write(';')
+      ..write(a.prixVenteVise == null ? '' : _montant(a.prixVenteVise!))
+      ..write(';')
+      ..write(_csv(a.plateforme))
+      ..write(';')
+      ..write(_csv(a.lieuAchat))
+      ..write(';')
+      ..write(codeInventaire(a.id))
+      ..write(';')
+      ..write(_csv(StatutArticle.depuisCode(a.statut).libelle))
+      ..write(';')
+      ..write(_montant(a.fraisEnvoiEstime))
+      ..write(';')
+      ..write(_montant(a.autresFrais))
+      ..write(';')
+      ..write(vente == null ? '' : _dateIso(vente.dateVente))
+      ..write(';')
+      ..write(vente == null ? '' : _montant(vente.prixReel))
+      ..write(';')
+      ..write(vente == null ? '' : _montant(vente.fraisReels));
   }
   return lignes.toString();
 }

@@ -151,7 +151,25 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
     rapport mensuel PDF généré localement (synthèse, ventes,
     dépenses, net réel, DAC7 indicatif, repli texte).
 
-Les étapes sont livrées jusqu'à l'étape 23 : voir
+20. **V14 sauvegarde complète & boutiques (étape 24)** : sauvegarde
+    JSON au format v2 incluant en plus des articles, ventes,
+    dépenses, frais et préférences (objectifs mensuel et annuel,
+    couleur d'accent, taille du texte) tout l'état local — dates de
+    repost, historique des prix, journal des articles, session
+    d'inventaire, recherches récentes, plateformes personnalisées,
+    réglages et lues de notifications, profils boutiques — avec
+    rétrocompatibilité stricte des sauvegardes v1 et validation
+    tout-ou-rien ; sauvegarde automatique locale au nouveau format.
+    Profils boutiques locaux multiples (nom, ville, badge couleur,
+    boutique active utilisée par le reçu, la carte bilan, le
+    rapport PDF et Mon compte ; articles non rattachés). Plan de
+    baisses en lot pour les dormants 30 j et + (baisse par
+    ancienneté, sélection multiple, aperçu marge, application
+    confirmée, articles baissés il y a moins de 14 jours écartés).
+    Export CSV complet du stock (actifs et vendus), réimportable
+    par l'import d'articles existant.
+
+Les étapes sont livrées jusqu'à l'étape 24 : voir
 [docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
 [docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).

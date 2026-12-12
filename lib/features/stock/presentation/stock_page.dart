@@ -90,6 +90,12 @@ class _StockPageState extends ConsumerState<StockPage> {
             onPressed: () => context.go('/recherche'),
           ),
           IconButton(
+            key: const Key('bouton_plan_baisses'),
+            icon: const Icon(Icons.trending_down),
+            tooltip: 'Plan de baisse des dormants',
+            onPressed: () => context.go('/plan-baisses'),
+          ),
+          IconButton(
             key: const Key('bouton_inventaire'),
             icon: const Icon(Icons.fact_check_outlined),
             tooltip: 'Inventaire',

@@ -92,6 +92,7 @@ class SauvegardeProtegeeNotifier extends Notifier<EtatSauvegardeProtegee> {
         base: base,
         profils: ref.read(profilsFraisProvider).value ?? profilsFraisDefaut,
         preferences: preferencesSauvegarde(prefs),
+        etatLocal: etatLocalSauvegarde(prefs),
         maintenant: maintenant,
       );
       await prefs.setString(cleSauvegardeAutoJson, json);

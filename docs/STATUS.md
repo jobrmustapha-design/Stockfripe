@@ -1,7 +1,42 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 23, V13
-partage & import, version 2.5.0+16).
+Dernière mise à jour : 12 décembre 2026 (étape 24, V14
+sauvegarde complète & boutiques, version 2.6.0+17).
+
+## Étape 24 — V14 : sauvegarde complète & boutiques : TERMINÉE
+
+Fait :
+
+- [x] Sauvegarde complète v2 : le JSON inclut désormais, en plus
+      des articles, ventes, dépenses, profils de frais et
+      préférences (objectifs mensuel et annuel, couleur d'accent,
+      taille du texte), tout l'état local en liste blanche — dates
+      de repost, historique des prix, journal des articles, session
+      d'inventaire, recherches récentes, plateformes
+      personnalisées, réglages et lues de notifications, profils
+      boutiques. Rétrocompatibilité stricte : les sauvegardes v1
+      restent restaurables (état local alors conservé), validation
+      tout-ou-rien, clés hors liste blanche ignorées. La sauvegarde
+      automatique locale utilise le nouveau format.
+- [x] Profils boutiques locaux (Mon compte) : créer, renommer,
+      supprimer (toujours au moins une), ville optionnelle, badge
+      couleur, boutique active utilisée par le reçu, la carte
+      bilan, le rapport PDF et Mon compte. Migration douce depuis
+      l'ancien nom unique, SharedPreferences, sans migration
+      Drift ; les articles ne sont pas rattachés à une boutique.
+- [x] Plan de baisses en lot (`/plan-baisses`, icône Stock) :
+      dormants 30 j et + avec baisse suggérée par ancienneté
+      (−10/−15/−20 %), sélection multiple, aperçu nouveau prix et
+      marge estimée, application confirmée alimentant historique
+      des prix et journal ; articles baissés il y a moins de
+      14 jours écartés.
+- [x] Export CSV complet du stock (Mon compte) : articles actifs
+      et vendus, séparateur « ; », décimales FR, dates ISO,
+      partage/copie ; les sept premières colonnes reprennent
+      l'import d'articles, le fichier est réimportable tel quel
+      (colonnes code/statut/vente informatives, photos exclues).
+- [x] Logique pure testée (`test/features/v14/`).
+      Version 2.6.0+17.
 
 ## Étape 23 — V13 : partage & import : TERMINÉE
 

@@ -3,15 +3,39 @@ import 'dart:convert';
 import '../../../core/data/database.dart';
 import '../../calcul/domain/calcul_marge.dart';
 
-/// Sauvegarde / restauration complète en JSON (étape 12, V3).
+/// Sauvegarde / restauration complète en JSON (étape 12, V3 ;
+/// format v2 « sauvegarde complète » étape 24, V14).
 ///
 /// Différenciant vs concurrents : vos données vous appartiennent, le
 /// fichier est à vous (partage/collage), rien ne transite par un serveur.
 /// Format versionné, validation stricte à la lecture : une restauration
 /// ne remplace jamais les données sans confirmation explicite (UI).
+/// Rétrocompatibilité stricte : les sauvegardes v1 (sans état local,
+/// sans dépenses pour les plus anciennes) restent restaurables.
 
-/// Version du format de sauvegarde.
-const versionSauvegarde = 1;
+/// Version du format de sauvegarde écrit par cette version de l'app.
+const versionSauvegarde = 2;
+
+/// Clés d'état local (SharedPreferences, valeurs texte) incluses dans
+/// la sauvegarde complète v2 : dates de repost, historique des prix,
+/// journal des articles, session d'inventaire, recherches récentes,
+/// plateformes personnalisées, réglages et lues de notifications,
+/// profils boutiques. Liste blanche : toute autre clé d'un fichier
+/// restauré est ignorée (jamais d'écriture arbitraire dans les prefs).
+/// `notifications_lues_v1` est stockée en liste côté prefs : elle est
+/// sérialisée en JSON dans la sauvegarde et reconvertie à la
+/// restauration.
+const clesEtatLocalSauvegarde = <String>{
+  'reposts_v1',
+  'historique_prix_v1',
+  'journal_article_v1',
+  'inventaire_v1',
+  'recherches_recentes_v1',
+  'plateformes_v1',
+  'notifications_reglages_v1',
+  'notifications_lues_v1',
+  'boutiques_v1',
+};
 
 /// Contenu décodé et validé d'une sauvegarde.
 class Sauvegarde {
@@ -22,6 +46,7 @@ class Sauvegarde {
     required this.profilsFrais,
     required this.preferences,
     this.depenses = const [],
+    this.etatLocal = const {},
   });
 
   final DateTime exporteLe;
@@ -37,6 +62,10 @@ class Sauvegarde {
   /// valeurs JSON simples (String/num/bool).
   final Map<String, Object?> preferences;
 
+  /// État local complet (v2) : valeurs texte des clés de
+  /// [clesEtatLocalSauvegarde]. Absent des sauvegardes v1 : vide.
+  final Map<String, String> etatLocal;
+
   String get resume =>
       '${articles.length} article(s), ${ventes.length} vente(s), '
       '${profilsFrais.length} profil(s) de frais'
@@ -51,6 +80,7 @@ String encoderSauvegarde({
   required Map<String, Object?> preferences,
   required DateTime maintenant,
   List<Depense> depenses = const [],
+  Map<String, String> etatLocal = const {},
 }) {
   final donnees = <String, Object?>{
     'application': 'StockFripe',
@@ -106,6 +136,11 @@ String encoderSauvegarde({
         },
     ],
     'preferences': preferences,
+    // État local complet (v2), clés en liste blanche uniquement.
+    'etatLocal': {
+      for (final e in etatLocal.entries)
+        if (clesEtatLocalSauvegarde.contains(e.key)) e.key: e.value,
+    },
   };
   return const JsonEncoder.withIndent('  ').convert(donnees);
 }
@@ -128,7 +163,7 @@ Sauvegarde decoderSauvegarde(String texte) {
     );
   }
   final version = brut['version'];
-  if (version is! int || version > versionSauvegarde) {
+  if (version is! int || version < 1 || version > versionSauvegarde) {
     throw const FormatException(
       'Version de sauvegarde non prise en charge par cette version '
       'de l’application.',
@@ -285,6 +320,29 @@ Sauvegarde decoderSauvegarde(String texte) {
     }
   }
 
+  // État local complet (v2) : absent des sauvegardes v1 → vide.
+  // Validation stricte tout-ou-rien : un type inattendu rejette toute
+  // la sauvegarde ; les clés hors liste blanche sont ignorées.
+  final etatLocal = <String, String>{};
+  final etatBrut = brut['etatLocal'];
+  if (etatBrut != null) {
+    if (etatBrut is! Map<String, Object?>) {
+      throw const FormatException(
+        'Sauvegarde invalide : « etatLocal » doit être un objet.',
+      );
+    }
+    for (final e in etatBrut.entries) {
+      if (!clesEtatLocalSauvegarde.contains(e.key)) continue;
+      final v = e.value;
+      if (v is! String) {
+        throw FormatException(
+          'Sauvegarde invalide : état local « ${e.key} » illisible.',
+        );
+      }
+      etatLocal[e.key] = v;
+    }
+  }
+
   final exporteLeBrut = brut['exporteLe'];
   return Sauvegarde(
     exporteLe: exporteLeBrut is String
@@ -295,5 +353,6 @@ Sauvegarde decoderSauvegarde(String texte) {
     profilsFrais: profils,
     preferences: preferences,
     depenses: depenses,
+    etatLocal: etatLocal,
   );
 }

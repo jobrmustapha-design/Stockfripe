@@ -556,3 +556,33 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   aucun `dart:io`), génération 100 % locale, partage fichier
   avec repli texte. DAC7 présenté comme indicatif avec mention
   explicite, jamais comme un conseil fiscal officiel.
+
+### D32. Sauvegarde complète v2, boutiques, plan de baisses, export stock (2026-12-12)
+
+- Sauvegarde v2 : l'état local SharedPreferences (reposts,
+  historique des prix, journal, inventaire, recherches récentes,
+  plateformes, notifications, boutiques) voyage dans le JSON sous
+  `etatLocal`, en liste blanche stricte de clés — un fichier
+  restauré ne peut écrire que ces clés, jamais de prefs
+  arbitraires. Les sauvegardes v1 restent lisibles (état local
+  absent = état actuel conservé, sauf le nom de boutique qui
+  réamorce la boutique principale). Validation tout-ou-rien
+  inchangée : un type inattendu rejette toute la sauvegarde.
+  Les défis hebdomadaires sont déterministes (aucun état à
+  sauvegarder). La sauvegarde automatique locale écrit le v2.
+- Boutiques : profils locaux SharedPreferences sans migration
+  Drift, migration douce depuis le nom unique historique qui
+  reste synchronisé avec la boutique active (reçu, carte bilan,
+  rapport PDF inchangés). Les articles ne sont pas rattachés à
+  une boutique : c'est une identité d'affichage, pas un
+  cloisonnement des données.
+- Plan de baisses : réutilise les paliers dormants existants,
+  écarte les articles baissés il y a moins de 14 jours (d'après
+  l'historique des prix V11) pour laisser le nouveau prix faire
+  ses preuves ; application en lot après confirmation, chaque
+  baisse alimente historique et journal comme la baisse unitaire.
+- Export stock CSV : sept premières colonnes alignées sur
+  l'import d'articles existant pour un aller-retour sans
+  conversion ; statut, code et vente en colonnes informatives
+  ignorées à la réimportation (un vendu réimporté repart actif,
+  photos exclues du CSV).

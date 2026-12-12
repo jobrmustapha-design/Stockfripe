@@ -31,6 +31,7 @@ import '../../features/terrain/presentation/recherche_globale_page.dart';
 import '../../features/partage/presentation/carte_bilan_page.dart';
 import '../../features/partage/presentation/import_ventes_page.dart';
 import '../../features/partage/presentation/rapport_pdf_page.dart';
+import '../../features/stock/presentation/plan_baisses_page.dart';
 import 'coquille_navigation.dart';
 
 /// Routeur de l'application : une coquille à 5 onglets, un par écran
@@ -151,6 +152,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'rapport-pdf',
         pageBuilder: (context, state) =>
             _pageDouce(state, const RapportPdfPage()),
+      ),
+      GoRoute(
+        path: '/plan-baisses',
+        name: 'plan-baisses',
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const PlanBaissesPage()),
       ),
       GoRoute(
         path: '/compte',

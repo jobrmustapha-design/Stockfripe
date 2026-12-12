@@ -16,7 +16,9 @@ import '../../dashboard/application/stats_providers.dart';
 import '../../reglages/application/preferences_pro_provider.dart';
 import '../../reglages/domain/export_csv.dart';
 import '../../stock/application/stock_providers.dart';
+import '../application/boutiques_provider.dart';
 import '../application/compte_providers.dart';
+import '../domain/boutiques.dart';
 import '../application/sauvegarde_auto_provider.dart';
 import '../domain/sauvegarde.dart';
 import '../domain/sauvegarde_auto.dart';
@@ -24,7 +26,7 @@ import '../domain/sauvegarde_auto.dart';
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 
 /// Version affichée dans Mon compte (alignée sur pubspec.yaml).
-const versionApplication = '2.5.0';
+const versionApplication = '2.6.0';
 
 /// Écran « Mon compte » (étape 12, V3) : profil 100 % local.
 ///
@@ -38,6 +40,7 @@ class ComptePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final nom = ref.watch(nomBoutiqueProvider);
+    final boutiques = ref.watch(boutiquesProvider);
     final articles = ref.watch(tousArticlesProvider).value ?? const [];
     final ventes = ref.watch(ventesProvider).value ?? const [];
     final stats = ref.watch(statistiquesProvider).value;
@@ -126,6 +129,81 @@ class ComptePage extends ConsumerWidget {
                     ),
                     tooltip: 'Nom de la boutique',
                     onPressed: () => _modifierNom(context, ref, nom),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            Text('Mes boutiques', style: theme.textTheme.titleSmall),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: Column(
+                children: [
+                  for (final boutique in boutiques.boutiques) ...[
+                    ListTile(
+                      key: Key('boutique_${boutique.id}'),
+                      leading: CircleAvatar(
+                        backgroundColor: Color(boutique.couleur),
+                        child: Text(
+                          initialesBoutique(boutique.nom),
+                          style: const TextStyle(
+                            fontFamily: 'Roboto',
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                      title: Text(boutique.nomAffiche),
+                      subtitle: Text(
+                        [
+                          if (boutique.ville.isNotEmpty) boutique.ville,
+                          if (boutique.id == boutiques.active.id)
+                            'Boutique active (reçu, carte bilan, rapport)',
+                        ].join(' · '),
+                      ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (boutique.id == boutiques.active.id)
+                            const Icon(Icons.check_circle),
+                          PopupMenuButton<String>(
+                            key: Key('boutique_menu_${boutique.id}'),
+                            onSelected: (choix) {
+                              if (choix == 'modifier') {
+                                _modifierBoutique(context, ref, boutique);
+                              } else if (choix == 'supprimer') {
+                                _supprimerBoutique(context, ref, boutique);
+                              }
+                            },
+                            itemBuilder: (context) => [
+                              const PopupMenuItem(
+                                value: 'modifier',
+                                child: Text('Modifier'),
+                              ),
+                              PopupMenuItem(
+                                value: 'supprimer',
+                                enabled: boutiques.boutiques.length > 1,
+                                child: const Text('Supprimer'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      onTap: () => ref
+                          .read(boutiquesProvider.notifier)
+                          .activer(boutique.id),
+                    ),
+                    const Divider(height: 1),
+                  ],
+                  ListTile(
+                    key: const Key('boutique_ajouter'),
+                    leading: const Icon(Icons.add_business_outlined),
+                    title: const Text('Ajouter une boutique'),
+                    subtitle: const Text(
+                      'Un autre nom pour vos reçus et rapports, '
+                      'toujours 100 % local',
+                    ),
+                    onTap: () => _modifierBoutique(context, ref, null),
                   ),
                 ],
               ),
@@ -345,6 +423,17 @@ class ComptePage extends ConsumerWidget {
                   ),
                   const Divider(height: 1),
                   ListTile(
+                    key: const Key('compte_export_stock'),
+                    leading: const Icon(Icons.inventory_outlined),
+                    title: const Text('Exporter le stock complet (CSV)'),
+                    subtitle: const Text(
+                      'Articles actifs et vendus, réimportable par '
+                      'l’import d’articles',
+                    ),
+                    onTap: () => _exporterStockCsv(context, ref),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
                     key: const Key('compte_effacer'),
                     leading: Icon(
                       Icons.delete_forever_outlined,
@@ -371,9 +460,7 @@ class ComptePage extends ConsumerWidget {
                 key: const Key('compte_aide'),
                 leading: const Icon(Icons.help_outline),
                 title: const Text('Aide'),
-                subtitle: const Text(
-                  'Questions fréquentes et contact support',
-                ),
+                subtitle: const Text('Questions fréquentes et contact support'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go('/aide'),
               ),
@@ -422,6 +509,152 @@ class ComptePage extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+
+  /// Crée (boutique null) ou modifie un profil boutique : nom,
+  /// ville optionnelle et couleur de badge.
+  Future<void> _modifierBoutique(
+    BuildContext context,
+    WidgetRef ref,
+    ProfilBoutique? boutique,
+  ) async {
+    final controleurNom = TextEditingController(text: boutique?.nom ?? '');
+    final controleurVille = TextEditingController(text: boutique?.ville ?? '');
+    var couleur = boutique?.couleur ?? couleursBadgeBoutique.first;
+    final confirme = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text(
+            boutique == null ? 'Nouvelle boutique' : 'Modifier la boutique',
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  key: const Key('boutique_champ_nom'),
+                  controller: controleurNom,
+                  decoration: const InputDecoration(
+                    labelText: 'Nom de la boutique',
+                    hintText: 'Ex. Fripe de Léa',
+                  ),
+                  textCapitalization: TextCapitalization.words,
+                ),
+                const SizedBox(height: AppTokens.espaceM),
+                TextField(
+                  key: const Key('boutique_champ_ville'),
+                  controller: controleurVille,
+                  decoration: const InputDecoration(
+                    labelText: 'Ville (optionnel)',
+                  ),
+                  textCapitalization: TextCapitalization.words,
+                ),
+                const SizedBox(height: AppTokens.espaceM),
+                const Text('Couleur du badge'),
+                const SizedBox(height: AppTokens.espaceS),
+                Wrap(
+                  spacing: AppTokens.espaceS,
+                  children: [
+                    for (final c in couleursBadgeBoutique)
+                      ChoiceChip(
+                        key: Key('boutique_couleur_$c'),
+                        label: const Text(' '),
+                        selected: couleur == c,
+                        selectedColor: Color(c),
+                        backgroundColor: Color(c).withValues(alpha: 0.45),
+                        onSelected: (_) => setState(() => couleur = c),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Annuler'),
+            ),
+            FilledButton(
+              key: const Key('boutique_enregistrer'),
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Enregistrer'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!(confirme ?? false)) return;
+    final notifier = ref.read(boutiquesProvider.notifier);
+    if (boutique == null) {
+      if (controleurNom.text.trim().isEmpty) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Donnez un nom à la nouvelle boutique.'),
+            ),
+          );
+        }
+        return;
+      }
+      await notifier.ajouter(
+        nom: controleurNom.text,
+        ville: controleurVille.text,
+        couleur: couleur,
+      );
+    } else {
+      await notifier.modifier(
+        boutique.id,
+        nom: controleurNom.text,
+        ville: controleurVille.text,
+        couleur: couleur,
+      );
+    }
+  }
+
+  Future<void> _supprimerBoutique(
+    BuildContext context,
+    WidgetRef ref,
+    ProfilBoutique boutique,
+  ) async {
+    final confirme = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Supprimer cette boutique ?'),
+        content: Text(
+          '« ${boutique.nomAffiche} » sera supprimée. Vos articles '
+          'et ventes ne sont pas rattachés aux boutiques : rien '
+          'd’autre ne change.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            key: const Key('boutique_supprimer_confirmer'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+    if (confirme ?? false) {
+      await ref.read(boutiquesProvider.notifier).supprimer(boutique.id);
+    }
+  }
+
+  Future<void> _exporterStockCsv(BuildContext context, WidgetRef ref) async {
+    final articles = ref.read(tousArticlesProvider).value ?? const [];
+    final ventes = ref.read(ventesProvider).value ?? const [];
+    await _partagerTexte(
+      context,
+      contenu: genererCsvStock(articles, [for (final v in ventes) v.vente]),
+      nomFichier: 'stock_stockfripe.csv',
+      sujet: 'Export du stock StockFripe',
+      titreRepli: 'Export CSV du stock',
     );
   }
 
