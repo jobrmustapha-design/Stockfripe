@@ -10,12 +10,32 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/design_pro.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../calcul/domain/calcul_marge.dart';
+import '../../compte/application/boutiques_provider.dart';
+import '../../compte/domain/articles_boutique.dart' show filtreSansBoutique;
+import '../../compte/domain/boutiques.dart';
+import '../application/depenses_boutique_provider.dart';
 import '../application/depenses_provider.dart';
 import '../domain/depense.dart';
+import '../domain/depenses_boutique.dart';
 
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 final _formatDate = DateFormat('d MMM yyyy', 'fr_FR');
 final _formatMois = DateFormat('MMMM yyyy', 'fr_FR');
+
+/// Mention « · Nom boutique » si la dépense est rattachée (V16).
+String _nomBoutiqueDepense(
+  int depenseId,
+  DepensesBoutique mapping,
+  EtatBoutiques boutiques,
+) {
+  final id = boutiqueDeDepense(mapping, depenseId, boutiques);
+  if (id == null) return '';
+  final nom = boutiques.boutiques
+      .where((b) => b.id == id)
+      .firstOrNull
+      ?.nomAffiche;
+  return nom == null ? '' : ' · $nom';
+}
 
 IconData _iconeCategorie(CategorieDepense categorie) => switch (categorie) {
   CategorieDepense.emballage => Icons.inventory_2_outlined,
@@ -28,12 +48,25 @@ IconData _iconeCategorie(CategorieDepense categorie) => switch (categorie) {
 /// Écran « Dépenses » (étape 19, V9) : les frais annexes qui mangent
 /// le bénéfice (emballage, déplacements, stand…), total du mois en
 /// héros, ajout rapide, modification et suppression confirmée.
-class DepensesPage extends ConsumerWidget {
+/// Depuis la V16, chaque dépense peut être rattachée à une boutique
+/// et la liste se filtre par boutique.
+class DepensesPage extends ConsumerStatefulWidget {
   const DepensesPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DepensesPage> createState() => _DepensesPageState();
+}
+
+class _DepensesPageState extends ConsumerState<DepensesPage> {
+  /// Filtre boutique : null = toutes, [filtreSansBoutique] = non
+  /// rattachées, sinon id de boutique.
+  String? _filtreBoutique;
+
+  @override
+  Widget build(BuildContext context) {
     final depensesAsync = ref.watch(depensesProvider);
+    final boutiques = ref.watch(boutiquesProvider);
+    final mappingBoutique = ref.watch(depensesBoutiqueProvider);
     final maintenant = DateTime.now();
 
     return Scaffold(
@@ -56,9 +89,15 @@ class DepensesPage extends ConsumerWidget {
           loading: () => const SqueletteChargement(lignes: 5),
           error: (erreur, _) => Center(child: Text('Erreur : $erreur')),
           data: (depenses) {
-            final totalMois = totalDepensesMois(depenses, maintenant);
-            final parCategorie = totauxDepensesParCategorie(
+            final visibles = filtrerDepensesParBoutique(
               depenses,
+              mappingBoutique,
+              boutiques,
+              _filtreBoutique,
+            );
+            final totalMois = totalDepensesMois(visibles, maintenant);
+            final parCategorie = totauxDepensesParCategorie(
+              visibles,
               maintenant,
             );
             return ListView(
@@ -70,11 +109,10 @@ class DepensesPage extends ConsumerWidget {
                     children: [
                       Text(
                         'Dépenses de ${_formatMois.format(maintenant)}',
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(
-                              color: AppTokens.creme.withValues(alpha: 0.85),
-                              fontWeight: FontWeight.w600,
-                            ),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppTokens.creme.withValues(alpha: 0.85),
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: AppTokens.espaceXs),
                       Text(
@@ -116,6 +154,41 @@ class DepensesPage extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: AppTokens.espaceM),
+                Wrap(
+                  spacing: AppTokens.espaceS,
+                  runSpacing: AppTokens.espaceS,
+                  children: [
+                    FilterChip(
+                      key: const Key('filtre_depenses_toutes'),
+                      label: const Text('Toutes les boutiques'),
+                      selected: _filtreBoutique == null,
+                      onSelected: (_) => setState(() => _filtreBoutique = null),
+                    ),
+                    FilterChip(
+                      key: const Key('filtre_depenses_sans_boutique'),
+                      label: const Text('Sans boutique'),
+                      selected: _filtreBoutique == filtreSansBoutique,
+                      onSelected: (_) => setState(
+                        () => _filtreBoutique =
+                            _filtreBoutique == filtreSansBoutique
+                            ? null
+                            : filtreSansBoutique,
+                      ),
+                    ),
+                    for (final boutique in boutiques.boutiques)
+                      FilterChip(
+                        key: Key('filtre_depenses_${boutique.id}'),
+                        label: Text(boutique.nomAffiche),
+                        selected: _filtreBoutique == boutique.id,
+                        onSelected: (_) => setState(
+                          () => _filtreBoutique = _filtreBoutique == boutique.id
+                              ? null
+                              : boutique.id,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppTokens.espaceM),
                 if (depenses.isEmpty)
                   EtatVideIllustre(
                     icone: Icons.receipt_long_outlined,
@@ -127,8 +200,17 @@ class DepensesPage extends ConsumerWidget {
                     actionLibelle: 'Ajouter une dépense',
                     onAction: () => _ouvrirFormulaire(context, ref),
                   )
+                else if (visibles.isEmpty)
+                  const EtatVideIllustre(
+                    icone: Icons.filter_alt_off_outlined,
+                    titre: 'Aucune dépense pour cette boutique',
+                    message:
+                        'Rattachez une dépense à cette boutique depuis '
+                        'son formulaire, ou choisissez « Toutes les '
+                        'boutiques ».',
+                  )
                 else
-                  for (final depense in depenses)
+                  for (final depense in visibles)
                     Card(
                       key: Key('depense_${depense.id}'),
                       child: ListTile(
@@ -143,6 +225,7 @@ class DepensesPage extends ConsumerWidget {
                         subtitle: Text(
                           '${CategorieDepense.depuisCode(depense.categorie).libelle}'
                           ' · ${_formatDate.format(depense.date)}'
+                          '${_nomBoutiqueDepense(depense.id, mappingBoutique, boutiques)}'
                           '${depense.note.trim().isEmpty ? '' : ' · ${depense.note.trim()}'}',
                         ),
                         trailing: Row(
@@ -203,6 +286,9 @@ class DepensesPage extends ConsumerWidget {
     );
     if (confirme ?? false) {
       await ref.read(baseDeDonneesProvider).supprimerDepense(depense.id);
+      await ref
+          .read(depensesBoutiqueProvider.notifier)
+          .rattacher(depense.id, null);
     }
   }
 
@@ -244,6 +330,10 @@ class _FormulaireDepenseState extends ConsumerState<_FormulaireDepense> {
   late final TextEditingController _note;
   late DateTime _date;
   late CategorieDepense _categorie;
+
+  /// Boutique rattachée (V16) : défaut boutique active à la
+  /// création, rattachement existant en modification.
+  String? _boutiqueId;
   String? _erreur;
 
   @override
@@ -259,6 +349,9 @@ class _FormulaireDepenseState extends ConsumerState<_FormulaireDepense> {
     _categorie = d == null
         ? CategorieDepense.emballage
         : CategorieDepense.depuisCode(d.categorie);
+    _boutiqueId = d == null
+        ? ref.read(boutiquesProvider).active.id
+        : ref.read(depensesBoutiqueProvider)[d.id];
   }
 
   @override
@@ -278,8 +371,12 @@ class _FormulaireDepenseState extends ConsumerState<_FormulaireDepense> {
     }
     final base = ref.read(baseDeDonneesProvider);
     final existante = widget.depense;
+    final boutiqueEffective =
+        ref.read(boutiquesProvider).boutiques.any((b) => b.id == _boutiqueId)
+        ? _boutiqueId
+        : null;
     if (existante == null) {
-      await base.ajouterDepense(
+      final id = await base.ajouterDepense(
         DepensesCompanion.insert(
           libelle: _libelle.text.trim(),
           montant: montant!,
@@ -288,6 +385,9 @@ class _FormulaireDepenseState extends ConsumerState<_FormulaireDepense> {
           note: Value(_note.text.trim()),
         ),
       );
+      await ref
+          .read(depensesBoutiqueProvider.notifier)
+          .rattacher(id, boutiqueEffective);
     } else {
       await base.modifierDepense(
         DepensesCompanion(
@@ -300,6 +400,9 @@ class _FormulaireDepenseState extends ConsumerState<_FormulaireDepense> {
           creeLe: Value(existante.creeLe),
         ),
       );
+      await ref
+          .read(depensesBoutiqueProvider.notifier)
+          .rattacher(existante.id, boutiqueEffective);
     }
     if (mounted) Navigator.pop(context, true);
   }
@@ -361,9 +464,7 @@ class _FormulaireDepenseState extends ConsumerState<_FormulaireDepense> {
                         context: context,
                         initialDate: _date,
                         firstDate: DateTime(2020),
-                        lastDate: DateTime.now().add(
-                          const Duration(days: 365),
-                        ),
+                        lastDate: DateTime.now().add(const Duration(days: 365)),
                       );
                       if (choisie != null) setState(() => _date = choisie);
                     },
@@ -391,13 +492,38 @@ class _FormulaireDepenseState extends ConsumerState<_FormulaireDepense> {
               ],
             ),
             const SizedBox(height: AppTokens.espaceM),
+            Builder(
+              builder: (context) {
+                final boutiques = ref.watch(boutiquesProvider);
+                final valeur =
+                    boutiques.boutiques.any((b) => b.id == _boutiqueId)
+                    ? _boutiqueId
+                    : null;
+                return DropdownButtonFormField<String?>(
+                  key: const Key('depense_boutique'),
+                  initialValue: valeur,
+                  decoration: const InputDecoration(labelText: 'Boutique'),
+                  items: [
+                    const DropdownMenuItem<String?>(
+                      value: null,
+                      child: Text('Sans boutique'),
+                    ),
+                    for (final boutique in boutiques.boutiques)
+                      DropdownMenuItem<String?>(
+                        value: boutique.id,
+                        child: Text(boutique.nomAffiche),
+                      ),
+                  ],
+                  onChanged: (v) => setState(() => _boutiqueId = v),
+                );
+              },
+            ),
+            const SizedBox(height: AppTokens.espaceM),
             TextField(
               key: const Key('champ_depense_note'),
               controller: _note,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Note (optionnel)',
-              ),
+              decoration: const InputDecoration(labelText: 'Note (optionnel)'),
             ),
             if (_erreur != null) ...[
               const SizedBox(height: AppTokens.espaceS),

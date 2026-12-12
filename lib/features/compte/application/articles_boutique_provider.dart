@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../reglages/application/theme_prefs_provider.dart';
+import '../../stock/domain/selection_stock.dart';
 import '../domain/articles_boutique.dart';
 
 /// Mapping article -> boutique (étape 25, V15), persisté en
@@ -24,6 +25,24 @@ class ArticlesBoutiqueNotifier extends Notifier<ArticlesBoutique> {
       articleId: articleId,
       boutiqueId: boutiqueId,
     );
+    await _enregistrer(nouveau);
+  }
+
+  /// Rattache en lot (V16) : un seul enregistrement pour toute la
+  /// sélection du stock.
+  Future<void> rattacherEnLot(
+    Iterable<int> articleIds,
+    String? boutiqueId,
+  ) async {
+    final nouveau = rattacherArticlesEnLot(
+      state,
+      articleIds: articleIds,
+      boutiqueId: boutiqueId,
+    );
+    await _enregistrer(nouveau);
+  }
+
+  Future<void> _enregistrer(ArticlesBoutique nouveau) async {
     if (identical(nouveau, state)) return;
     state = nouveau;
     try {

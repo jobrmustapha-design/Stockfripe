@@ -1,7 +1,43 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 25, V15
-caisse brocante, version 2.7.0+18).
+Dernière mise à jour : 12 décembre 2026 (étape 26, V16
+clients & fournisseurs, version 2.8.0+19).
+
+## Étape 26 — V16 : clients & fournisseurs : TERMINÉE
+
+Fait :
+
+- [x] Carnet de contacts (`/contacts`, tuiles Réglages et Mon
+      compte) : acheteurs et fournisseurs (nom, type, note,
+      coordonnées libres), CRUD avec suppression confirmée,
+      recherche sans accents (nom, note, coordonnées), filtre par
+      type, état vide illustré. SharedPreferences JSON, inclus dans
+      la sauvegarde complète (liste blanche, format v2 inchangé).
+- [x] Liaisons et statistiques par contact : vente liée à un
+      acheteur depuis le reçu (liaison interne, absente du reçu
+      copié/partagé) ou la caisse (acheteur optionnel du panier,
+      lié à chaque vente encaissée) ; article lié à un fournisseur
+      depuis son formulaire, journal alimenté au changement. Stats
+      acheteur (ventes liées, CA, bénéfice) et fournisseur
+      (articles, capital investi, en stock) ; sans liaison
+      explicite, rapprochement prudent par le lieu d'achat (nom
+      normalisé ≥ 3 caractères, explicite prioritaire, aucun double
+      compte). Contact supprimé : liaisons orphelines ignorées.
+- [x] Sélection multiple du stock : mode dédié (icône AppBar,
+      cases à cocher, compteur), rattachement à une boutique en
+      lot (ou détachement) et repost en lot (vendus écartés,
+      rappels effacés, journal alimenté), un seul enregistrement
+      par action, actions restreintes aux articles visibles.
+- [x] Dépenses par boutique : sélecteur au formulaire dépense
+      (défaut boutique active, « Sans boutique » possible), mapping
+      SharedPreferences sans migration, filtre par boutique sur
+      l'écran Dépenses (total du mois et catégories suivent le
+      filtre), mention de la boutique sur la carte dépense, total
+      des dépenses et bénéfice net après dépenses dans les stats
+      par boutique de Mon compte. Mapping inclus dans la
+      sauvegarde complète.
+- [x] Logique pure testée (`test/features/v16/`).
+      Version 2.8.0+19.
 
 ## Étape 25 — V15 : caisse brocante : TERMINÉE
 

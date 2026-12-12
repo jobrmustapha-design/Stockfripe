@@ -188,7 +188,26 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
     rappel. Mapping boutique et rappels inclus dans la sauvegarde
     complète.
 
-Les étapes sont livrées jusqu'à l'étape 25 : voir
+22. **V16 clients & fournisseurs (étape 26)** : carnet de contacts
+    100 % local (`/contacts`, tuiles Réglages et Mon compte) —
+    acheteurs et fournisseurs (nom, note, coordonnées libres),
+    recherche sans accents, filtre par type, statistiques par
+    contact. Liaisons : vente liée à son acheteur depuis le reçu
+    (interne, jamais sur le reçu partagé) ou la caisse, article lié
+    à son fournisseur depuis son formulaire (journal alimenté) ;
+    sans liaison explicite, le lieu d'achat rapproche prudemment un
+    fournisseur du carnet (la liaison explicite gagne, aucun double
+    compte). Sélection multiple du stock : cocher des articles pour
+    les rattacher à une boutique en lot ou les marquer repostés en
+    lot (vendus écartés, actions restreintes aux articles visibles).
+    Dépenses par boutique : rattachement au formulaire dépense
+    (défaut boutique active), filtre par boutique sur l'écran
+    Dépenses, total des dépenses et bénéfice net après dépenses
+    dans les stats par boutique de Mon compte. Carnet, liaisons et
+    mapping dépenses inclus dans la sauvegarde complète (format v2
+    inchangé).
+
+Les étapes sont livrées jusqu'à l'étape 26 : voir
 [docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
 [docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).

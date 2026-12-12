@@ -33,6 +33,7 @@ import '../../features/partage/presentation/import_ventes_page.dart';
 import '../../features/partage/presentation/rapport_pdf_page.dart';
 import '../../features/stock/presentation/plan_baisses_page.dart';
 import '../../features/caisse/presentation/caisse_page.dart';
+import '../../features/contacts/presentation/contacts_page.dart';
 import 'coquille_navigation.dart';
 
 /// Routeur de l'application : une coquille à 5 onglets, un par écran
@@ -164,6 +165,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/caisse',
         name: 'caisse',
         pageBuilder: (context, state) => _pageDouce(state, const CaissePage()),
+      ),
+      GoRoute(
+        path: '/contacts',
+        name: 'contacts',
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const ContactsPage()),
       ),
       GoRoute(
         path: '/compte',

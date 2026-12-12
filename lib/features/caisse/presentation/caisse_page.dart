@@ -11,6 +11,9 @@ import '../../../core/widgets/design_pro.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../calcul/domain/calcul_marge.dart';
 import '../../compte/application/compte_providers.dart';
+import '../../contacts/application/contacts_provider.dart';
+import '../../contacts/domain/contacts.dart';
+import '../../contacts/presentation/choix_contact.dart';
 import '../../partage/application/partage_providers.dart';
 import '../../partage/domain/journal_article.dart';
 import '../../stock/application/stock_providers.dart';
@@ -43,6 +46,10 @@ class _CaissePageState extends ConsumerState<CaissePage> {
   _ModeRemise _modeRemise = _ModeRemise.aucune;
   ModePaiementCaisse _paiement = ModePaiementCaisse.especes;
   bool _encaissementEnCours = false;
+
+  /// Acheteur du panier (V16, optionnel) : lié à chaque vente
+  /// encaissée pour les statistiques par contact.
+  String? _acheteurId;
 
   @override
   void dispose() {
@@ -89,6 +96,7 @@ class _CaissePageState extends ConsumerState<CaissePage> {
     setState(() {
       _panier = const [];
       _modeRemise = _ModeRemise.aucune;
+      _acheteurId = null;
     });
   }
 
@@ -165,6 +173,11 @@ class _CaissePageState extends ConsumerState<CaissePage> {
                   'Vendu ${_formatEuros.format(prixFinaux[i])} '
                   'en caisse (${_paiement.libelle.toLowerCase()})',
             );
+        if (_acheteurId != null) {
+          await ref
+              .read(liaisonsAcheteurProvider.notifier)
+              .lier(_panier[i].articleId, _acheteurId);
+        }
       }
     } catch (_) {
       if (mounted) {
@@ -426,6 +439,14 @@ class _CaissePageState extends ConsumerState<CaissePage> {
                   ),
                 ],
               ],
+              const SizedBox(height: AppTokens.espaceS),
+              ChoixContact(
+                key: const Key('caisse_acheteur'),
+                type: TypeContact.acheteur,
+                valeur: _acheteurId,
+                label: 'Acheteur (optionnel)',
+                onSelected: (v) => setState(() => _acheteurId = v),
+              ),
               const SizedBox(height: AppTokens.espaceM),
               FilledButton.icon(
                 key: const Key('caisse_encaisser'),

@@ -618,3 +618,38 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   notification système (toujours en attente des stores). « Fait »
   réutilise exactement le flux « marquer reposté » existant
   (date de repost + journal) puis efface le rappel.
+
+### D34. Clients & fournisseurs, sélection en lot, dépenses par boutique (2026-12-12)
+
+- Carnet de contacts 100 % local (acheteurs et fournisseurs, note et
+  coordonnées libres saisies par l'utilisateur, jamais envoyées) en
+  SharedPreferences JSON, sans migration Drift. Liaisons par
+  mappings articleId -> contactId : acheteur depuis le reçu de
+  vente ou la caisse (vente unique par article, donc une seule clé
+  suffit), fournisseur depuis le formulaire article (journal
+  alimenté au changement). La liaison acheteur est interne : elle
+  n'apparaît ni sur le reçu copié/partagé ni sur le reçu global de
+  caisse, formats testés inchangés.
+- Statistiques par contact : acheteur = ventes liées, CA, bénéfice ;
+  fournisseur = articles, capital investi, en stock. Sans liaison
+  explicite, un article est rapproché du fournisseur dont le nom
+  normalisé (3 caractères minimum) apparaît dans le lieu d'achat
+  normalisé, ou l'inverse ; la liaison explicite gagne toujours et
+  un article n'est compté que pour un seul fournisseur. Contact
+  supprimé : liaisons orphelines ignorées partout, jamais
+  bloquantes.
+- Sélection multiple du stock : mode dédié (case à cocher, tap =
+  cocher), actions restreintes aux articles visibles (une sélection
+  ne doit jamais agir sur un article masqué par un filtre).
+  Rattachement boutique en lot et repost en lot passent par les
+  notifiers existants avec un seul enregistrement ; les vendus sont
+  écartés du repost en lot, rappels effacés et journal alimenté
+  comme le repost unitaire.
+- Dépenses par boutique : mapping SharedPreferences
+  depenseId -> boutiqueId, même choix que les articles (V15) — pas
+  de migration, défaut boutique active à la création, filtre sur
+  l'écran Dépenses (total du mois et catégories suivent le filtre),
+  total des dépenses et bénéfice net après dépenses dans les stats
+  par boutique de Mon compte. Carnet, liaisons et mapping dépenses
+  ajoutés à la liste blanche de la sauvegarde complète v2 (format
+  inchangé, anciennes sauvegardes toujours restaurables).

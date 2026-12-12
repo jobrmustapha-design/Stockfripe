@@ -20,8 +20,10 @@ const versionSauvegarde = 2;
 /// la sauvegarde complète v2 : dates de repost, historique des prix,
 /// journal des articles, session d'inventaire, recherches récentes,
 /// plateformes personnalisées, réglages et lues de notifications,
-/// profils boutiques, rattachement des articles aux boutiques et
-/// rappels de repost planifiés (V15). Liste blanche : toute autre clé d'un fichier
+/// profils boutiques, rattachement des articles aux boutiques,
+/// rappels de repost planifiés (V15), carnet de contacts et ses
+/// liaisons acheteur/fournisseur, dépenses par boutique (V16).
+/// Liste blanche : toute autre clé d'un fichier
 /// restauré est ignorée (jamais d'écriture arbitraire dans les prefs).
 /// `notifications_lues_v1` est stockée en liste côté prefs : elle est
 /// sérialisée en JSON dans la sauvegarde et reconvertie à la
@@ -38,6 +40,10 @@ const clesEtatLocalSauvegarde = <String>{
   'boutiques_v1',
   'articles_boutique_v1',
   'rappels_repost_v1',
+  'contacts_v1',
+  'ventes_acheteur_v1',
+  'articles_fournisseur_v1',
+  'depenses_boutique_v1',
 };
 
 /// Contenu décodé et validé d'une sauvegarde.

@@ -268,6 +268,19 @@ class ReglagesPage extends ConsumerWidget {
             const SizedBox(height: AppTokens.espaceS),
             Card(
               child: ListTile(
+                key: const Key('tuile_contacts'),
+                leading: const Icon(Icons.contacts_outlined),
+                title: const Text('Contacts'),
+                subtitle: const Text(
+                  'Acheteurs et fournisseurs, statistiques par contact',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/contacts'),
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: ListTile(
                 key: const Key('tuile_activite'),
                 leading: const Icon(Icons.history_outlined),
                 title: const Text('Journal d’activité'),

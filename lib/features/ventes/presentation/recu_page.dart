@@ -7,6 +7,9 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../compte/application/compte_providers.dart';
+import '../../contacts/application/contacts_provider.dart';
+import '../../contacts/domain/contacts.dart';
+import '../../contacts/presentation/choix_contact.dart';
 import '../../plateformes/presentation/badge_plateforme.dart';
 import '../../stock/application/stock_providers.dart';
 import '../domain/recu_vente.dart';
@@ -53,10 +56,14 @@ class RecuPage extends ConsumerWidget {
                 ),
               );
             }
-            final recu = construireRecu(
-              correspondances.first,
-              boutique: boutique,
-            );
+            final vente = correspondances.first;
+            final recu = construireRecu(vente, boutique: boutique);
+            final acheteurId = contactDeArticle(
+              ref.watch(liaisonsAcheteurProvider),
+              vente.article.id,
+              ref.watch(contactsProvider),
+              type: TypeContact.acheteur,
+            )?.id;
             return ListView(
               padding: const EdgeInsets.all(AppTokens.espaceM),
               children: [
@@ -206,6 +213,32 @@ class RecuPage extends ConsumerWidget {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: AppTokens.espaceM),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTokens.espaceM),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ChoixContact(
+                          key: const Key('recu_acheteur'),
+                          type: TypeContact.acheteur,
+                          valeur: acheteurId,
+                          onSelected: (v) => ref
+                              .read(liaisonsAcheteurProvider.notifier)
+                              .lier(vente.article.id, v),
+                        ),
+                        const SizedBox(height: AppTokens.espaceS),
+                        Text(
+                          'Liaison interne pour vos statistiques par '
+                          'contact : elle n’apparaît pas sur le reçu '
+                          'copié ou partagé.',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             );

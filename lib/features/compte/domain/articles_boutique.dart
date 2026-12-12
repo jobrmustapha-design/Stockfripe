@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../../core/data/database.dart';
+import '../../depenses/domain/depenses_boutique.dart';
 import 'boutiques.dart';
 
 /// Articles par boutique (étape 25, V15) : chaque article peut être
@@ -76,6 +77,7 @@ class StatsBoutique {
     required this.actifs,
     required this.ventes,
     required this.benefice,
+    this.depenses = 0,
   });
 
   /// Id de la boutique, null pour « Sans boutique ».
@@ -93,6 +95,12 @@ class StatsBoutique {
 
   /// Bénéfice des ventes (prix réel − achat − frais réels).
   final double benefice;
+
+  /// Dépenses annexes rattachées à la boutique (V16, toutes dates).
+  final double depenses;
+
+  /// Bénéfice après dépenses de la boutique.
+  double get beneficeApresDepenses => benefice - depenses;
 }
 
 /// Stats par boutique, dans l'ordre des profils, plus le groupe
@@ -104,6 +112,8 @@ List<StatsBoutique> statsParBoutique({
   required List<VenteAvecArticle> ventes,
   required ArticlesBoutique mapping,
   required EtatBoutiques boutiques,
+  List<Depense> depenses = const [],
+  DepensesBoutique mappingDepenses = const {},
 }) {
   StatsBoutique calculer(String? boutiqueId, String nom) {
     bool concerne(Article a) =>
@@ -117,6 +127,12 @@ List<StatsBoutique> statsParBoutique({
       actifs: siens.where((a) => a.statut != StatutArticle.vendu.code).length,
       ventes: sesVentes.length,
       benefice: sesVentes.fold<double>(0, (t, v) => t + v.margeReelle),
+      depenses: totalDepensesBoutique(
+        depenses: depenses,
+        mapping: mappingDepenses,
+        boutiques: boutiques,
+        boutiqueId: boutiqueId,
+      ),
     );
   }
 
@@ -124,7 +140,9 @@ List<StatsBoutique> statsParBoutique({
     for (final b in boutiques.boutiques) calculer(b.id, b.nomAffiche),
   ];
   final sansBoutique = calculer(null, 'Sans boutique');
-  if (sansBoutique.articles > 0) stats.add(sansBoutique);
+  if (sansBoutique.articles > 0 || sansBoutique.depenses > 0) {
+    stats.add(sansBoutique);
+  }
   return stats;
 }
 

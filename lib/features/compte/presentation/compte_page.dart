@@ -13,6 +13,8 @@ import '../../../core/widgets/logo_marque.dart';
 import '../../abonnement/application/abonnement_providers.dart';
 import '../../abonnement/domain/abonnement.dart';
 import '../../dashboard/application/stats_providers.dart';
+import '../../depenses/application/depenses_boutique_provider.dart';
+import '../../depenses/application/depenses_provider.dart';
 import '../../reglages/application/preferences_pro_provider.dart';
 import '../../reglages/domain/export_csv.dart';
 import '../../stock/application/stock_providers.dart';
@@ -28,7 +30,7 @@ import '../domain/sauvegarde_auto.dart';
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 
 /// Version affichée dans Mon compte (alignée sur pubspec.yaml).
-const versionApplication = '2.7.0';
+const versionApplication = '2.8.0';
 
 /// Écran « Mon compte » (étape 12, V3) : profil 100 % local.
 ///
@@ -222,6 +224,8 @@ class ComptePage extends ConsumerWidget {
                     ventes: ventes,
                     mapping: ref.watch(articlesBoutiqueProvider),
                     boutiques: boutiques,
+                    depenses: ref.watch(depensesProvider).value ?? const [],
+                    mappingDepenses: ref.watch(depensesBoutiqueProvider),
                   )) ...[
                     ListTile(
                       key: Key('stats_boutique_${stat.boutiqueId ?? 'sans'}'),
@@ -230,7 +234,10 @@ class ComptePage extends ConsumerWidget {
                       subtitle: Text(
                         '${stat.articles} article(s) · '
                         '${stat.actifs} en stock · '
-                        '${stat.ventes} vente(s)',
+                        '${stat.ventes} vente(s)'
+                        '${stat.depenses > 0 ? ' · dépenses '
+                                  '${_formatEuros.format(stat.depenses)} · '
+                                  'net ${_formatEuros.format(stat.beneficeApresDepenses)}' : ''}',
                       ),
                       trailing: Text(
                         _formatEuros.format(stat.benefice),
@@ -354,6 +361,17 @@ class ComptePage extends ConsumerWidget {
                     ),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.go('/notifications'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    key: const Key('compte_contacts'),
+                    leading: const Icon(Icons.contacts_outlined),
+                    title: const Text('Contacts'),
+                    subtitle: const Text(
+                      'Acheteurs et fournisseurs, statistiques par contact',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go('/contacts'),
                   ),
                 ],
               ),

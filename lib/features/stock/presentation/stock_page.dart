@@ -23,6 +23,7 @@ import '../domain/code_inventaire.dart';
 import '../domain/dormants.dart';
 import '../domain/filtres_stock.dart';
 import '../domain/rappels_repost.dart';
+import '../domain/selection_stock.dart';
 import '../../terrain/application/terrain_providers.dart';
 import '../../terrain/domain/historique_prix.dart';
 import '../../terrain/presentation/historique_prix_widget.dart';
@@ -45,6 +46,25 @@ class StockPage extends ConsumerStatefulWidget {
 
 class _StockPageState extends ConsumerState<StockPage> {
   final _controleurRecherche = TextEditingController();
+
+  /// Sélection multiple (V16) : cocher des articles pour les
+  /// rattacher à une boutique ou les reposter en lot.
+  bool _modeSelection = false;
+  Set<int> _selection = const {};
+
+  void _basculerModeSelection() {
+    setState(() {
+      _modeSelection = !_modeSelection;
+      if (!_modeSelection) _selection = const {};
+    });
+  }
+
+  void _terminerSelection() {
+    setState(() {
+      _modeSelection = false;
+      _selection = const {};
+    });
+  }
 
   @override
   void dispose() {
@@ -91,8 +111,18 @@ class _StockPageState extends ConsumerState<StockPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const TitreMarque('Stock'),
+        title: _modeSelection
+            ? Text('${_selection.length} sélectionné(s)')
+            : const TitreMarque('Stock'),
         actions: [
+          IconButton(
+            key: const Key('bouton_selection'),
+            icon: Icon(_modeSelection ? Icons.close : Icons.checklist_outlined),
+            tooltip: _modeSelection
+                ? 'Quitter la sélection'
+                : 'Sélection multiple',
+            onPressed: _basculerModeSelection,
+          ),
           IconButton(
             key: const Key('bouton_recherche_globale'),
             icon: const Icon(Icons.search),
@@ -349,10 +379,25 @@ class _StockPageState extends ConsumerState<StockPage> {
                             : ListView.builder(
                                 padding: const EdgeInsets.only(bottom: 96),
                                 itemCount: liste.length,
-                                itemBuilder: (context, i) =>
-                                    _CarteArticle(article: liste[i]),
+                                itemBuilder: (context, i) => _CarteArticle(
+                                  article: liste[i],
+                                  modeSelection: _modeSelection,
+                                  selectionne: _selection.contains(liste[i].id),
+                                  onBasculerSelection: () => setState(
+                                    () => _selection = basculerSelection(
+                                      _selection,
+                                      liste[i].id,
+                                    ),
+                                  ),
+                                ),
                               ),
                       ),
+                      if (_modeSelection)
+                        _BarreSelection(
+                          selection: selectionVisible(_selection, liste),
+                          articlesVisibles: liste,
+                          onTermine: _terminerSelection,
+                        ),
                     ],
                   );
                 },
@@ -383,9 +428,20 @@ class _StockVide extends ConsumerWidget {
 }
 
 class _CarteArticle extends ConsumerWidget {
-  const _CarteArticle({required this.article});
+  const _CarteArticle({
+    required this.article,
+    this.modeSelection = false,
+    this.selectionne = false,
+    this.onBasculerSelection,
+  });
 
   final Article article;
+
+  /// Sélection multiple (V16) : le tap coche au lieu d'ouvrir les
+  /// actions, une case remplace la photo.
+  final bool modeSelection;
+  final bool selectionne;
+  final VoidCallback? onBasculerSelection;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -412,7 +468,14 @@ class _CarteArticle extends ConsumerWidget {
       ),
       child: ListTile(
         key: Key('article_${article.id}'),
-        leading: PhotoArticle(photoPath: article.photoPath, taille: 52),
+        selected: modeSelection && selectionne,
+        leading: modeSelection
+            ? Checkbox(
+                key: Key('selection_${article.id}'),
+                value: selectionne,
+                onChanged: (_) => onBasculerSelection?.call(),
+              )
+            : PhotoArticle(photoPath: article.photoPath, taille: 52),
         title: Text(article.nom),
         subtitle: Text(
           '${codeInventaire(article.id)} · ${article.categorie} · acheté ${_formatDate.format(article.dateAchat)}'
@@ -431,7 +494,9 @@ class _CarteArticle extends ConsumerWidget {
             _BadgeStatut(statut: statut),
           ],
         ),
-        onTap: () => _ouvrirActions(context, ref, statut),
+        onTap: modeSelection
+            ? onBasculerSelection
+            : () => _ouvrirActions(context, ref, statut),
       ),
     );
   }
@@ -842,6 +907,147 @@ class _CarteArticle extends ConsumerWidget {
             detail: 'Vendu ${_formatEuros.format(prixReel)} sur $plateforme',
           );
     }
+  }
+}
+
+/// Barre d'actions de la sélection multiple (V16) : rattacher les
+/// articles cochés à une boutique en lot, ou les marquer repostés
+/// en lot (vendus écartés). Visible uniquement en mode sélection.
+class _BarreSelection extends ConsumerWidget {
+  const _BarreSelection({
+    required this.selection,
+    required this.articlesVisibles,
+    required this.onTermine,
+  });
+
+  /// Sélection déjà restreinte aux articles visibles.
+  final Set<int> selection;
+  final List<Article> articlesVisibles;
+  final VoidCallback onTermine;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final boutiques = ref.watch(boutiquesProvider);
+    final repostables = articlesRepostablesEnLot(articlesVisibles, selection);
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppTokens.espaceM,
+          AppTokens.espaceS,
+          AppTokens.espaceM,
+          AppTokens.espaceM,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              selection.isEmpty
+                  ? 'Cochez des articles pour agir en lot.'
+                  : '${selection.length} article(s) coché(s)',
+              key: const Key('selection_compteur'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+            Row(
+              children: [
+                Expanded(
+                  child: PopupMenuButton<String?>(
+                    key: const Key('selection_rattacher_boutique'),
+                    enabled: selection.isNotEmpty,
+                    tooltip: 'Rattacher à une boutique',
+                    onSelected: (boutiqueId) =>
+                        _rattacher(context, ref, boutiqueId),
+                    itemBuilder: (context) => [
+                      const PopupMenuItem<String?>(
+                        value: null,
+                        child: Text('Sans boutique'),
+                      ),
+                      for (final boutique in boutiques.boutiques)
+                        PopupMenuItem<String?>(
+                          value: boutique.id,
+                          child: Text(boutique.nomAffiche),
+                        ),
+                    ],
+                    child: Chip(
+                      avatar: const Icon(Icons.storefront_outlined, size: 18),
+                      label: const Text('Boutique…'),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppTokens.espaceS),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const Key('selection_reposter'),
+                    onPressed: repostables.isEmpty
+                        ? null
+                        : () => _reposter(context, ref, repostables),
+                    icon: const Icon(Icons.refresh_outlined),
+                    label: const FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Reposter en lot', maxLines: 1),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _rattacher(
+    BuildContext context,
+    WidgetRef ref,
+    String? boutiqueId,
+  ) async {
+    final nombre = selection.length;
+    await ref
+        .read(articlesBoutiqueProvider.notifier)
+        .rattacherEnLot(selection, boutiqueId);
+    if (!context.mounted) return;
+    final nom = boutiqueId == null
+        ? 'Sans boutique'
+        : ref
+                  .read(boutiquesProvider)
+                  .boutiques
+                  .where((b) => b.id == boutiqueId)
+                  .firstOrNull
+                  ?.nomAffiche ??
+              'Boutique';
+    onTermine();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$nombre article(s) rattaché(s) : $nom.')),
+    );
+  }
+
+  Future<void> _reposter(
+    BuildContext context,
+    WidgetRef ref,
+    List<Article> repostables,
+  ) async {
+    await ref
+        .read(repostsProvider.notifier)
+        .marquerRepostesEnLot(repostables.map((a) => a.id));
+    for (final article in repostables) {
+      await ref.read(rappelsRepostProvider.notifier).effacer(article.id);
+      await ref
+          .read(journalArticleProvider.notifier)
+          .enregistrer(
+            articleId: article.id,
+            type: TypeEvenementArticle.repost,
+            detail: 'Annonce repostée (lot)',
+          );
+    }
+    if (!context.mounted) return;
+    onTermine();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${repostables.length} article(s) marqué(s) reposté(s).'),
+      ),
+    );
   }
 }
 

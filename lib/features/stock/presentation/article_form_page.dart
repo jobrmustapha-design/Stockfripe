@@ -18,6 +18,9 @@ import '../../terrain/application/terrain_providers.dart';
 import '../../terrain/domain/historique_prix.dart';
 import '../../compte/application/articles_boutique_provider.dart';
 import '../../compte/application/boutiques_provider.dart';
+import '../../contacts/application/contacts_provider.dart';
+import '../../contacts/domain/contacts.dart';
+import '../../contacts/presentation/choix_contact.dart';
 import '../../partage/application/partage_providers.dart';
 import '../../partage/domain/journal_article.dart';
 import 'estimation_prix_card.dart';
@@ -55,6 +58,12 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
   /// Boutique rattachée (V15) : défaut boutique active à la création,
   /// rattachement existant en modification, null = sans boutique.
   String? _boutiqueId;
+
+  /// Fournisseur lié (V16) : rattachement existant en modification,
+  /// null = aucun (le lieu d'achat peut alors rapprocher un
+  /// fournisseur du carnet dans les statistiques).
+  String? _fournisseurId;
+  String? _fournisseurInitial;
   bool _charge = false;
 
   /// Prix visé d'origine (édition) pour l'historique des prix (V11).
@@ -83,6 +92,10 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
     _boutiqueId = widget.articleId == null
         ? ref.read(boutiquesProvider).active.id
         : ref.read(articlesBoutiqueProvider)[widget.articleId];
+    _fournisseurId = widget.articleId == null
+        ? null
+        : ref.read(liaisonsFournisseurProvider)[widget.articleId];
+    _fournisseurInitial = _fournisseurId;
     // Estimation par historique (V12) : recalculée à la saisie du
     // nom et de la catégorie.
     _nom.addListener(() => setState(() {}));
@@ -238,11 +251,23 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
         ref.read(boutiquesProvider).boutiques.any((b) => b.id == _boutiqueId)
         ? _boutiqueId
         : null;
+    final fournisseurEffectif =
+        contactParId(
+              ref.read(contactsProvider),
+              _fournisseurId,
+              type: TypeContact.fournisseur,
+            ) !=
+            null
+        ? _fournisseurId
+        : null;
     if (widget.articleId == null) {
       final id = await base.ajouterArticle(compagnon);
       await ref
           .read(articlesBoutiqueProvider.notifier)
           .rattacher(id, boutiqueEffective);
+      await ref
+          .read(liaisonsFournisseurProvider.notifier)
+          .lier(id, fournisseurEffectif);
       await ref
           .read(journalArticleProvider.notifier)
           .enregistrer(
@@ -277,6 +302,9 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
           .read(articlesBoutiqueProvider.notifier)
           .rattacher(widget.articleId!, boutiqueEffective);
       await ref
+          .read(liaisonsFournisseurProvider.notifier)
+          .lier(widget.articleId!, fournisseurEffectif);
+      await ref
           .read(historiquePrixProvider.notifier)
           .enregistrer(
             articleId: widget.articleId!,
@@ -297,6 +325,20 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
           articleId: widget.articleId!,
           type: TypeEvenementArticle.statut,
           detail: '${_statutInitial!.libelle} → ${_statut.libelle}',
+        );
+      }
+      if (fournisseurEffectif != _fournisseurInitial) {
+        final nomFournisseur = contactParId(
+          ref.read(contactsProvider),
+          fournisseurEffectif,
+          type: TypeContact.fournisseur,
+        )?.nom;
+        await journal.enregistrer(
+          articleId: widget.articleId!,
+          type: TypeEvenementArticle.modification,
+          detail: nomFournisseur == null
+              ? 'Fournisseur délié'
+              : 'Fournisseur : $nomFournisseur',
         );
       }
       if (_photos.length != _photosInitiales.length) {
@@ -592,6 +634,13 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
                   onChanged: (v) => setState(() => _boutiqueId = v),
                 );
               },
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            ChoixContact(
+              key: const Key('article_fournisseur'),
+              type: TypeContact.fournisseur,
+              valeur: _fournisseurId,
+              onSelected: (v) => setState(() => _fournisseurId = v),
             ),
             const SizedBox(height: AppTokens.espaceL),
             Text('Statut', style: Theme.of(context).textTheme.bodyMedium),
