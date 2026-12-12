@@ -26,7 +26,9 @@ Reste à faire pour clôturer l'étape 1 :
 - [x] Activation de GitHub Actions sur le dépôt (bouton « Enable Actions »,
       12/12 — Actions était désactivé au niveau du dépôt, d'où l'absence de
       runs au premier push).
-- [ ] Vérification des runs CI et du déploiement Pages en cours.
+- [x] Vérification des runs CI et du déploiement Pages (12/12 : CI #1 et
+      Pages #1 verts sur 88ebee1 ; URL publique vérifiée sans compte, écrans
+      navigables, clair et sombre).
 - [ ] Validation de l'étape 1 par Yassir.
 
 ## Blocages

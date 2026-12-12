@@ -1,7 +1,7 @@
 # StockFripe
 
-- **Dépôt** : https://github.com/jobrmustapha-design/stockfripe
-- **Démo web (cliquable)** : https://jobrmustapha-design.github.io/stockfripe/
+- **Dépôt** : https://github.com/jobrmustapha-design/Stockfripe
+- **Démo web (cliquable)** : https://jobrmustapha-design.github.io/Stockfripe/
 - **Captures d'écran** : [docs/screenshots/](docs/screenshots/)
 - **Suivi d'avancement** : [docs/STATUS.md](docs/STATUS.md) · **Choix techniques** : [docs/DECISIONS.md](docs/DECISIONS.md) · **Étapes manuelles** : [docs/MANUAL_STEPS.md](docs/MANUAL_STEPS.md)
 
