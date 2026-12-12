@@ -47,8 +47,9 @@ List<CompteurDac7> compteursDac7(
   final parPlateforme = <String, ({int ventes, double ca})>{};
   for (final v in ventes) {
     if (v.vente.dateVente.year != maintenant.year) continue;
-    final nom =
-        v.vente.plateforme.trim().isEmpty ? 'Non renseignée' : v.vente.plateforme;
+    final nom = v.vente.plateforme.trim().isEmpty
+        ? 'Non renseignée'
+        : v.vente.plateforme;
     final actuel = parPlateforme[nom] ?? (ventes: 0, ca: 0.0);
     parPlateforme[nom] = (
       ventes: actuel.ventes + 1,
@@ -103,14 +104,13 @@ List<BilanPlateforme> bilanParPlateforme(
   List<VenteAvecArticle> ventes,
   DateTime maintenant,
 ) {
-  final parPlateforme =
-      <String, ({double benefice, double ca, int ventes})>{};
+  final parPlateforme = <String, ({double benefice, double ca, int ventes})>{};
   for (final v in ventes) {
     if (v.vente.dateVente.year != maintenant.year) continue;
-    final nom =
-        v.vente.plateforme.trim().isEmpty ? 'Non renseignée' : v.vente.plateforme;
-    final actuel =
-        parPlateforme[nom] ?? (benefice: 0.0, ca: 0.0, ventes: 0);
+    final nom = v.vente.plateforme.trim().isEmpty
+        ? 'Non renseignée'
+        : v.vente.plateforme;
+    final actuel = parPlateforme[nom] ?? (benefice: 0.0, ca: 0.0, ventes: 0);
     parPlateforme[nom] = (
       benefice: actuel.benefice + v.margeReelle,
       ca: actuel.ca + v.vente.prixReel,
@@ -158,7 +158,11 @@ ProgressionObjectif progressionObjectif({
   required double beneficeMois,
   required DateTime maintenant,
 }) {
-  final joursDansLeMois = DateTime(maintenant.year, maintenant.month + 1, 0).day;
+  final joursDansLeMois = DateTime(
+    maintenant.year,
+    maintenant.month + 1,
+    0,
+  ).day;
   final projection = maintenant.day > 0
       ? beneficeMois / maintenant.day * joursDansLeMois
       : beneficeMois;
@@ -215,10 +219,10 @@ int? palierDormance(int ageJours) {
 
 /// Baisse indicative selon le palier : −10 % / −15 % / −20 %.
 double baisseIndicative(int palierJours) => switch (palierJours) {
-      >= 90 => 0.20,
-      >= 60 => 0.15,
-      _ => 0.10,
-    };
+  >= 90 => 0.20,
+  >= 60 => 0.15,
+  _ => 0.10,
+};
 
 /// Prix suggéré après baisse, jamais sous [prixPlancherArticle] si
 /// calculable, jamais au-dessus du prix visé.
@@ -252,8 +256,9 @@ ResumeDormant stockDormant(
     if (a.statut == StatutArticle.vendu.code) continue;
     // Un repost récent repousse l'alerte : l'âge repart du repost.
     final repost = reposts[a.id];
-    final reference =
-        (repost != null && repost.isAfter(a.dateAchat)) ? repost : a.dateAchat;
+    final reference = (repost != null && repost.isAfter(a.dateAchat))
+        ? repost
+        : a.dateAchat;
     final age = maintenant.difference(reference).inDays;
     final palier = palierDormance(age);
     if (palier == null) continue;

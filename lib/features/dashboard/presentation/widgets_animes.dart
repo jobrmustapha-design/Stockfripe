@@ -135,31 +135,33 @@ class AnneauAnime extends StatelessWidget {
     final cible = progression.clamp(0.0, 1.0).toDouble();
     final couleurAnneau = couleur ?? theme.colorScheme.primary;
     Widget anneau(double v) => SizedBox(
-          width: taille,
-          height: taille,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              SizedBox(
-                width: taille,
-                height: taille,
-                child: CircularProgressIndicator(
-                  value: v,
-                  strokeWidth: 9,
-                  strokeCap: StrokeCap.round,
-                  color: couleurAnneau,
-                  backgroundColor:
-                      theme.colorScheme.onSurface.withValues(alpha: 0.10),
-                ),
+      width: taille,
+      height: taille,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          SizedBox(
+            width: taille,
+            height: taille,
+            child: CircularProgressIndicator(
+              value: v,
+              strokeWidth: 9,
+              strokeCap: StrokeCap.round,
+              color: couleurAnneau,
+              backgroundColor: theme.colorScheme.onSurface.withValues(
+                alpha: 0.10,
               ),
-              Text(
-                texteCentre,
-                style: theme.textTheme.titleSmall
-                    ?.copyWith(fontWeight: FontWeight.w800),
-              ),
-            ],
+            ),
           ),
-        );
+          Text(
+            texteCentre,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
     if (_animationsReduites(context)) return anneau(cible);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: cible),

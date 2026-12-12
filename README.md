@@ -95,7 +95,15 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
     d'export après 7 jours + notification réglable), anti-doublon
     non bloquant à l'ajout d'un article très similaire.
 
-Les étapes sont livrées jusqu'à l'étape 17 : voir
+14. **Design pro v2.0 (étape 18)** : identité bleue signature
+    (dégradé nuit → royal → indigo, halo cyan, doré Premium),
+    surfaces teintées, typographie Roboto + chiffres tabulaires,
+    états vides illustrés avec action claire, squelettes de
+    chargement, héros dashboard/calcul/paywall, icône finale et
+    splash cohérents, captures avant/après dans
+    [docs/screenshots/](docs/screenshots/).
+
+Les étapes sont livrées jusqu'à l'étape 18 : voir
 [docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
 [docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).

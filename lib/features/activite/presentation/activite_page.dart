@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/design_pro.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../stock/application/reposts_provider.dart';
 import '../../stock/application/stock_providers.dart';
@@ -45,27 +46,12 @@ class ActivitePage extends ConsumerWidget {
       ),
       body: SafeArea(
         child: groupes.isEmpty
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppTokens.espaceL),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const IconeEtatVide(Icons.history_outlined),
-                      const SizedBox(height: AppTokens.espaceM),
-                      Text(
-                        'Aucune activité pour le moment',
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: AppTokens.espaceS),
-                      const Text(
-                        'Ajoutez un article ou marquez une vente : '
-                        'votre journal se remplira ici.',
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
+            ? const EtatVideIllustre(
+                icone: Icons.history_outlined,
+                titre: 'Aucune activité pour le moment',
+                message:
+                    'Ajoutez un article ou marquez une vente : '
+                    'votre journal se remplira ici.',
               )
             : ListView(
                 key: const Key('journal_activite'),

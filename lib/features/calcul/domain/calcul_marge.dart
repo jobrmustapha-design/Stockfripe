@@ -26,10 +26,10 @@ class ProfilFrais {
   final double fixe;
 
   ProfilFrais copyWith({double? pourcentage, double? fixe}) => ProfilFrais(
-        plateforme: plateforme,
-        pourcentage: pourcentage ?? this.pourcentage,
-        fixe: fixe ?? this.fixe,
-      );
+    plateforme: plateforme,
+    pourcentage: pourcentage ?? this.pourcentage,
+    fixe: fixe ?? this.fixe,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -106,11 +106,11 @@ class ResultatCalcul {
 ResultatCalcul calculerMarge(EntreeCalcul entree) {
   final fraisPlateforme =
       entree.prixVente * entree.profil.pourcentage + entree.profil.fixe;
-  final totalFrais =
-      fraisPlateforme + entree.fraisEnvoi + entree.autresFrais;
+  final totalFrais = fraisPlateforme + entree.fraisEnvoi + entree.autresFrais;
   final margeNette = entree.prixVente - entree.prixAchat - totalFrais;
-  final margePourcent =
-      entree.prixVente > 0 ? margeNette / entree.prixVente * 100 : null;
+  final margePourcent = entree.prixVente > 0
+      ? margeNette / entree.prixVente * 100
+      : null;
   final engage = entree.prixAchat + entree.fraisEnvoi + entree.autresFrais;
   final roi = engage > 0 ? margeNette / engage * 100 : null;
 

@@ -22,13 +22,11 @@ class PlateformesPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final plateformes = ref.watch(plateformesProvider);
-    final profils =
-        ref.watch(profilsFraisProvider).value ?? profilsFraisDefaut;
+    final profils = ref.watch(profilsFraisProvider).value ?? profilsFraisDefaut;
     ProfilFrais profilDe(String nom) => profils.firstWhere(
-          (p) => p.plateforme == nom,
-          orElse: () =>
-              ProfilFrais(plateforme: nom, pourcentage: 0, fixe: 0),
-        );
+      (p) => p.plateforme == nom,
+      orElse: () => ProfilFrais(plateforme: nom, pourcentage: 0, fixe: 0),
+    );
 
     return Scaffold(
       appBar: AppBar(title: const TitreMarque('Mes plateformes')),
@@ -116,9 +114,7 @@ class PlateformesPage extends ConsumerWidget {
     final taux = TextEditingController(
       text: profil.pourcentage == 0
           ? ''
-          : (profil.pourcentage * 100)
-              .toStringAsFixed(1)
-              .replaceAll('.', ','),
+          : (profil.pourcentage * 100).toStringAsFixed(1).replaceAll('.', ','),
     );
     final fixe = TextEditingController(
       text: profil.fixe == 0
@@ -135,8 +131,9 @@ class PlateformesPage extends ConsumerWidget {
             TextField(
               key: const Key('plateforme_frais_taux'),
               controller: taux,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: const InputDecoration(
                 labelText: 'Pourcentage prélevé',
                 suffixText: '%',
@@ -146,8 +143,9 @@ class PlateformesPage extends ConsumerWidget {
             TextField(
               key: const Key('plateforme_frais_fixe'),
               controller: fixe,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: const InputDecoration(
                 labelText: 'Frais fixe par vente',
                 suffixText: '€',
@@ -186,8 +184,7 @@ class PlateformesPage extends ConsumerWidget {
     PlateformeInfo? existante,
   }) async {
     final nom = TextEditingController(text: existante?.nom ?? '');
-    final initiales =
-        TextEditingController(text: existante?.initiales ?? '');
+    final initiales = TextEditingController(text: existante?.initiales ?? '');
     final taux = TextEditingController();
     final fixe = TextEditingController();
     var couleur = existante?.couleur ?? palettePlateformes.first;
@@ -203,7 +200,8 @@ class PlateformesPage extends ConsumerWidget {
             couleur: couleur,
             initiales: initiales.text.trim().isEmpty
                 ? initialesDepuisNom(
-                    nom.text.trim().isEmpty ? 'Ma plateforme' : nom.text)
+                    nom.text.trim().isEmpty ? 'Ma plateforme' : nom.text,
+                  )
                 : initiales.text.trim(),
             icone: icone,
             personnalisee: true,
@@ -267,8 +265,11 @@ class PlateformesPage extends ConsumerWidget {
                               ),
                             ),
                             child: couleur == c
-                                ? const Icon(Icons.check,
-                                    color: Colors.white, size: 20)
+                                ? const Icon(
+                                    Icons.check,
+                                    color: Colors.white,
+                                    size: 20,
+                                  )
                                 : null,
                           ),
                         ),
@@ -300,7 +301,8 @@ class PlateformesPage extends ConsumerWidget {
                             key: const Key('plateforme_nouveau_taux'),
                             controller: taux,
                             keyboardType: const TextInputType.numberWithOptions(
-                                decimal: true),
+                              decimal: true,
+                            ),
                             decoration: const InputDecoration(
                               labelText: 'Frais %',
                               suffixText: '%',
@@ -313,7 +315,8 @@ class PlateformesPage extends ConsumerWidget {
                             key: const Key('plateforme_nouveau_fixe'),
                             controller: fixe,
                             keyboardType: const TextInputType.numberWithOptions(
-                                decimal: true),
+                              decimal: true,
+                            ),
                             decoration: const InputDecoration(
                               labelText: 'Frais fixe',
                               suffixText: '€',

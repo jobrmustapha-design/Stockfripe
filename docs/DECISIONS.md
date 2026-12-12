@@ -418,3 +418,18 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   alerte si similarité ≥ 0,85 et (≥ 0,95 ou prix d'achat proche
   ≤ 20 % / 2 €), articles vendus ignorés, jamais bloquant.
   Version 1.9.0+10, logique pure testée (`test/features/v8/`).
+
+### D26. Design pro v2.0 : identité bleue élevée, composants signature, captures reproductibles (étape 18, 2026-12-12)
+
+- La famille de couleur bleue choisie par l'utilisateur est conservée
+  et élevée : dégradé signature nuit → royal → indigo, halo cyan,
+  doré réservé Premium, surfaces teintées bleu nuit. Aucune police
+  externe payante : Roboto système explicite, chiffres tabulaires
+  pour les montants.
+- Les états vides illustrés et squelettes sont dessinés en widgets /
+  CustomPaint (aucune image externe, aucun package ajouté), avec
+  respect de `disableAnimations` et cibles tactiles ≥ 48 dp.
+- Captures : harnais golden dédié, ignoré sans
+  `--dart-define=CAPTURES=true` pour ne pas rendre la CI sensible
+  aux polices de la machine ; anciennes captures conservées dans
+  `docs/screenshots/avant/` pour l'avant/après.

@@ -25,20 +25,18 @@ class AchatBrocante {
       prixVenteEstime > 0 ? prixVenteEstime - prixAchat : 0;
 
   Map<String, Object?> versJson() => {
-        'nom': nom,
-        'categorie': categorie,
-        'prixAchat': prixAchat,
-        'prixVenteEstime': prixVenteEstime,
-      };
+    'nom': nom,
+    'categorie': categorie,
+    'prixAchat': prixAchat,
+    'prixVenteEstime': prixVenteEstime,
+  };
 
-  static AchatBrocante depuisJson(Map<String, dynamic> json) =>
-      AchatBrocante(
-        nom: json['nom'] as String? ?? '',
-        categorie: json['categorie'] as String? ?? 'Divers',
-        prixAchat: (json['prixAchat'] as num?)?.toDouble() ?? 0,
-        prixVenteEstime:
-            (json['prixVenteEstime'] as num?)?.toDouble() ?? 0,
-      );
+  static AchatBrocante depuisJson(Map<String, dynamic> json) => AchatBrocante(
+    nom: json['nom'] as String? ?? '',
+    categorie: json['categorie'] as String? ?? 'Divers',
+    prixAchat: (json['prixAchat'] as num?)?.toDouble() ?? 0,
+    prixVenteEstime: (json['prixVenteEstime'] as num?)?.toDouble() ?? 0,
+  );
 }
 
 /// Session brocante en cours : budget, lieu et achats.
@@ -76,18 +74,18 @@ class SessionBrocante {
       depense > 0 ? margePotentielleTotale / depense * 100 : null;
 
   SessionBrocante avecAchat(AchatBrocante achat) => SessionBrocante(
-        budget: budget,
-        lieu: lieu,
-        debut: debut,
-        achats: [...achats, achat],
-      );
+    budget: budget,
+    lieu: lieu,
+    debut: debut,
+    achats: [...achats, achat],
+  );
 
   Map<String, Object?> versJson() => {
-        'budget': budget,
-        'lieu': lieu,
-        'debut': debut.toIso8601String(),
-        'achats': [for (final a in achats) a.versJson()],
-      };
+    'budget': budget,
+    'lieu': lieu,
+    'debut': debut.toIso8601String(),
+    'achats': [for (final a in achats) a.versJson()],
+  };
 
   static SessionBrocante? depuisJson(Map<String, dynamic> json) {
     final debut = DateTime.tryParse(json['debut'] as String? ?? '');

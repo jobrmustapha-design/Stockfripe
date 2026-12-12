@@ -85,6 +85,7 @@ class _ContenuDemarrage extends StatelessWidget {
         const Text(
           'StockFripe',
           style: TextStyle(
+            fontFamily: 'Roboto',
             color: AppTokens.creme,
             fontSize: 40,
             fontWeight: FontWeight.w900,
@@ -95,6 +96,7 @@ class _ContenuDemarrage extends StatelessWidget {
         const Text(
           'Marge et stock pour revendeurs',
           style: TextStyle(
+            fontFamily: 'Roboto',
             color: AppTokens.limeAccent,
             fontSize: AppTokens.texteL,
             fontWeight: FontWeight.w600,
@@ -123,7 +125,7 @@ class _ContenuDemarrage extends StatelessWidget {
 
     return Material(
       child: Container(
-        decoration: const BoxDecoration(gradient: AppTokens.degradeMarque),
+        decoration: const BoxDecoration(gradient: AppTokens.degradeSignature),
         child: Center(
           child: sansAnimation
               ? contenu
@@ -171,9 +173,7 @@ class _EffetTapState extends State<EffetTap> {
       onTapCancel: () => setState(() => _appuye = false),
       child: AnimatedScale(
         scale: _appuye && !sansAnimation ? 0.97 : 1,
-        duration: sansAnimation
-            ? Duration.zero
-            : AppTokens.dureeRapide,
+        duration: sansAnimation ? Duration.zero : AppTokens.dureeRapide,
         curve: Curves.easeOut,
         child: widget.child,
       ),

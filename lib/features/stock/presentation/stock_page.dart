@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/data/database.dart';
 import '../../../core/data/providers.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/design_pro.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../abonnement/application/gating.dart';
 import '../../calcul/domain/calcul_marge.dart';
@@ -234,7 +235,7 @@ class _StockPageState extends ConsumerState<StockPage> {
             const SizedBox(height: AppTokens.espaceS),
             Expanded(
               child: articles.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const SqueletteChargement(lignes: 5),
                 error: (erreur, _) =>
                     Center(child: Text('Erreur de lecture : $erreur')),
                 data: (listeBrute) {
@@ -279,32 +280,19 @@ class _StockPageState extends ConsumerState<StockPage> {
   }
 }
 
-class _StockVide extends StatelessWidget {
+class _StockVide extends ConsumerWidget {
   const _StockVide();
 
   @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(AppTokens.espaceL),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const IconeEtatVide(Icons.inventory_2_outlined),
-            const SizedBox(height: AppTokens.espaceM),
-            Text(
-              'Aucun article',
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: AppTokens.espaceS),
-            const Text(
-              'Ajoutez votre premier article avec le bouton « Article » '
-              'ou depuis le Calcul rapide.',
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    return EtatVideIllustre(
+      icone: Icons.inventory_2_outlined,
+      titre: 'Aucun article',
+      message:
+          'Ajoutez votre premier article avec le bouton « Article » '
+          'ou depuis le Calcul rapide.',
+      actionLibelle: 'Ajouter un article',
+      onAction: () => allerAjouterArticle(context, ref),
     );
   }
 }

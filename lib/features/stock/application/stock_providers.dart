@@ -11,8 +11,9 @@ class RechercheNotifier extends Notifier<String> {
   void changer(String valeur) => state = valeur;
 }
 
-final rechercheProvider =
-    NotifierProvider<RechercheNotifier, String>(RechercheNotifier.new);
+final rechercheProvider = NotifierProvider<RechercheNotifier, String>(
+  RechercheNotifier.new,
+);
 
 /// Filtre de statut (null = tous).
 class FiltreStatutNotifier extends Notifier<StatutArticle?> {
@@ -24,8 +25,8 @@ class FiltreStatutNotifier extends Notifier<StatutArticle?> {
 
 final filtreStatutProvider =
     NotifierProvider<FiltreStatutNotifier, StatutArticle?>(
-  FiltreStatutNotifier.new,
-);
+      FiltreStatutNotifier.new,
+    );
 
 /// Tri de la liste d'articles.
 class TriNotifier extends Notifier<TriArticles> {
@@ -35,8 +36,7 @@ class TriNotifier extends Notifier<TriArticles> {
   void choisir(TriArticles tri) => state = tri;
 }
 
-final triProvider =
-    NotifierProvider<TriNotifier, TriArticles>(TriNotifier.new);
+final triProvider = NotifierProvider<TriNotifier, TriArticles>(TriNotifier.new);
 
 /// Articles filtrés, recherchés et triés.
 final articlesProvider = StreamProvider<List<Article>>((ref) {
@@ -51,9 +51,7 @@ final articlesProvider = StreamProvider<List<Article>>((ref) {
 /// Nombre d'articles non vendus (sert au plafond gratuit, étape 6).
 final nombreArticlesActifsProvider = Provider<int>((ref) {
   final articles = ref.watch(articlesProvider).value ?? const [];
-  return articles
-      .where((a) => a.statut != StatutArticle.vendu.code)
-      .length;
+  return articles.where((a) => a.statut != StatutArticle.vendu.code).length;
 });
 
 /// Ventes avec leur article.
@@ -76,8 +74,7 @@ class FiltreDormantsNotifier extends Notifier<bool> {
   void choisir(bool valeur) => state = valeur;
 }
 
-final filtreDormantsProvider =
-    NotifierProvider<FiltreDormantsNotifier, bool>(
+final filtreDormantsProvider = NotifierProvider<FiltreDormantsNotifier, bool>(
   FiltreDormantsNotifier.new,
 );
 
@@ -91,8 +88,8 @@ class FiltreCategorieNotifier extends Notifier<String?> {
 
 final filtreCategorieProvider =
     NotifierProvider<FiltreCategorieNotifier, String?>(
-  FiltreCategorieNotifier.new,
-);
+      FiltreCategorieNotifier.new,
+    );
 
 /// Filtre de plateforme (null = toutes, étape 14).
 class FiltrePlateformeNotifier extends Notifier<String?> {
@@ -104,5 +101,5 @@ class FiltrePlateformeNotifier extends Notifier<String?> {
 
 final filtrePlateformeProvider =
     NotifierProvider<FiltrePlateformeNotifier, String?>(
-  FiltrePlateformeNotifier.new,
-);
+      FiltrePlateformeNotifier.new,
+    );

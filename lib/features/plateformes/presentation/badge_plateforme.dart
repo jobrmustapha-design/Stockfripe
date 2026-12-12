@@ -66,6 +66,7 @@ class BadgePlateforme extends StatelessWidget {
             Text(
               info.initiales,
               style: TextStyle(
+                fontFamily: 'Roboto',
                 color: Colors.white,
                 fontSize: taille * 0.36,
                 fontWeight: FontWeight.w900,
@@ -91,11 +92,7 @@ class BadgePlateforme extends StatelessWidget {
 
 /// Badge retrouvé par nom dans la liste de l'utilisateur.
 class BadgePlateformeParNom extends ConsumerWidget {
-  const BadgePlateformeParNom({
-    super.key,
-    required this.nom,
-    this.taille = 40,
-  });
+  const BadgePlateformeParNom({super.key, required this.nom, this.taille = 40});
 
   final String nom;
   final double taille;

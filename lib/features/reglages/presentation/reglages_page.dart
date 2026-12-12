@@ -171,7 +171,8 @@ class ReglagesPage extends ConsumerWidget {
                   backgroundColor: AppTokens.limeAccent,
                   child: Text(
                     initialesBoutique(ref.watch(nomBoutiqueProvider)),
-                    style: const TextStyle(
+                    style: TextStyle(
+                      fontFamily: 'Roboto',
                       color: AppTokens.foretProfond,
                       fontWeight: FontWeight.w900,
                     ),

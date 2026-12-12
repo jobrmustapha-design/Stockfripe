@@ -56,21 +56,24 @@ List<double> repartirPrixLot({
 
   var poids = List<double>.filled(nombre, 1);
   if (mode == ModeRepartitionLot.proportionnel) {
-    final vises = [for (final v in prixVenteVises) (v != null && v > 0) ? v : 0.0];
+    final vises = [
+      for (final v in prixVenteVises) (v != null && v > 0) ? v : 0.0,
+    ];
     if (vises.any((v) => v > 0)) poids = vises;
   }
   final sommePoids = poids.fold<double>(0, (s, p) => s + p);
   if (sommePoids <= 0) poids = List<double>.filled(nombre, 1);
   final somme = poids.fold<double>(0, (s, p) => s + p);
 
-  final partsExactes = [
-    for (final p in poids) totalCentimes * p / somme,
-  ];
+  final partsExactes = [for (final p in poids) totalCentimes * p / somme];
   final centimes = [for (final part in partsExactes) part.floor()];
   var reste = totalCentimes - centimes.fold<int>(0, (s, c) => s + c);
   final ordre = List<int>.generate(nombre, (i) => i)
-    ..sort((a, b) => (partsExactes[b] - centimes[b])
-        .compareTo(partsExactes[a] - centimes[a]));
+    ..sort(
+      (a, b) => (partsExactes[b] - centimes[b]).compareTo(
+        partsExactes[a] - centimes[a],
+      ),
+    );
   var i = 0;
   while (reste > 0 && ordre.isNotEmpty) {
     centimes[ordre[i % ordre.length]]++;
@@ -141,7 +144,8 @@ List<ResumeLot> resumerLots(
         ca += vente.vente.prixReel;
         benefice += vente.margeReelle;
       } else if (article.prixVenteVise != null) {
-        potentiel += article.prixVenteVise! -
+        potentiel +=
+            article.prixVenteVise! -
             article.prixAchat -
             article.fraisEnvoiEstime -
             article.autresFrais;
@@ -152,8 +156,7 @@ List<ResumeLot> resumerLots(
         nom: entree.key,
         nombreArticles: entree.value.length,
         nombreVendus: vendus,
-        coutTotal:
-            entree.value.fold<double>(0, (s, a) => s + a.prixAchat),
+        coutTotal: entree.value.fold<double>(0, (s, a) => s + a.prixAchat),
         chiffreAffairesRealise: ca,
         beneficeRealise: benefice,
         margePotentielleRestante: potentiel,

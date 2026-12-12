@@ -25,7 +25,7 @@ import '../domain/sauvegarde_auto.dart';
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 
 /// Version affichée dans Mon compte (alignée sur pubspec.yaml).
-const versionApplication = '1.9.0';
+const versionApplication = '2.0.0';
 
 /// Écran « Mon compte » (étape 12, V3) : profil 100 % local.
 ///
@@ -353,7 +353,10 @@ class ComptePage extends ConsumerWidget {
                     ),
                     title: Text(
                       'Effacer toutes mes données',
-                      style: TextStyle(color: theme.colorScheme.error),
+                      style: TextStyle(
+                        fontFamily: 'Roboto',
+                        color: theme.colorScheme.error,
+                      ),
                     ),
                     subtitle: const Text(
                       'Articles, ventes et profil local, définitivement',

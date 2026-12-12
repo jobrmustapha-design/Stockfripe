@@ -56,8 +56,7 @@ class FauxServiceAbonnement implements ServiceAbonnement {
     if (!existe) {
       throw ArgumentError('Produit inconnu : $produitId');
     }
-    final produit =
-        produitsFictifs.firstWhere((p) => p.id == produitId);
+    final produit = produitsFictifs.firstWhere((p) => p.id == produitId);
     final maintenant = DateTime.now();
     final renouvellement = produit.periode == 'an'
         ? DateTime(maintenant.year + 1, maintenant.month, maintenant.day)
@@ -81,11 +80,12 @@ class FauxServiceAbonnement implements ServiceAbonnement {
     return DetailsAbonnement(
       produitId: _prefs.getString(_cleProduit),
       dateDebut: dateDebut,
-      dateRenouvellement:
-          renouvellement == null ? null : DateTime.tryParse(renouvellement),
+      dateRenouvellement: renouvellement == null
+          ? null
+          : DateTime.tryParse(renouvellement),
       // Essai simulé : 7 premiers jours après l'achat fictif.
-      enEssai: dateDebut != null &&
-          DateTime.now().difference(dateDebut).inDays < 7,
+      enEssai:
+          dateDebut != null && DateTime.now().difference(dateDebut).inDays < 7,
     );
   }
 

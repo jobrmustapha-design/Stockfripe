@@ -124,6 +124,7 @@ class _CalendrierPageState extends ConsumerState<CalendrierPage> {
                               jour,
                               textAlign: TextAlign.center,
                               style: TextStyle(
+                                fontFamily: 'Roboto',
                                 fontSize: AppTokens.texteS,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -202,6 +203,7 @@ class _CalendrierPageState extends ConsumerState<CalendrierPage> {
                             '${v.margeReelle >= 0 ? '+' : ''}'
                             '${_formatEuros.format(v.margeReelle)}',
                             style: TextStyle(
+                              fontFamily: 'Roboto',
                               color: v.margeReelle >= 0
                                   ? AppTokens.vertSucces
                                   : AppTokens.rougeErreur,
@@ -375,6 +377,7 @@ class _CaseJour extends StatelessWidget {
                 Text(
                   '${date.day}',
                   style: TextStyle(
+                    fontFamily: 'Roboto',
                     fontWeight: aujourdhui || aDesVentes
                         ? FontWeight.w800
                         : FontWeight.w500,
@@ -401,6 +404,7 @@ class _CaseJour extends StatelessWidget {
                       '${jourVentes!.benefice >= 0 ? '+' : ''}'
                       '${jourVentes!.benefice.round()} €',
                       style: TextStyle(
+                        fontFamily: 'Roboto',
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
                         color: jourVentes!.benefice >= 0
