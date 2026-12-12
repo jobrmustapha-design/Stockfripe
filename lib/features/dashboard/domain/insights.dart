@@ -82,6 +82,7 @@ List<Insight> genererInsights({
   required List<Article> articles,
   required DateTime maintenant,
   double objectifMensuel = 0,
+  Map<int, DateTime> reposts = const {},
 }) {
   final insights = <Insight>[];
   if (ventes.isEmpty && articles.isEmpty) return insights;
@@ -163,7 +164,7 @@ List<Insight> genererInsights({
   }
 
   // Stock dormant.
-  final dormant = stockDormant(articles, maintenant);
+  final dormant = stockDormant(articles, maintenant, reposts: reposts);
   if (dormant.articles.isNotEmpty) {
     insights.add(Insight(
       titre: '${dormant.articles.length} article(s) dormant(s)',
@@ -231,6 +232,7 @@ ScoreSanteStock scoreSanteStock({
   required List<VenteAvecArticle> ventes,
   required List<Article> articles,
   required DateTime maintenant,
+  Map<int, DateTime> reposts = const {},
 }) {
   final actifs =
       articles.where((a) => a.statut != StatutArticle.vendu.code).toList();
@@ -271,7 +273,8 @@ ScoreSanteStock scoreSanteStock({
     pointsDormance = 40;
     details.add('Dormance : aucun article actif, rien ne dort (40/40).');
   } else {
-    final dormants = stockDormant(articles, maintenant).articles.length;
+    final dormants =
+        stockDormant(articles, maintenant, reposts: reposts).articles.length;
     final part = dormants / actifs.length;
     pointsDormance = 40 * (1 - part);
     details.add(

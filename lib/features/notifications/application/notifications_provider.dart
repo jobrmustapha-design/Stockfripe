@@ -6,7 +6,9 @@ import '../../../core/data/database.dart';
 import '../../dashboard/application/stats_providers.dart';
 import '../../reglages/application/preferences_pro_provider.dart';
 import '../../reglages/application/theme_prefs_provider.dart';
+import '../../stock/application/reposts_provider.dart';
 import '../../stock/application/stock_providers.dart';
+import '../../stock/domain/dormants.dart';
 import '../domain/notification_locale.dart';
 
 const _cleReglages = 'notifications_reglages_v1';
@@ -104,6 +106,7 @@ final notificationsLuesProvider =
 /// Notifications générées depuis les données réelles du moment.
 final notificationsProvider = Provider<List<NotificationLocale>>((ref) {
   final articles = ref.watch(tousArticlesProvider).value ?? const [];
+  final reposts = ref.watch(repostsProvider);
   final ventes = ref.watch(ventesProvider).value ?? const [];
   final stats = ref.watch(statistiquesProvider).value;
   return genererNotifications(
@@ -112,6 +115,7 @@ final notificationsProvider = Provider<List<NotificationLocale>>((ref) {
         ArticleNotif(
           nom: a.nom,
           dateAchat: a.dateAchat,
+          dateReference: dateReferenceDormance(a, reposts[a.id]),
           prixAchat: a.prixAchat,
           vendu: a.statut == StatutArticle.vendu.code,
         ),

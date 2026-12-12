@@ -260,6 +260,19 @@ class ReglagesPage extends ConsumerWidget {
                 onTap: () => context.go('/abonnement/gerer'),
               ),
             ),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: ListTile(
+                key: const Key('tuile_presentation'),
+                leading: const Icon(Icons.slideshow_outlined),
+                title: const Text('Revoir la présentation'),
+                subtitle: const Text(
+                  'Les 3 écrans de bienvenue de StockFripe',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/presentation'),
+              ),
+            ),
             const SizedBox(height: AppTokens.espaceM),
             Text('À propos', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: AppTokens.espaceS),

@@ -1,7 +1,39 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 13, V4 plateformes,
-notifications et pub, version 1.5.0+6).
+Dernière mise à jour : 12 décembre 2026 (étape 14, V5 vendre plus
+vite, version 1.6.0+7).
+
+## Étape 14 — V5 : vendre plus vite : TERMINÉE (en attente de push)
+
+Fait :
+
+- [x] Onboarding première ouverture : 3 écrans animés (logo/slogan,
+      marge nette après frais et cotisations, stock/brocante/alertes),
+      swipe + boutons, « Passer », « Commencer », points de
+      progression, animations réduites respectées. Flag
+      SharedPreferences `onboarding_vu_v1` ; sans stockage (tests),
+      jamais bloquant. « Revoir la présentation » dans Réglages
+      (route `/presentation`).
+- [x] Stock avancé : filtres catégorie et plateforme (chips-menu,
+      valeurs présentes dans le stock), dormants seulement, compteur
+      de résultats, réinitialisation complète (recherche incluse).
+      Tris ajoutés : marge potentielle et ancienneté. Logique pure
+      `filtrerTrierArticles` testée ; recherche et statut inchangés.
+- [x] Actions dormants (30 j et +) depuis la fiche article :
+      « Baisser le prix » applique la baisse suggérée existante
+      (−10/−15/−20 % selon palier, bornée plancher) au prix visé
+      après confirmation ancien → nouveau prix ; « Marquer reposté »
+      enregistre la date (SharedPreferences `reposts_v1`, aucune
+      migration Drift) et repousse l'alerte de dormance partout
+      (stock, bilan, insights, score, notifications). Badge
+      « Reposté le … » si repost de moins de 30 jours.
+- [x] Statistiques avancées au bilan : taux de rotation, délai
+      moyen, marge moyenne par vente, top 3 catégories et
+      plateformes par bénéfice avec barres animées, meilleur mois.
+      État vide propre, calculs purs testés.
+- [x] Tests unitaires V5 (`test/features/v5/`) : logique
+      d'affichage onboarding, filtres/tris, dormance/repost/JSON,
+      statistiques avancées. Version 1.6.0+7.
 
 ## Étape 13 — V4 : démarrage, plateformes, notifications, pub : TERMINÉE (en attente de push)
 

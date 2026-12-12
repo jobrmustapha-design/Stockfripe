@@ -244,12 +244,17 @@ ResumeDormant stockDormant(
   List<Article> articles,
   DateTime maintenant, {
   double? Function(Article article)? plancherParArticle,
+  Map<int, DateTime> reposts = const {},
 }) {
   final dormants = <ArticleDormant>[];
   var capital = 0.0;
   for (final a in articles) {
     if (a.statut == StatutArticle.vendu.code) continue;
-    final age = maintenant.difference(a.dateAchat).inDays;
+    // Un repost récent repousse l'alerte : l'âge repart du repost.
+    final repost = reposts[a.id];
+    final reference =
+        (repost != null && repost.isAfter(a.dateAchat)) ? repost : a.dateAchat;
+    final age = maintenant.difference(reference).inDays;
     final palier = palierDormance(age);
     if (palier == null) continue;
     capital += a.prixAchat;

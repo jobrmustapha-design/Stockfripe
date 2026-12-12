@@ -57,7 +57,16 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
    bilan hebdomadaire, réglages par type), bannière publicitaire maison
    en version gratuite, supprimée avec Premium.
 
-Les étapes sont livrées jusqu'à l'étape 13 : voir
+10. **V5 vendre plus vite (étape 14)** : présentation de première
+   ouverture en 3 écrans (revoir depuis Réglages), filtres stock
+   avancés (catégorie, plateforme, dormants) et tris (marge
+   potentielle, ancienneté) avec compteur et réinitialisation,
+   actions sur articles dormants (baisse de prix suggérée en 1 tap
+   avec confirmation, « marquer reposté » qui repousse l'alerte),
+   statistiques avancées au bilan (rotation, marge moyenne, tops
+   catégories/plateformes, meilleur mois).
+
+Les étapes sont livrées jusqu'à l'étape 14 : voir
 [docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
 [docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).

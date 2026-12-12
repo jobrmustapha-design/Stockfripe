@@ -66,10 +66,14 @@ class ArticleNotif {
     required this.dateAchat,
     required this.prixAchat,
     required this.vendu,
+    this.dateReference,
   });
 
   final String nom;
   final DateTime dateAchat;
+
+  /// Date de référence dormance (dernier repost si plus récent).
+  final DateTime? dateReference;
   final double prixAchat;
   final bool vendu;
 }
@@ -115,7 +119,12 @@ List<NotificationLocale> genererNotifications({
   if (actif(TypeNotification.stockDormant)) {
     final dormants = articles
         .where((a) => !a.vendu)
-        .map((a) => (article: a, age: maintenant.difference(a.dateAchat).inDays))
+        .map((a) => (
+              article: a,
+              age: maintenant
+                  .difference(a.dateReference ?? a.dateAchat)
+                  .inDays,
+            ))
         .where((e) => e.age >= 30)
         .toList()
       ..sort((a, b) => b.age.compareTo(a.age));

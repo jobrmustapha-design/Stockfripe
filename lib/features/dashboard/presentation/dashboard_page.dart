@@ -14,12 +14,15 @@ import '../../notifications/presentation/notifications_page.dart';
 import '../../plateformes/presentation/badge_plateforme.dart';
 import '../../calcul/domain/prix_plancher.dart';
 import '../../reglages/application/preferences_pro_provider.dart';
+import '../../stock/application/reposts_provider.dart';
 import '../../stock/application/stock_providers.dart';
 import '../../stock/domain/lots.dart';
 import '../application/stats_providers.dart';
 import '../domain/bilan_pro.dart';
 import '../domain/insights.dart';
+import '../domain/stats_avancees.dart';
 import 'graphique_benefices.dart';
+import 'section_statistiques.dart';
 import 'widgets_animes.dart';
 
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
@@ -39,6 +42,7 @@ class DashboardPage extends ConsumerWidget {
     final profils =
         ref.watch(profilsFraisProvider).value ?? profilsFraisDefaut;
     final maintenant = DateTime.now();
+    final reposts = ref.watch(repostsProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -147,11 +151,13 @@ class DashboardPage extends ConsumerWidget {
                     articles: articles,
                     maintenant: maintenant,
                     objectifMensuel: objectif,
+                    reposts: reposts,
                   ),
                   score: scoreSanteStock(
                     ventes: ventes,
                     articles: articles,
                     maintenant: maintenant,
+                    reposts: reposts,
                   ),
                   onRapport: () => _partagerRapport(
                     context,
@@ -191,6 +197,7 @@ class DashboardPage extends ConsumerWidget {
                 resume: stockDormant(
                   articles,
                   maintenant,
+                  reposts: reposts,
                   plancherParArticle: (a) {
                     final profil = profils.firstWhere(
                       (pr) => pr.plateforme == a.plateforme,
@@ -212,41 +219,11 @@ class DashboardPage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppTokens.espaceL),
-              _SectionLots(lots: resumerLots(articles, ventes)),
-              const SizedBox(height: AppTokens.espaceL),
-              Text(
-                'Meilleures catégories',
-                style: Theme.of(context).textTheme.titleSmall,
+              SectionStatistiques(
+                stats: calculerStatsAvancees(ventes, articles),
               ),
-              const SizedBox(height: AppTokens.espaceS),
-              if (s.beneficesParCategorie.isEmpty)
-                const Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(AppTokens.espaceM),
-                    child: Text('Aucune catégorie vendue pour le moment.'),
-                  ),
-                )
-              else
-                Card(
-                  child: Column(
-                    children: [
-                      for (final c in s.beneficesParCategorie.take(3))
-                        ListTile(
-                          key: Key('categorie_${c.key}'),
-                          title: Text(c.key),
-                          trailing: Text(
-                            '${c.value >= 0 ? '+' : ''}${_formatEuros.format(c.value)}',
-                            style: TextStyle(
-                              color: c.value >= 0
-                                  ? AppTokens.vertSucces
-                                  : AppTokens.rougeErreur,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+              const SizedBox(height: AppTokens.espaceL),
+              _SectionLots(lots: resumerLots(articles, ventes)),
             ],
           ),
         ),

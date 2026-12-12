@@ -80,3 +80,29 @@ final filtreDormantsProvider =
     NotifierProvider<FiltreDormantsNotifier, bool>(
   FiltreDormantsNotifier.new,
 );
+
+/// Filtre de catégorie (null = toutes, étape 14).
+class FiltreCategorieNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void choisir(String? categorie) => state = categorie;
+}
+
+final filtreCategorieProvider =
+    NotifierProvider<FiltreCategorieNotifier, String?>(
+  FiltreCategorieNotifier.new,
+);
+
+/// Filtre de plateforme (null = toutes, étape 14).
+class FiltrePlateformeNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void choisir(String? plateforme) => state = plateforme;
+}
+
+final filtrePlateformeProvider =
+    NotifierProvider<FiltrePlateformeNotifier, String?>(
+  FiltrePlateformeNotifier.new,
+);

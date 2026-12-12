@@ -298,3 +298,29 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   pour pumpAndSettle, disableAnimations respecté) + fond natif forêt
   Android/iOS. Version 1.5.0+6, logique pure testée
   (`test/features/v4/`).
+
+### D22. V5 « vendre plus vite » : onboarding, filtres, repost sans migration, stats (étape 14, 2026-12-12)
+
+- Onboarding : 3 écrans à la première ouverture seulement, flag
+  SharedPreferences `onboarding_vu_v1`. Si le stockage est absent ou
+  illisible (tests widget sans prefs), la présentation ne s'affiche
+  pas : aucun écran existant ne doit être bloqué par le premier
+  lancement. Relecture possible via Réglages (« Revoir la
+  présentation », route `/presentation`) sans toucher au flag.
+- Repost sans migration Drift : les dates de repost vivent en
+  SharedPreferences JSON (`reposts_v1`, id -> date ISO, lecture
+  tolérante), comme les métadonnées plateformes (D21). La dormance
+  se calcule depuis max(date d'achat, dernier repost) dans le stock,
+  le bilan, les insights, le score de santé et les notifications.
+  Limite assumée : les dates de repost ne voyagent pas dans la
+  sauvegarde JSON V3 (donnée d'alerte, pas donnée métier) ; une
+  colonne Drift pourra les reprendre si le besoin se confirme.
+- Filtres/tris stock : recherche et statut restent côté base
+  (observerArticles) ; catégorie, plateforme, dormants et les tris
+  marge potentielle/ancienneté sont appliqués en logique pure
+  (`filtrerTrierArticles`) sur la liste affichée, pour ne pas
+  perturber les autres consommateurs des providers (bilan, plafond).
+- Statistiques avancées : calculs purs sur tout l'historique
+  (rotation = vendus/total, tops par bénéfice, meilleur mois),
+  section dédiée au bilan sans retirer les sections existantes.
+  Version 1.6.0+7, logique pure testée (`test/features/v5/`).

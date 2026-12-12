@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- StockFripe — logo pro (étape 9). Étiquette de prix crème inclinée,
      monogramme S vert forêt, flèche de marge montante lime,
-     sur dégradé forêt profond (#042C22) → émeraude (#0A6948).
+     sur dégradé forêt profond (#0A1F44) → émeraude (#1565D8).
      Master vectoriel ; les PNG sont générés en supersampling PIL. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs>
     <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#042C22"/>
-      <stop offset="1" stop-color="#0A6948"/>
+      <stop offset="0" stop-color="#0A1F44"/>
+      <stop offset="1" stop-color="#1565D8"/>
     </linearGradient>
   </defs>
   <rect width="1024" height="1024" fill="url(#fond)"/>
-  <circle cx="993" cy="-71" r="317" fill="#A3E635" opacity="0.10"/>
+  <circle cx="993" cy="-71" r="317" fill="#22D3EE" opacity="0.10"/>
   <circle cx="-71" cy="1013" r="276" fill="#FFFFFF" opacity="0.06"/>
   <g transform="rotate(-9 512 512)">
-    <rect x="238" y="196" width="552" height="640" rx="112" fill="#F8FAF4"/>
-    <circle cx="322" cy="292" r="42" fill="#064E38"/>
-    <circle cx="322" cy="292" r="16" fill="#A3E635"/>
+    <rect x="238" y="196" width="552" height="640" rx="112" fill="#F5F9FF"/>
+    <circle cx="322" cy="292" r="42" fill="#0B3B8F"/>
+    <circle cx="322" cy="292" r="16" fill="#22D3EE"/>
   </g>
   <path d="M648 372 C562 292 402 306 398 434 C394 548 638 522 632 646
            C626 758 436 778 368 688"
-        fill="none" stroke="#064E38" stroke-width="94" stroke-linecap="round"/>
-  <line x1="622" y1="398" x2="742" y2="278" stroke="#A3E635"
+        fill="none" stroke="#0B3B8F" stroke-width="94" stroke-linecap="round"/>
+  <line x1="622" y1="398" x2="742" y2="278" stroke="#22D3EE"
         stroke-width="60" stroke-linecap="round"/>
-  <polygon points="772,188 772,352 608,352" fill="#A3E635"/>
+  <polygon points="772,188 772,352 608,352" fill="#22D3EE"/>
 </svg>

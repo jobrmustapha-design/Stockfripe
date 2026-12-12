@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// la typographie et les durées. Aucune valeur visuelle « en dur » ailleurs
 /// dans l'application : tout passe par ce fichier.
 ///
-/// Identité : vert forêt profond + émeraude + accent lime, esprit fintech
+/// Identité : bleu nuit profond + bleu royal + accent cyan, esprit fintech
 /// premium. Le logo (étiquette de prix, monogramme S, flèche de marge
 /// montante) vit dans `assets/icon/app_icon.svg` / `.png`.
 abstract final class AppTokens {
@@ -16,26 +16,26 @@ abstract final class AppTokens {
   // Couleurs de marque
   // ------------------------------------------------------------------
 
-  /// Vert forêt profond : fond du logo, dégradés héros, encre de marque.
-  static const Color foretProfond = Color(0xFF042C22);
+  /// Bleu nuit profond : fond du logo, dégradés héros, encre de marque.
+  static const Color foretProfond = Color(0xFF0A1F44);
 
-  /// Émeraude soutenue : fin du dégradé de marque.
-  static const Color emeraude = Color(0xFF0A6948);
+  /// Bleu royal soutenu : fin du dégradé de marque.
+  static const Color emeraude = Color(0xFF1565D8);
 
-  /// Émeraude principale (mode clair). Contraste avec le blanc : 7,7.
-  static const Color vertMarque = Color(0xFF065F46);
+  /// Bleu principal (mode clair). Contraste avec le blanc : 7,7.
+  static const Color vertMarque = Color(0xFF0B57D0);
 
-  /// Émeraude lumineuse, lisible en mode sombre.
-  static const Color vertMarqueClair = Color(0xFF34D399);
+  /// Bleu lumineux, lisible en mode sombre.
+  static const Color vertMarqueClair = Color(0xFF7FB3FF);
 
-  /// Accent lime : flèche du logo, chiffres positifs sur fond forêt.
-  static const Color limeAccent = Color(0xFFA3E635);
+  /// Accent cyan : flèche du logo, chiffres positifs sur fond bleu nuit.
+  static const Color limeAccent = Color(0xFF22D3EE);
 
   /// Doré discret, réservé au paywall Premium.
   static const Color dorePremium = Color(0xFFD9B45B);
 
-  /// Crème de l'étiquette du logo, texte sur dégradé forêt.
-  static const Color creme = Color(0xFFF8FAF4);
+  /// Crème de l'étiquette du logo, texte sur dégradé bleu nuit.
+  static const Color creme = Color(0xFFF5F9FF);
 
   /// Ambre des avertissements (ex. « les frais de plateforme changent »).
   static const Color ambreAvertissement = Color(0xFFB45309);
@@ -43,40 +43,40 @@ abstract final class AppTokens {
   /// Rouge des erreurs et des marges négatives.
   static const Color rougeErreur = Color(0xFFB91C1C);
 
-  /// Rouge clair des marges négatives sur fond forêt / mode sombre.
+  /// Rouge clair des marges négatives sur fond bleu nuit / mode sombre.
   static const Color rougeClair = Color(0xFFF87171);
 
   /// Vert des marges positives affichées en texte.
   static const Color vertSucces = Color(0xFF15803D);
 
-  /// Fond général du mode clair (blanc cassé verdâtre).
-  static const Color fondClair = Color(0xFFF4F7F4);
+  /// Fond général du mode clair (blanc cassé bleuté).
+  static const Color fondClair = Color(0xFFF2F6FC);
 
-  /// Fond général du mode sombre (forêt quasi noir).
-  static const Color fondSombre = Color(0xFF071410);
+  /// Fond général du mode sombre (bleu nuit quasi noir).
+  static const Color fondSombre = Color(0xFF050D1D);
 
   /// Surface des cartes en mode sombre.
-  static const Color surfaceSombre = Color(0xFF0E211B);
+  static const Color surfaceSombre = Color(0xFF0B1B33);
 
   /// Encre principale du mode clair.
-  static const Color encreClaire = Color(0xFF0B1F18);
+  static const Color encreClaire = Color(0xFF0A1B33);
 
   /// Encre principale du mode sombre.
-  static const Color encreSombre = Color(0xFFEAF5EE);
+  static const Color encreSombre = Color(0xFFE8F1FE);
 
-  /// Couleur « encre » posée sur le vert de marque en mode sombre.
-  static const Color encreSurMarqueSombre = Color(0xFF04241B);
+  /// Couleur « encre » posée sur le bleu de marque en mode sombre.
+  static const Color encreSurMarqueSombre = Color(0xFF041E42);
 
   /// Pastille de l'onglet actif en mode clair (contraste ≥ 4,5 avec
   /// [vertMarque] : mesuré 6,6).
-  static const Color pastilleOngletActifClair = Color(0xFFDFF3E4);
+  static const Color pastilleOngletActifClair = Color(0xFFDCEBFF);
 
   /// Pastille de l'onglet actif en mode sombre (contraste ≥ 4,5 avec
   /// [vertMarqueClair] : mesuré 6,4).
-  static const Color pastilleOngletActifSombre = Color(0xFF0B3D2E);
+  static const Color pastilleOngletActifSombre = Color(0xFF12315E);
 
   /// Dégradé de marque des cartes héros (Bilan, résultat du Calcul,
-  /// paywall) : forêt profond → émeraude, en diagonale.
+  /// paywall) : bleu nuit → bleu royal, en diagonale.
   static const LinearGradient degradeMarque = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,

@@ -146,6 +146,11 @@ class BaseDeDonnees extends _$BaseDeDonnees {
         requete.orderBy([(a) => OrderingTerm.desc(a.prixAchat)]);
       case TriArticles.nom:
         requete.orderBy([(a) => OrderingTerm.asc(a.nom)]);
+      case TriArticles.margePotentielle:
+      case TriArticles.anciennete:
+        // Tri fin appliqué côté domaine (filtres_stock.dart) ;
+        // la base fournit un ordre de base par date croissante.
+        requete.orderBy([(a) => OrderingTerm.asc(a.dateAchat)]);
     }
     return requete.watch();
   }
@@ -334,7 +339,9 @@ enum TriArticles {
   dateAncienne('Date (ancien)'),
   prixCroissant('Prix croissant'),
   prixDecroissant('Prix décroissant'),
-  nom('Nom A-Z');
+  nom('Nom A-Z'),
+  margePotentielle('Marge potentielle'),
+  anciennete('Ancienneté (plus vieux)');
 
   const TriArticles(this.libelle);
   final String libelle;

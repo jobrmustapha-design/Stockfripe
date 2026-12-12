@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -9,25 +10,66 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../abonnement/application/gating.dart';
 import '../../calcul/domain/calcul_marge.dart';
-import '../../dashboard/domain/bilan_pro.dart';
 import '../../plateformes/presentation/badge_plateforme.dart';
 import '../application/photo_stockage.dart';
+import '../application/reposts_provider.dart';
 import '../application/stock_providers.dart';
+import '../domain/dormants.dart';
+import '../domain/filtres_stock.dart';
 import 'photo_article_widget.dart';
 
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 final _formatDate = DateFormat('dd/MM/yyyy', 'fr_FR');
 
-/// Écran « Stock » : liste des articles avec recherche, filtres et tri.
-class StockPage extends ConsumerWidget {
+/// Écran « Stock » : liste des articles avec recherche, filtres
+/// (statut, catégorie, plateforme, dormants) et tri.
+class StockPage extends ConsumerStatefulWidget {
   const StockPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StockPage> createState() => _StockPageState();
+}
+
+class _StockPageState extends ConsumerState<StockPage> {
+  final _controleurRecherche = TextEditingController();
+
+  @override
+  void dispose() {
+    _controleurRecherche.dispose();
+    super.dispose();
+  }
+
+  void _reinitialiserFiltres() {
+    _controleurRecherche.clear();
+    ref.read(rechercheProvider.notifier).changer('');
+    ref.read(filtreStatutProvider.notifier).choisir(null);
+    ref.read(filtreCategorieProvider.notifier).choisir(null);
+    ref.read(filtrePlateformeProvider.notifier).choisir(null);
+    ref.read(filtreDormantsProvider.notifier).choisir(false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final articles = ref.watch(articlesProvider);
+    final tous = ref.watch(tousArticlesProvider).value ?? const <Article>[];
     final filtre = ref.watch(filtreStatutProvider);
     final tri = ref.watch(triProvider);
     final dormantsSeuls = ref.watch(filtreDormantsProvider);
+    final categorie = ref.watch(filtreCategorieProvider);
+    final plateforme = ref.watch(filtrePlateformeProvider);
+    final reposts = ref.watch(repostsProvider);
+    final criteres = CriteresStock(
+      categorie: categorie,
+      plateforme: plateforme,
+      dormantsSeuls: dormantsSeuls,
+      tri: tri,
+      maintenant: DateTime.now(),
+      reposts: reposts,
+    );
+    final filtresActifs =
+        criteres.filtresActifs ||
+        filtre != null ||
+        ref.watch(rechercheProvider).isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(
@@ -67,6 +109,7 @@ class StockPage extends ConsumerWidget {
               padding: const EdgeInsets.all(AppTokens.espaceM),
               child: TextField(
                 key: const Key('champ_recherche'),
+                controller: _controleurRecherche,
                 decoration: const InputDecoration(
                   hintText: 'Rechercher un article, une catégorie, un lieu…',
                   prefixIcon: Icon(Icons.search),
@@ -75,38 +118,76 @@ class StockPage extends ConsumerWidget {
                     ref.read(rechercheProvider.notifier).changer(v),
               ),
             ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+            Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppTokens.espaceM,
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding:
-                        const EdgeInsets.only(right: AppTokens.espaceS),
-                    child: FilterChip(
-                      key: const Key('filtre_tous'),
-                      label: const Text('Tous'),
-                      selected: filtre == null,
-                      onSelected: (_) => ref
-                          .read(filtreStatutProvider.notifier)
-                          .choisir(null),
-                    ),
-                  ),
-                  for (final s in StatutArticle.values)
-                    Padding(
-                      padding:
-                          const EdgeInsets.only(right: AppTokens.espaceS),
-                      child: FilterChip(
-                        key: Key('filtre_${s.code}'),
-                        label: Text(s.libelle),
-                        selected: filtre == s,
+                  Wrap(
+                    spacing: AppTokens.espaceS,
+                    runSpacing: AppTokens.espaceS,
+                    children: [
+                      FilterChip(
+                        key: const Key('filtre_tous'),
+                        label: const Text('Tous'),
+                        selected: filtre == null,
                         onSelected: (_) => ref
                             .read(filtreStatutProvider.notifier)
-                            .choisir(filtre == s ? null : s),
+                            .choisir(null),
                       ),
-                    ),
+                      for (final s in StatutArticle.values)
+                        FilterChip(
+                          key: Key('filtre_${s.code}'),
+                          label: Text(s.libelle),
+                          selected: filtre == s,
+                          onSelected: (_) => ref
+                              .read(filtreStatutProvider.notifier)
+                              .choisir(filtre == s ? null : s),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppTokens.espaceS),
+                  Wrap(
+                    spacing: AppTokens.espaceS,
+                    runSpacing: AppTokens.espaceS,
+                    children: [
+                      FilterChip(
+                        key: const Key('filtre_dormants'),
+                        label: const Text('Dormants (30 j et +)'),
+                        selected: dormantsSeuls,
+                        onSelected: (v) => ref
+                            .read(filtreDormantsProvider.notifier)
+                            .choisir(v),
+                      ),
+                      _MenuFiltre(
+                        cle: const Key('filtre_categorie'),
+                        libelle: categorie ?? 'Catégorie',
+                        actif: categorie != null,
+                        valeurs: categoriesDisponibles(tous),
+                        onChoisi: (v) => ref
+                            .read(filtreCategorieProvider.notifier)
+                            .choisir(v),
+                      ),
+                      _MenuFiltre(
+                        cle: const Key('filtre_plateforme'),
+                        libelle: plateforme ?? 'Plateforme',
+                        actif: plateforme != null,
+                        valeurs: plateformesDisponibles(tous),
+                        onChoisi: (v) => ref
+                            .read(filtrePlateformeProvider.notifier)
+                            .choisir(v),
+                      ),
+                      if (filtresActifs)
+                        ActionChip(
+                          key: const Key('filtres_reinitialiser'),
+                          avatar: const Icon(Icons.restart_alt, size: 18),
+                          label: const Text('Réinitialiser'),
+                          onPressed: _reinitialiserFiltres,
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -115,39 +196,35 @@ class StockPage extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(
                 horizontal: AppTokens.espaceM,
               ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FilterChip(
-                  key: const Key('filtre_dormants'),
-                  label: const Text('Dormants (30 j et +)'),
-                  selected: dormantsSeuls,
-                  onSelected: (v) =>
-                      ref.read(filtreDormantsProvider.notifier).choisir(v),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppTokens.espaceS),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppTokens.espaceM,
-              ),
               child: Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton.icon(
-                      key: const Key('bouton_lot'),
-                      onPressed: () => context.go('/stock/lot'),
-                      icon: const Icon(Icons.inventory_2_outlined),
-                      label: const Text('Acheter un lot'),
+                    child: SizedBox(
+                      height: AppTokens.hauteurBouton,
+                      child: OutlinedButton.icon(
+                        key: const Key('bouton_lot'),
+                        onPressed: () => context.go('/stock/lot'),
+                        icon: const Icon(Icons.inventory_2_outlined),
+                        label: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('Acheter un lot', maxLines: 1),
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: AppTokens.espaceS),
                   Expanded(
-                    child: OutlinedButton.icon(
-                      key: const Key('bouton_brocante'),
-                      onPressed: () => context.go('/brocante'),
-                      icon: const Icon(Icons.storefront_outlined),
-                      label: const Text('Mode brocante'),
+                    child: SizedBox(
+                      height: AppTokens.hauteurBouton,
+                      child: OutlinedButton.icon(
+                        key: const Key('bouton_brocante'),
+                        onPressed: () => context.go('/brocante'),
+                        icon: const Icon(Icons.storefront_outlined),
+                        label: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('Mode brocante', maxLines: 1),
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -156,35 +233,41 @@ class StockPage extends ConsumerWidget {
             const SizedBox(height: AppTokens.espaceS),
             Expanded(
               child: articles.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
-                error: (erreur, _) => Center(
-                  child: Text('Erreur de lecture : $erreur'),
-                ),
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (erreur, _) =>
+                    Center(child: Text('Erreur de lecture : $erreur')),
                 data: (listeBrute) {
-                  final maintenant = DateTime.now();
-                  final liste = dormantsSeuls
-                      ? listeBrute
-                          .where(
-                            (a) =>
-                                a.statut != StatutArticle.vendu.code &&
-                                palierDormance(
-                                      maintenant
-                                          .difference(a.dateAchat)
-                                          .inDays,
-                                    ) !=
-                                    null,
-                          )
-                          .toList()
-                      : listeBrute;
-                  return liste.isEmpty
-                      ? const _StockVide()
-                      : ListView.builder(
-                          padding: const EdgeInsets.only(bottom: 96),
-                          itemCount: liste.length,
-                          itemBuilder: (context, i) =>
-                              _CarteArticle(article: liste[i]),
-                        );
+                  final liste = filtrerTrierArticles(listeBrute, criteres);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppTokens.espaceM,
+                          AppTokens.espaceS,
+                          AppTokens.espaceM,
+                          0,
+                        ),
+                        child: Text(
+                          liste.length <= 1
+                              ? '${liste.length} article'
+                              : '${liste.length} articles',
+                          key: const Key('compteur_resultats'),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                      Expanded(
+                        child: liste.isEmpty
+                            ? const _StockVide()
+                            : ListView.builder(
+                                padding: const EdgeInsets.only(bottom: 96),
+                                itemCount: liste.length,
+                                itemBuilder: (context, i) =>
+                                    _CarteArticle(article: liste[i]),
+                              ),
+                      ),
+                    ],
+                  );
                 },
               ),
             ),
@@ -234,6 +317,7 @@ class _CarteArticle extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final statut = StatutArticle.depuisCode(article.statut);
+    final repost = ref.watch(repostsProvider)[article.id];
 
     return Card(
       margin: const EdgeInsets.symmetric(
@@ -247,7 +331,7 @@ class _CarteArticle extends ConsumerWidget {
         subtitle: Text(
           '${article.categorie} · acheté ${_formatDate.format(article.dateAchat)}'
           '${article.lieuAchat.isEmpty ? '' : ' · ${article.lieuAchat}'}'
-          '${_mentionDormance(article)}',
+          '${_mentionDormance(article, repost)}',
         ),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -266,6 +350,12 @@ class _CarteArticle extends ConsumerWidget {
   }
 
   void _ouvrirActions(BuildContext context, WidgetRef ref, StatutArticle s) {
+    final maintenant = DateTime.now();
+    final repost = ref.read(repostsProvider)[article.id];
+    final dormant = estDormant(article, maintenant, repost);
+    final nouveauPrix = dormant
+        ? prixApresBaisseDormant(article, maintenant, repost)
+        : null;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -282,6 +372,43 @@ class _CarteArticle extends ConsumerWidget {
                 context.go('/stock/${article.id}/modifier');
               },
             ),
+            if (dormant && nouveauPrix != null)
+              ListTile(
+                key: const Key('action_baisser_prix'),
+                leading: const Icon(Icons.trending_down_outlined),
+                title: const Text('Baisser le prix'),
+                subtitle: Text(
+                  'Prix visé suggéré : ${_formatEuros.format(nouveauPrix)}',
+                ),
+                onTap: () {
+                  Navigator.pop(contextFeuille);
+                  _confirmerBaisse(context, ref, nouveauPrix);
+                },
+              ),
+            if (dormant)
+              ListTile(
+                key: const Key('action_reposter'),
+                leading: const Icon(Icons.refresh_outlined),
+                title: const Text('Marquer reposté'),
+                subtitle: const Text(
+                  'Relance l’annonce et repousse l’alerte dormance',
+                ),
+                onTap: () async {
+                  Navigator.pop(contextFeuille);
+                  await ref
+                      .read(repostsProvider.notifier)
+                      .marquerReposte(article.id);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          '« ${article.nom} » marqué comme reposté.',
+                        ),
+                      ),
+                    );
+                  }
+                },
+              ),
             if (s != StatutArticle.vendu)
               ListTile(
                 key: const Key('action_marquer_vendu'),
@@ -309,7 +436,58 @@ class _CarteArticle extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmerSuppression(BuildContext context, WidgetRef ref) async {
+  Future<void> _confirmerBaisse(
+    BuildContext context,
+    WidgetRef ref,
+    double nouveauPrix,
+  ) async {
+    final ancien = article.prixVenteVise;
+    final confirme = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Baisser le prix ?'),
+        content: Text(
+          '« ${article.nom} » : prix visé '
+          '${ancien == null ? '—' : _formatEuros.format(ancien)} '
+          '→ ${_formatEuros.format(nouveauPrix)}.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            key: const Key('confirmer_baisse'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Baisser le prix'),
+          ),
+        ],
+      ),
+    );
+    if ((confirme ?? false) && context.mounted) {
+      await ref
+          .read(baseDeDonneesProvider)
+          .modifierArticle(
+            article
+                .toCompanion(true)
+                .copyWith(prixVenteVise: Value(nouveauPrix)),
+          );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Prix visé mis à jour : ${_formatEuros.format(nouveauPrix)}.',
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _confirmerSuppression(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     final confirme = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -341,7 +519,9 @@ class _CarteArticle extends ConsumerWidget {
           : article.prixVenteVise!.toStringAsFixed(2).replaceAll('.', ','),
     );
     final frais = TextEditingController();
-    String plateforme = article.plateforme.isEmpty ? 'Vinted' : article.plateforme;
+    String plateforme = article.plateforme.isEmpty
+        ? 'Vinted'
+        : article.plateforme;
     DateTime date = DateTime.now();
 
     final confirme = await showDialog<bool>(
@@ -355,8 +535,9 @@ class _CarteArticle extends ConsumerWidget {
               TextField(
                 key: const Key('vente_prix_reel'),
                 controller: prix,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: const InputDecoration(
                   labelText: 'Prix de vente réel',
                   suffixText: '€',
@@ -366,8 +547,9 @@ class _CarteArticle extends ConsumerWidget {
               TextField(
                 key: const Key('vente_frais_reels'),
                 controller: frais,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: const InputDecoration(
                   labelText: 'Frais réels (plateforme, envoi…)',
                   suffixText: '€',
@@ -415,7 +597,9 @@ class _CarteArticle extends ConsumerWidget {
     if ((confirme ?? false) && context.mounted) {
       final prixReel = parseMontant(prix.text);
       if (prixReel == null) return;
-      await ref.read(baseDeDonneesProvider).marquerVendu(
+      await ref
+          .read(baseDeDonneesProvider)
+          .marquerVendu(
             articleId: article.id,
             prixReel: prixReel,
             dateVente: date,
@@ -440,20 +624,60 @@ class _BadgeStatut extends StatelessWidget {
     };
     return Text(
       statut.libelle,
-      style: Theme.of(context)
-          .textTheme
-          .bodySmall
+      style: Theme.of(context).textTheme.bodySmall
           ?.copyWith(color: couleur, fontWeight: FontWeight.w600),
     );
   }
 }
 
+/// Mention « dormant » / « reposté » dans la carte article.
+String _mentionDormance(Article article, DateTime? repost) {
+  final maintenant = DateTime.now();
+  var mention = '';
+  if (repostRecent(repost, maintenant) &&
+      article.statut != StatutArticle.vendu.code) {
+    mention += ' · Reposté le ${_formatDate.format(repost!)}';
+  }
+  final palier = palierDormanceArticle(article, maintenant, repost);
+  if (palier == null) return mention;
+  final age = ageDormance(article, maintenant, repost);
+  return '$mention · dormant $age j (palier $palier j)';
+}
 
-/// Mention « dormant » dans la carte article (étape 10).
-String _mentionDormance(Article article) {
-  if (article.statut == StatutArticle.vendu.code) return '';
-  final age = DateTime.now().difference(article.dateAchat).inDays;
-  final palier = palierDormance(age);
-  if (palier == null) return '';
-  return ' · dormant $age j (palier $palier j)';
+/// Chip-menu de filtre (catégorie / plateforme) : « Toutes » + valeurs.
+class _MenuFiltre extends StatelessWidget {
+  const _MenuFiltre({
+    required this.cle,
+    required this.libelle,
+    required this.actif,
+    required this.valeurs,
+    required this.onChoisi,
+  });
+
+  final Key cle;
+  final String libelle;
+  final bool actif;
+  final List<String> valeurs;
+  final ValueChanged<String?> onChoisi;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<String?>(
+      key: cle,
+      tooltip: libelle,
+      onSelected: onChoisi,
+      itemBuilder: (context) => [
+        const PopupMenuItem<String?>(value: null, child: Text('Toutes')),
+        for (final v in valeurs)
+          PopupMenuItem<String?>(value: v, child: Text(v)),
+      ],
+      child: Chip(
+        avatar: Icon(actif ? Icons.check : Icons.arrow_drop_down, size: 18),
+        label: Text(libelle),
+        side: actif
+            ? BorderSide(color: Theme.of(context).colorScheme.primary)
+            : null,
+      ),
+    );
+  }
 }
