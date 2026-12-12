@@ -141,7 +141,17 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
     Réglages), QR code sur chaque étiquette inventaire (code, nom,
     prix — texte simple, aucun lien externe).
 
-Les étapes sont livrées jusqu'à l'étape 22 : voir
+19. **V13 partage & import (étape 23)** : import CSV de ventes par
+    collage (aperçu lignes valides/invalides/doublons avec raisons,
+    confirmation avant création des articles vendus, rapport
+    importés/ignorés), carte bilan du mois partageable en image
+    signature bleu nuit (agrégats seulement, repli texte), journal
+    de chaque article (création, prix visé, plateforme, statut,
+    vente, repost, photo — fusionné avec l'historique des prix),
+    rapport mensuel PDF généré localement (synthèse, ventes,
+    dépenses, net réel, DAC7 indicatif, repli texte).
+
+Les étapes sont livrées jusqu'à l'étape 23 : voir
 [docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
 [docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).

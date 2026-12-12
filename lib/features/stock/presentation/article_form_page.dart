@@ -16,6 +16,8 @@ import '../domain/code_inventaire.dart';
 import '../domain/photo_article.dart';
 import '../../terrain/application/terrain_providers.dart';
 import '../../terrain/domain/historique_prix.dart';
+import '../../partage/application/partage_providers.dart';
+import '../../partage/domain/journal_article.dart';
 import 'estimation_prix_card.dart';
 import 'photo_article_widget.dart';
 
@@ -51,6 +53,11 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
 
   /// Prix visé d'origine (édition) pour l'historique des prix (V11).
   double? _prixViseInitial;
+
+  /// Plateforme et statut d'origine (édition) pour le journal de
+  /// l'article (étape 23, V13).
+  String? _plateformeInitiale;
+  StatutArticle? _statutInitial;
 
   /// Photos courantes (jusqu'à 4, première = couverture) et photos
   /// d'origine, pour nettoyer les fichiers retirés après
@@ -99,6 +106,8 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
       _statut = StatutArticle.depuisCode(article.statut);
       _plateforme = article.plateforme.isEmpty ? null : article.plateforme;
       _prixViseInitial = article.prixVenteVise;
+      _plateformeInitiale = _plateforme;
+      _statutInitial = _statut;
       _photos = decoderPhotos(article.photoPath);
       _photosInitiales = List.of(_photos);
       _charge = true;
@@ -219,6 +228,24 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
     if (widget.articleId == null) {
       final id = await base.ajouterArticle(compagnon);
       await ref
+          .read(journalArticleProvider.notifier)
+          .enregistrer(
+            articleId: id,
+            type: TypeEvenementArticle.creation,
+            detail:
+                'Article créé (${_statut.libelle}'
+                '${(_plateforme ?? '').isEmpty ? '' : ', $_plateforme'})',
+          );
+      if (_photos.isNotEmpty) {
+        await ref
+            .read(journalArticleProvider.notifier)
+            .enregistrer(
+              articleId: id,
+              type: TypeEvenementArticle.photo,
+              detail: '${_photos.length} photo(s) ajoutée(s)',
+            );
+      }
+      await ref
           .read(historiquePrixProvider.notifier)
           .enregistrer(
             articleId: id,
@@ -238,6 +265,28 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
             nouveauPrix: nouveauPrixVise,
             source: SourceChangementPrix.formulaire,
           );
+      final journal = ref.read(journalArticleProvider.notifier);
+      if ((_plateforme ?? '') != (_plateformeInitiale ?? '')) {
+        await journal.enregistrer(
+          articleId: widget.articleId!,
+          type: TypeEvenementArticle.plateforme,
+          detail: '${_plateformeInitiale ?? '—'} → ${_plateforme ?? '—'}',
+        );
+      }
+      if (_statutInitial != null && _statut != _statutInitial) {
+        await journal.enregistrer(
+          articleId: widget.articleId!,
+          type: TypeEvenementArticle.statut,
+          detail: '${_statutInitial!.libelle} → ${_statut.libelle}',
+        );
+      }
+      if (_photos.length != _photosInitiales.length) {
+        await journal.enregistrer(
+          articleId: widget.articleId!,
+          type: TypeEvenementArticle.photo,
+          detail: '${_photosInitiales.length} → ${_photos.length} photo(s)',
+        );
+      }
     }
     // Nettoyage des fichiers photo retirés (mobile uniquement).
     for (final ancienne in _photosInitiales) {

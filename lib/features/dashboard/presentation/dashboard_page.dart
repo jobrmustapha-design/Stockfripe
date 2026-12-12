@@ -313,6 +313,32 @@ class DashboardPage extends ConsumerWidget {
                   onTap: () => context.go('/bilan-annuel'),
                 ),
               ),
+              const SizedBox(height: AppTokens.espaceS),
+              Card(
+                child: ListTile(
+                  key: const Key('tuile_carte_bilan'),
+                  leading: const Icon(Icons.image_outlined),
+                  title: const Text('Carte bilan du mois'),
+                  subtitle: const Text(
+                    'Image signature à partager : CA, net réel, objectif',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/carte-bilan'),
+                ),
+              ),
+              const SizedBox(height: AppTokens.espaceS),
+              Card(
+                child: ListTile(
+                  key: const Key('tuile_rapport_pdf'),
+                  leading: const Icon(Icons.picture_as_pdf_outlined),
+                  title: const Text('Rapport mensuel PDF'),
+                  subtitle: const Text(
+                    'Synthèse, ventes, dépenses, DAC7 indicatif',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/rapport-pdf'),
+                ),
+              ),
               const SizedBox(height: AppTokens.espaceL),
               _SectionLots(lots: resumerLots(articles, ventes)),
             ],

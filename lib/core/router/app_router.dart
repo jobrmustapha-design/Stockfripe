@@ -28,6 +28,9 @@ import '../../features/ventes/presentation/recu_page.dart';
 import '../../features/ventes/presentation/ventes_page.dart';
 import '../../features/terrain/presentation/inventaire_page.dart';
 import '../../features/terrain/presentation/recherche_globale_page.dart';
+import '../../features/partage/presentation/carte_bilan_page.dart';
+import '../../features/partage/presentation/import_ventes_page.dart';
+import '../../features/partage/presentation/rapport_pdf_page.dart';
 import 'coquille_navigation.dart';
 
 /// Routeur de l'application : une coquille à 5 onglets, un par écran
@@ -130,6 +133,24 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'recherche',
         pageBuilder: (context, state) =>
             _pageDouce(state, const RechercheGlobalePage()),
+      ),
+      GoRoute(
+        path: '/import-ventes',
+        name: 'import-ventes',
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const ImportVentesPage()),
+      ),
+      GoRoute(
+        path: '/carte-bilan',
+        name: 'carte-bilan',
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const CarteBilanPage()),
+      ),
+      GoRoute(
+        path: '/rapport-pdf',
+        name: 'rapport-pdf',
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const RapportPdfPage()),
       ),
       GoRoute(
         path: '/compte',

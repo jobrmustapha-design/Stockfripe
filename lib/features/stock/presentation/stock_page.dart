@@ -21,6 +21,9 @@ import '../domain/filtres_stock.dart';
 import '../../terrain/application/terrain_providers.dart';
 import '../../terrain/domain/historique_prix.dart';
 import '../../terrain/presentation/historique_prix_widget.dart';
+import '../../partage/application/partage_providers.dart';
+import '../../partage/domain/journal_article.dart';
+import '../../partage/presentation/journal_article_widget.dart';
 import 'photo_article_widget.dart';
 
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
@@ -370,6 +373,7 @@ class _CarteArticle extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               HistoriquePrixArticle(article: article),
+              JournalArticleWidget(article: article),
               ListTile(
                 key: const Key('action_annonce'),
                 leading: const Icon(Icons.campaign_outlined),
@@ -418,6 +422,13 @@ class _CarteArticle extends ConsumerWidget {
                     await ref
                         .read(repostsProvider.notifier)
                         .marquerReposte(article.id);
+                    await ref
+                        .read(journalArticleProvider.notifier)
+                        .enregistrer(
+                          articleId: article.id,
+                          type: TypeEvenementArticle.repost,
+                          detail: 'Annonce repostée',
+                        );
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
@@ -634,6 +645,13 @@ class _CarteArticle extends ConsumerWidget {
             dateVente: date,
             fraisReels: parseMontant(frais.text) ?? 0,
             plateforme: plateforme,
+          );
+      await ref
+          .read(journalArticleProvider.notifier)
+          .enregistrer(
+            articleId: article.id,
+            type: TypeEvenementArticle.vente,
+            detail: 'Vendu ${_formatEuros.format(prixReel)} sur $plateforme',
           );
     }
   }

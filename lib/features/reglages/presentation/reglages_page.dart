@@ -133,6 +133,16 @@ class ReglagesPage extends ConsumerWidget {
                     ),
                     onTap: () => _importerCsv(context, ref),
                   ),
+                  ListTile(
+                    key: const Key('import_ventes_csv'),
+                    leading: const Icon(Icons.point_of_sale_outlined),
+                    title: const Text('Importer des ventes (CSV)'),
+                    subtitle: const Text(
+                      'Coller un CSV : aperçu, doublons détectés, '
+                      'confirmation avant import',
+                    ),
+                    onTap: () => context.go('/import-ventes'),
+                  ),
                 ],
               ),
             ),

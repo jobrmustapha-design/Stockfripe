@@ -1,7 +1,36 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 22, V12
-intelligence prix, version 2.4.0+15).
+Dernière mise à jour : 12 décembre 2026 (étape 23, V13
+partage & import, version 2.5.0+16).
+
+## Étape 23 — V13 : partage & import : TERMINÉE
+
+Fait :
+
+- [x] Import CSV de ventes par collage (`/import-ventes`, tuile
+      Réglages) : colonnes nom, prix de vente, date, plateforme,
+      prix d'achat et frais optionnels ; séparateurs « ; » ou « , »,
+      décimales virgule/point, dates FR/ISO ; aperçu lignes
+      valides/invalides/doublons avec raisons (doublon = même nom
+      normalisé + même date + même prix, en base ou dans le
+      fichier), confirmation avant création des articles vendus,
+      rapport importés/ignorés.
+- [x] Carte bilan partageable (`/carte-bilan`, tuile bilan) :
+      carte signature bleu nuit du mois (CA, bénéfice net réel,
+      ventes, meilleure plateforme, objectif), aperçu, partage en
+      image via RepaintBoundary (XFile bytes), repli texte.
+      Agrégats seulement, aucune donnée d'article.
+- [x] Journal de chaque article : création, plateforme, statut,
+      vente, repost, photo enregistrés en SharedPreferences JSON
+      borné (50/article), fusionnés à l'affichage avec
+      l'historique des prix visés V11 (aucun doublon), visible
+      dans la feuille d'actions du stock.
+- [x] Rapport mensuel PDF (`/rapport-pdf`, tuile bilan, package
+      libre `pdf` compatible web) : en-tête StockFripe, synthèse,
+      ventes listées, dépenses, bénéfice net réel, compteurs
+      DAC7 indicatifs ; partage fichier, repli texte.
+- [x] Logique pure testée (`test/features/v13/`).
+      Version 2.5.0+16.
 
 ## Étape 22 — V12 : intelligence prix : TERMINÉE
 

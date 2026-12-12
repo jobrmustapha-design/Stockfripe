@@ -529,3 +529,30 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   compatible web/mobile, aucun `dart:io`), contenu texte simple
   (code, nom, prix) sans lien externe ni donnée personnelle,
   fond blanc avec marge pour la lisibilité scanner.
+
+### D31. Import ventes, carte bilan, journal article, rapport PDF (2026-12-12)
+
+- Import CSV de ventes : même esprit que l'import d'articles
+  (collage, rien d'écrasé), mais avec aperçu et confirmation
+  explicite avant création, car une vente importée fausse le
+  bilan si elle est en double. Doublon = nom normalisé + jour +
+  prix au centime, détecté contre la base et dans le fichier ;
+  les lignes écartées sont listées avec leur raison. Prix
+  d'achat absent = 0 (marge alors indicative, visible dans
+  l'aperçu), date absente = aujourd'hui.
+- Carte bilan : image rendue localement (RepaintBoundary,
+  pixelRatio 3) partagée en PNG via share_plus, repli texte si
+  échec/web. Contenu limité aux agrégats du mois choisis (CA,
+  net réel, ventes, meilleure plateforme, objectif) : aucun nom
+  d'article, lieu ou prix unitaire.
+- Journal article : SharedPreferences JSON borné (50 événements
+  par article), sans migration Drift, alimenté par les flux
+  existants (formulaire, repost, vente, import CSV). Les prix
+  visés restent dans l'historique V11 et sont fusionnés à
+  l'affichage pour éviter toute double source. Journal et
+  historique ne sont pas inclus dans la sauvegarde JSON (comme
+  les dates de repost).
+- Rapport PDF : package libre `pdf` (compatible web/mobile,
+  aucun `dart:io`), génération 100 % locale, partage fichier
+  avec repli texte. DAC7 présenté comme indicatif avec mention
+  explicite, jamais comme un conseil fiscal officiel.
