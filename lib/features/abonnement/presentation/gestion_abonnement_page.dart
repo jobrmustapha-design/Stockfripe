@@ -199,11 +199,29 @@ class GestionAbonnementPage extends ConsumerWidget {
                 OutlinedButton.icon(
                   key: const Key('gestion_restaurer'),
                   onPressed: () async {
-                    await ref.read(serviceAbonnementProvider).restaurer();
-                    ref.invalidate(detailsAbonnementProvider);
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Achats restaurés.')),
+                    final service = ref.read(serviceAbonnementProvider);
+                    final messenger = ScaffoldMessenger.of(context);
+                    try {
+                      await service.restaurer();
+                      ref.invalidate(detailsAbonnementProvider);
+                      final premium = await service.estPremium();
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            premium
+                                ? 'Achats restaurés.'
+                                : 'Aucun achat à restaurer.',
+                          ),
+                        ),
+                      );
+                    } catch (_) {
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'La restauration a échoué. Vérifiez votre '
+                            'connexion et réessayez.',
+                          ),
+                        ),
                       );
                     }
                   },

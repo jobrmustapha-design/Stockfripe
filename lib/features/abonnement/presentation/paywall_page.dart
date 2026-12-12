@@ -23,10 +23,11 @@ class PaywallPage extends ConsumerWidget {
         child: FutureBuilder<List<ProduitAbonnement>>(
           future: ref.read(serviceAbonnementProvider).produits(),
           builder: (context, snapshot) {
-            final produits = snapshot.data;
-            if (produits == null) {
+            if (snapshot.data == null && !snapshot.hasError) {
               return const SqueletteChargement(lignes: 4, hauteurLigne: 88);
             }
+            // Erreur réseau ou catalogue vide : message clair plus bas.
+            final produits = snapshot.data ?? const <ProduitAbonnement>[];
             return ListView(
               scrollCacheExtent: const ScrollCacheExtent.pixels(3000),
               padding: const EdgeInsets.all(AppTokens.espaceM),
@@ -75,6 +76,21 @@ class PaywallPage extends ConsumerWidget {
                   style: theme.textTheme.bodyLarge,
                 ),
                 const SizedBox(height: AppTokens.espaceM),
+                if (produits.isEmpty) ...[
+                  Card(
+                    key: const Key('abonnements_indisponibles'),
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppTokens.espaceM),
+                      child: Text(
+                        'Les abonnements ne sont pas disponibles pour le '
+                        'moment. Vérifiez votre connexion puis réessayez '
+                        'dans quelques instants.',
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppTokens.espaceM),
+                ],
                 for (final p in produits) ...[
                   Card(
                     key: Key('produit_${p.id}'),
@@ -125,10 +141,28 @@ class PaywallPage extends ConsumerWidget {
                 TextButton(
                   key: const Key('restaurer_achats'),
                   onPressed: () async {
-                    await ref.read(serviceAbonnementProvider).restaurer();
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Achats restaurés.')),
+                    final service = ref.read(serviceAbonnementProvider);
+                    final messenger = ScaffoldMessenger.of(context);
+                    try {
+                      await service.restaurer();
+                      final premium = await service.estPremium();
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            premium
+                                ? 'Achats restaurés.'
+                                : 'Aucun achat à restaurer.',
+                          ),
+                        ),
+                      );
+                    } catch (_) {
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'La restauration a échoué. Vérifiez votre '
+                            'connexion et réessayez.',
+                          ),
+                        ),
                       );
                     }
                   },
@@ -163,11 +197,29 @@ class PaywallPage extends ConsumerWidget {
     WidgetRef ref,
     ProduitAbonnement produit,
   ) async {
-    await ref.read(serviceAbonnementProvider).acheter(produit.id);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('${produit.titre} activé.')));
-      context.go('/reglages');
+    final service = ref.read(serviceAbonnementProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    final routeur = GoRouter.of(context);
+    try {
+      await service.acheter(produit.id);
+      // Une fenêtre d'achat fermée n'est pas une erreur : on ne confirme
+      // « activé » que si Premium est réellement actif.
+      final premium = await service.estPremium();
+      if (!premium) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text('${produit.titre} activé.')),
+      );
+      routeur.go('/reglages');
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'L’achat n’a pas abouti. Vérifiez votre connexion et '
+            'réessayez ; si vous avez été débité, utilisez « Restaurer '
+            'mes achats ».',
+          ),
+        ),
+      );
     }
   }
 }

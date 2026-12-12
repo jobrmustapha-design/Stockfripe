@@ -52,6 +52,9 @@ dependencies:
   image_picker: ^1.1.2
   qr_flutter: ^4.1.0
   pdf: ^3.13.1
+  # Achats intégrés (App Store / Google Play) via RevenueCat ; actif
+  # seulement si une clé est fournie à la compilation (voir MANUAL_STEPS).
+  purchases_flutter: ^12.2.0
 
 dev_dependencies:
   flutter_test:
