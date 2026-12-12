@@ -1,11 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../features/abonnement/presentation/gestion_abonnement_page.dart';
 import '../../features/abonnement/presentation/paywall_page.dart';
+import '../../features/compte/presentation/compte_page.dart';
+import '../../features/brocante/presentation/brocante_page.dart';
 import '../../features/calcul/presentation/calcul_page.dart';
 import '../../features/dashboard/presentation/dashboard_page.dart';
+import '../../features/notifications/presentation/notifications_page.dart';
+import '../../features/plateformes/presentation/plateformes_page.dart';
 import '../../features/reglages/presentation/reglages_page.dart';
 import '../../features/stock/presentation/article_form_page.dart';
+import '../../features/stock/presentation/lot_form_page.dart';
 import '../../features/stock/presentation/stock_page.dart';
 import '../../features/ventes/presentation/ventes_page.dart';
 import 'coquille_navigation.dart';
@@ -18,9 +25,40 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     routes: [
       GoRoute(
+        path: '/brocante',
+        name: 'brocante',
+        builder: (context, state) => const BrocantePage(),
+      ),
+      GoRoute(
         path: '/abonnement',
         name: 'abonnement',
         builder: (context, state) => const PaywallPage(),
+      ),
+      GoRoute(
+        path: '/abonnement/gerer',
+        name: 'abonnement-gerer',
+        builder: (context, state) => const GestionAbonnementPage(),
+      ),
+      GoRoute(
+        path: '/plateformes',
+        name: 'plateformes',
+        pageBuilder: (context, state) => _pageDouce(
+          state,
+          const PlateformesPage(),
+        ),
+      ),
+      GoRoute(
+        path: '/notifications',
+        name: 'notifications',
+        pageBuilder: (context, state) => _pageDouce(
+          state,
+          const NotificationsPage(),
+        ),
+      ),
+      GoRoute(
+        path: '/compte',
+        name: 'compte',
+        builder: (context, state) => const ComptePage(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -48,6 +86,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) => ArticleFormPage(
                       prefill: state.uri.queryParameters,
                     ),
+                  ),
+                  GoRoute(
+                    path: 'lot',
+                    name: 'stock-lot',
+                    builder: (context, state) => const LotFormPage(),
                   ),
                   GoRoute(
                     path: ':id/modifier',
@@ -92,3 +135,28 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+/// Transition douce (fondu + léger glissement) pour les écrans V4.
+CustomTransitionPage<void> _pageDouce(GoRouterState state, Widget page) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: page,
+    transitionDuration: const Duration(milliseconds: 280),
+    transitionsBuilder: (context, animation, secondary, child) {
+      if (MediaQuery.disableAnimationsOf(context)) return child;
+      return FadeTransition(
+        opacity: animation,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.03),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          )),
+          child: child,
+        ),
+      );
+    },
+  );
+}

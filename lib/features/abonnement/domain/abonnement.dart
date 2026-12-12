@@ -46,6 +46,73 @@ class ProduitAbonnement {
   final int essaiJours;
 }
 
+/// Détails de l'abonnement en cours, quand le fournisseur les connaît
+/// (étape 12, V3 : écran de gestion). Tous les champs sont optionnels :
+/// un fournisseur réel (RevenueCat) les remplira depuis le store.
+class DetailsAbonnement {
+  const DetailsAbonnement({
+    this.produitId,
+    this.dateDebut,
+    this.dateRenouvellement,
+    this.enEssai = false,
+  });
+
+  /// Identifiant du produit souscrit (ex. « premium_annuel »).
+  final String? produitId;
+
+  /// Date de début de la période en cours.
+  final DateTime? dateDebut;
+
+  /// Date du prochain renouvellement automatique.
+  final DateTime? dateRenouvellement;
+
+  /// Vrai pendant l'essai gratuit.
+  final bool enEssai;
+}
+
+/// Usage du plafond gratuit (étape 12, V3) : logique pure testée.
+class UsageAbonnement {
+  const UsageAbonnement({
+    required this.premium,
+    required this.articlesActifs,
+    required this.plafond,
+  });
+
+  final bool premium;
+  final int articlesActifs;
+  final int plafond;
+
+  /// Progression vers le plafond (0 à 1+), 0 en Premium (illimité).
+  double get progression =>
+      premium || plafond <= 0 ? 0 : articlesActifs / plafond;
+
+  /// Places restantes en gratuit (null = illimité en Premium).
+  int? get placesRestantes =>
+      premium ? null : (plafond - articlesActifs).clamp(0, plafond);
+
+  bool get plafondAtteint => !premium && articlesActifs >= plafond;
+
+  /// On approche du plafond (≥ 80 % en gratuit).
+  bool get approche => !premium && !plafondAtteint && progression >= 0.8;
+}
+
+UsageAbonnement usageAbonnement({
+  required bool premium,
+  required int articlesActifs,
+  int plafond = plafondArticlesGratuits,
+}) =>
+    UsageAbonnement(
+      premium: premium,
+      articlesActifs: articlesActifs,
+      plafond: plafond,
+    );
+
+/// Liens officiels de gestion d'abonnement des stores.
+const urlGestionAbonnementApple =
+    'https://apps.apple.com/account/subscriptions';
+const urlGestionAbonnementGoogle =
+    'https://play.google.com/store/account/subscriptions';
+
 /// Contrat du service d'abonnement.
 abstract class ServiceAbonnement {
   /// Produits disponibles, prix lus depuis le fournisseur.
@@ -62,4 +129,9 @@ abstract class ServiceAbonnement {
 
   /// Restaure les achats (obligatoire pour l'App Store).
   Future<void> restaurer();
+
+  /// Détails de l'abonnement en cours, si le fournisseur les connaît.
+  /// Implémentation par défaut : inconnus (null), pour ne pas casser
+  /// les fournisseurs existants.
+  Future<DetailsAbonnement?> details() async => null;
 }

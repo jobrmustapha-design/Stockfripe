@@ -1,6 +1,171 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 8).
+Dernière mise à jour : 12 décembre 2026 (étape 13, V4 plateformes,
+notifications et pub, version 1.5.0+6).
+
+## Étape 13 — V4 : démarrage, plateformes, notifications, pub : TERMINÉE (en attente de push)
+
+Fait :
+
+- [x] Page de démarrage animée (logo, nom, slogan, dégradé forêt,
+      fondu/zoom ~1,2 s, animations réduites respectées) + splash
+      natif Android/iOS fond forêt.
+- [x] Plateformes connues pré-insérées (Vinted, Leboncoin, eBay,
+      Vestiaire Collective, Depop, Etsy, Amazon, Facebook Marketplace,
+      Rakuten, Back Market, Cdiscount, Autre / en main propre) avec
+      badges originaux couleur + initiales + icône (aucun logo
+      officiel copié, mention non affiliée conservée). Écran
+      « Mes plateformes » (Réglages/Mon compte) : activation, frais
+      %/fixe, ajout personnalisé avec choix du badge, modification et
+      suppression des personnalisées. Métadonnées en
+      SharedPreferences JSON, noms compatibles avec la base existante,
+      profils de frais semés pour les nouvelles plateformes.
+      Sélecteurs Calcul/article/vente : badge + plateformes actives.
+      Bilan/DAC7/Réglages : badges.
+- [x] Notifications : centre in-app (cloche + badge non-lues),
+      génération locale depuis les données réelles (stock dormant
+      30/60/90, objectif proche/atteint, DAC7, bilan hebdomadaire),
+      déduplication par clé, lues et réglages par type persistés.
+      Notifications système : abstraction documentée
+      (ServiceNotificationsSysteme), plugin à brancher à la
+      publication stores (permissions en contexte, repli web).
+- [x] Publicité maison : bannière élégante en version gratuite
+      (onglets uniquement, jamais paywall/brocante, fermable pour la
+      session, rotation quotidienne des messages), supprimée
+      immédiatement avec Premium, « Sans publicité » au paywall et
+      dans le comparatif. Widget isolé prêt pour AdMob (compte et
+      identifiants : voir MANUAL_STEPS, .env jamais commité).
+- [x] UX animée douce : transitions d'écran fondu/glissement,
+      micro-effet tactile, respect de disableAnimations.
+- [x] Tests unitaires V4 : catalogue/fusion/validation/JSON
+      plateformes, génération/dédup/réglages notifications, logique
+      d'affichage pub (`test/features/v4/`). Version 1.5.0+6.
+
+## Étape 12 — V3 : dashboard animé, abonnement, Mon compte : TERMINÉE (en attente de push)
+
+Issus de la vérification concurrents du 12/12/2026 (voir
+[CONCURRENTS_FR.md](CONCURRENTS_FR.md) §« V3 : valeur ajoutée
+retenue » : Suivi Vinted, Vestock, Margeo, Revendly), en 100 % local.
+Bot/crosslisting/import e-mail automatique volontairement exclus.
+
+Fait :
+
+- [x] Tableau de bord animé : compteurs monétaires/entiers animés
+      (format FR), héros avec tendance ↑↓ vs mois précédent et
+      bénéfice après cotisations, graphique 6 mois animé (barres
+      échelonnées, mois courant en lime, tap = détail du mois),
+      anneau d'objectif + jauges animées (objectif, DAC7), entrées
+      en fondu/glissement échelonnées. Animations implicites
+      uniquement, désactivées si `MediaQuery.disableAnimations`.
+      Sections et textes existants conservés.
+- [x] Insights automatiques locaux : tendance, meilleure
+      catégorie/plateforme, rotation moyenne, alerte stock dormant,
+      projection d'objectif. Score de santé du stock 0-100
+      (rotation 40 + dormance 40 + rentabilité 20), expliqué ligne
+      par ligne dans l'UI. Rapport mensuel partageable en texte.
+- [x] Gestion d'abonnement (`/abonnement/gerer`, depuis Réglages et
+      Mon compte) : plan actuel avec dates/essai si connus du
+      fournisseur, jauge d'usage du plafond gratuit, comparatif
+      Gratuit/Premium (prix lus du fournisseur), passer Premium /
+      changer de plan, restaurer, liens officiels Apple/Google pour
+      gérer/annuler, explications renouvellement/essai en langage
+      clair. Faux fournisseur étendu (produit + dates persistés)
+      sans casser l'interface `ServiceAbonnement`.
+- [x] Mon compte (`/compte`, depuis Réglages) : profil local (nom
+      de boutique, avatar initiales), résumé d'activité, statut
+      fiscal et objectif, abonnement, mes données (sauvegarde JSON
+      complète, restauration par collage avec validation +
+      confirmation avant remplacement, export CSV, effacement avec
+      double confirmation), confidentialité, version. Positionnement
+      explicite : compte local, aucune donnée envoyée, pas de mot
+      de passe.
+- [x] Tests unitaires V3 : tendance/insights/score/rapport,
+      sauvegarde JSON aller-retour et rejets, usage abonnement,
+      détails faux fournisseur, initiales (`test/features/v3/`).
+      Version 1.4.0+5.
+
+## Étape 11 — V2 : photos, lots, mode brocante : TERMINÉE
+
+Fait :
+
+- [x] Photos d'articles : `image_picker` réintroduit, galerie +
+      appareil photo, compression (1200 px, qualité 70), aperçu dans
+      le formulaire, vignettes dans Stock, repli logo si illisible.
+      Stockage local : fichier dans les documents de l'app sur
+      mobile (nettoyage au remplacement/suppression), data URL
+      base64 en base sur le web (imports conditionnels, aucun
+      `dart:io` sur le web). Textes de permission iOS en français ;
+      Android via le sélecteur photo système, sans permission large.
+- [x] Lots d'achat : « Acheter un lot » depuis Stock, répartition du
+      prix total au centime (égalitaire ou proportionnelle au prix
+      visé, somme exacte), aperçu des coûts, création en une fois,
+      plafond gratuit respecté avec rapport (création partielle ou
+      Premium). Suivi par lot au Bilan (vendus/restants, coût, CA,
+      bénéfice, marge potentielle, rentabilisé). Sans migration :
+      regroupement via `lieuAchat` « Lot : <nom> ».
+- [x] Mode brocante (`/brocante`, depuis Stock et Calcul) : session
+      budget + lieu, saisie rapide (nom, achat, revente estimée,
+      catégorie), marge potentielle instantanée, ajout au stock en
+      1 tap, compteurs en direct (dépensé, budget restant, alerte
+      dépassement), liste des achats, résumé de fin. Session
+      persistée (shared_preferences), reprise après redémarrage.
+- [x] Tests unitaires V2 : classification photo/data URL,
+      répartition de lot, suivi de lot, session brocante
+      (`test/features/v2/`). Version 1.3.0+4.
+
+
+## Étape 10 — Enrichissements V1 (concurrents FR) : TERMINÉE
+
+Issus de [CONCURRENTS_FR.md](CONCURRENTS_FR.md) (Margeo, Suivi Vinted…),
+100 % local, sans backend ni compte, aucune automatisation contraire
+aux CGU des plateformes.
+
+Fait :
+
+- [x] Cotisations estimées : statut (particulier / micro-BIC 12,3 % /
+      personnalisé) et taux réglables et persistés (Réglages) ; marge
+      après cotisations au Calcul et bénéfice après cotisations au Bilan.
+- [x] Compteur DAC7 par plateforme (année en cours, seuils 30 ventes /
+      2 000 €, jauges, avertissement à l'approche) au Bilan.
+- [x] Négociation au Calcul : marge cible (€ ou %), prix de vente
+      minimum (plancher), prix d'achat maximum, simulateur d'offre
+      reçue avec verdict et contre-proposition.
+- [x] Stock dormant 30/60/90 jours : section Bilan (capital immobilisé,
+      baisse suggérée bornée par le prix plancher), filtre et badges
+      d'âge dans Stock.
+- [x] Objectif de bénéfice mensuel (Réglages, persisté) avec
+      progression et projection au Bilan ; bilan par plateforme
+      (bénéfice, CA, ventes). Pas de champ « marque » en base :
+      les meilleures catégories restent l'axe produit.
+- [x] Import CSV d'articles par collage (Réglages, séparateur ; ou ,,
+      montants FR, erreurs ligne par ligne, rien n'est écrasé, plafond
+      gratuit respecté) et export CSV « livre des recettes ».
+- [x] Tests unitaires de la logique pure ajoutés
+      (test/features/pro/ : prix plancher, bilan pro, import CSV).
+- [x] Version 1.2.0+3.
+- [ ] Validation `flutter analyze` + `flutter test` : à lancer par la CI
+      au push (Flutter non installé sur la machine de préparation).
+
+## Étape 9 — Version pro (style + logo) : TERMINÉE (en attente de push)
+
+Fait :
+
+- [x] Nouvelle identité : forêt profond `#042C22`, émeraude `#065F46`,
+      accent lime `#A3E635`, doré Premium `#D9B45B`, crème `#F8FAF4`.
+- [x] Logo pro original (étiquette de prix, monogramme S, flèche de
+      marge montante) : master SVG + PNG 1024, déclinaisons iOS,
+      Android mipmap + adaptative, web (icônes, favicon, manifest).
+- [x] Style pro : thème refondu (cartes bordées, champs remplis,
+      boutons 52 dp, chips, navigation, dialogues, snackbar),
+      en-tête de marque sur les écrans, cartes héros dégradé
+      (résultat du Calcul, Bilan), paywall Premium, états vides.
+- [x] Contrastes WCAG revérifiés par calcul (primaire/encre, texte/fond,
+      icône active/pastille, clair et sombre) — voir DECISIONS D17.
+- [x] Durcissement issu de l'audit d'accès : `.gitignore` étendu
+      (signature/stores), `permissions: contents: read` en CI.
+- [x] Version 1.1.0+2. Aucune fonctionnalité ni texte d'écran modifié.
+- [ ] Validation `flutter analyze` + `flutter test` : à lancer par la CI
+      au push (Flutter non installé sur la machine de préparation).
 
 ## Étape 8 — Relecture finale : TERMINÉE
 

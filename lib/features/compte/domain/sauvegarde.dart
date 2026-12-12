@@ -1,0 +1,247 @@
+import 'dart:convert';
+
+import '../../../core/data/database.dart';
+import '../../calcul/domain/calcul_marge.dart';
+
+/// Sauvegarde / restauration complète en JSON (étape 12, V3).
+///
+/// Différenciant vs concurrents : vos données vous appartiennent, le
+/// fichier est à vous (partage/collage), rien ne transite par un serveur.
+/// Format versionné, validation stricte à la lecture : une restauration
+/// ne remplace jamais les données sans confirmation explicite (UI).
+
+/// Version du format de sauvegarde.
+const versionSauvegarde = 1;
+
+/// Contenu décodé et validé d'une sauvegarde.
+class Sauvegarde {
+  const Sauvegarde({
+    required this.exporteLe,
+    required this.articles,
+    required this.ventes,
+    required this.profilsFrais,
+    required this.preferences,
+  });
+
+  final DateTime exporteLe;
+  final List<Article> articles;
+  final List<Vente> ventes;
+  final List<ProfilFrais> profilsFrais;
+
+  /// Préférences locales (nom de boutique, cotisations, objectif…),
+  /// valeurs JSON simples (String/num/bool).
+  final Map<String, Object?> preferences;
+
+  String get resume =>
+      '${articles.length} article(s), ${ventes.length} vente(s), '
+      '${profilsFrais.length} profil(s) de frais';
+}
+
+/// Sérialise toutes les données en JSON indenté, prêt à partager.
+String encoderSauvegarde({
+  required List<Article> articles,
+  required List<Vente> ventes,
+  required List<ProfilFrais> profilsFrais,
+  required Map<String, Object?> preferences,
+  required DateTime maintenant,
+}) {
+  final donnees = <String, Object?>{
+    'application': 'StockFripe',
+    'version': versionSauvegarde,
+    'exporteLe': maintenant.toIso8601String(),
+    'articles': [
+      for (final a in articles)
+        {
+          'id': a.id,
+          'nom': a.nom,
+          'categorie': a.categorie,
+          'dateAchat': a.dateAchat.toIso8601String(),
+          'prixAchat': a.prixAchat,
+          'lieuAchat': a.lieuAchat,
+          'statut': a.statut,
+          'prixVenteVise': a.prixVenteVise,
+          'fraisEnvoiEstime': a.fraisEnvoiEstime,
+          'autresFrais': a.autresFrais,
+          'plateforme': a.plateforme,
+          'photoPath': a.photoPath,
+          'creeLe': a.creeLe.toIso8601String(),
+        },
+    ],
+    'ventes': [
+      for (final v in ventes)
+        {
+          'id': v.id,
+          'articleId': v.articleId,
+          'prixReel': v.prixReel,
+          'dateVente': v.dateVente.toIso8601String(),
+          'fraisReels': v.fraisReels,
+          'plateforme': v.plateforme,
+        },
+    ],
+    'profilsFrais': [
+      for (final p in profilsFrais)
+        {
+          'plateforme': p.plateforme,
+          'pourcentage': p.pourcentage,
+          'fixe': p.fixe,
+        },
+    ],
+    'preferences': preferences,
+  };
+  return const JsonEncoder.withIndent('  ').convert(donnees);
+}
+
+/// Décode et valide une sauvegarde. Lève [FormatException] avec un
+/// message en français si le contenu n'est pas une sauvegarde valide.
+Sauvegarde decoderSauvegarde(String texte) {
+  Object? brut;
+  try {
+    brut = jsonDecode(texte);
+  } catch (_) {
+    throw const FormatException('Ce texte n’est pas du JSON valide.');
+  }
+  if (brut is! Map<String, Object?>) {
+    throw const FormatException('Sauvegarde illisible : objet attendu.');
+  }
+  if (brut['application'] != 'StockFripe') {
+    throw const FormatException(
+      'Ce fichier n’est pas une sauvegarde StockFripe.',
+    );
+  }
+  final version = brut['version'];
+  if (version is! int || version > versionSauvegarde) {
+    throw const FormatException(
+      'Version de sauvegarde non prise en charge par cette version '
+      'de l’application.',
+    );
+  }
+
+  final racine = brut;
+  List<Map<String, Object?>> liste(String cle) {
+    final valeur = racine[cle];
+    if (valeur == null) return const [];
+    if (valeur is! List) {
+      throw FormatException('Sauvegarde invalide : « $cle » doit être '
+          'une liste.');
+    }
+    return [
+      for (final e in valeur)
+        if (e is Map<String, Object?>)
+          e
+        else
+          throw FormatException(
+            'Sauvegarde invalide : élément de « $cle » illisible.',
+          ),
+    ];
+  }
+
+  double nombre(Map<String, Object?> m, String cle, {double defaut = 0}) {
+    final v = m[cle];
+    if (v == null) return defaut;
+    if (v is num) return v.toDouble();
+    throw FormatException('Sauvegarde invalide : « $cle » doit être '
+        'un nombre.');
+  }
+
+  int entier(Map<String, Object?> m, String cle) {
+    final v = m[cle];
+    if (v is int) return v;
+    if (v is num) return v.toInt();
+    throw FormatException('Sauvegarde invalide : « $cle » doit être '
+        'un entier.');
+  }
+
+  String chaine(Map<String, Object?> m, String cle, {String defaut = ''}) {
+    final v = m[cle];
+    if (v == null) return defaut;
+    if (v is String) return v;
+    throw FormatException('Sauvegarde invalide : « $cle » doit être '
+        'du texte.');
+  }
+
+  DateTime date(Map<String, Object?> m, String cle) {
+    final v = m[cle];
+    final parsee = v is String ? DateTime.tryParse(v) : null;
+    if (parsee == null) {
+      throw FormatException('Sauvegarde invalide : date « $cle » '
+          'illisible.');
+    }
+    return parsee;
+  }
+
+  final articles = [
+    for (final m in liste('articles'))
+      Article(
+        id: entier(m, 'id'),
+        nom: chaine(m, 'nom'),
+        categorie: chaine(m, 'categorie', defaut: 'Divers'),
+        dateAchat: date(m, 'dateAchat'),
+        prixAchat: nombre(m, 'prixAchat'),
+        lieuAchat: chaine(m, 'lieuAchat'),
+        statut: chaine(m, 'statut', defaut: StatutArticle.enStock.code),
+        prixVenteVise:
+            m['prixVenteVise'] == null ? null : nombre(m, 'prixVenteVise'),
+        fraisEnvoiEstime: nombre(m, 'fraisEnvoiEstime'),
+        autresFrais: nombre(m, 'autresFrais'),
+        plateforme: chaine(m, 'plateforme'),
+        photoPath: m['photoPath'] is String ? m['photoPath'] as String : null,
+        creeLe: m['creeLe'] == null ? date(m, 'dateAchat') : date(m, 'creeLe'),
+      ),
+  ];
+  final idsArticles = articles.map((a) => a.id).toSet();
+  if (idsArticles.length != articles.length) {
+    throw const FormatException(
+      'Sauvegarde invalide : identifiants d’articles en double.',
+    );
+  }
+
+  final ventes = [
+    for (final m in liste('ventes'))
+      Vente(
+        id: entier(m, 'id'),
+        articleId: entier(m, 'articleId'),
+        prixReel: nombre(m, 'prixReel'),
+        dateVente: date(m, 'dateVente'),
+        fraisReels: nombre(m, 'fraisReels'),
+        plateforme: chaine(m, 'plateforme'),
+      ),
+  ];
+  for (final v in ventes) {
+    if (!idsArticles.contains(v.articleId)) {
+      throw const FormatException(
+        'Sauvegarde invalide : une vente référence un article absent.',
+      );
+    }
+  }
+
+  final profils = [
+    for (final m in liste('profilsFrais'))
+      ProfilFrais(
+        plateforme: chaine(m, 'plateforme'),
+        pourcentage: nombre(m, 'pourcentage'),
+        fixe: nombre(m, 'fixe'),
+      ),
+  ];
+
+  final prefsBrutes = brut['preferences'];
+  final preferences = <String, Object?>{};
+  if (prefsBrutes is Map<String, Object?>) {
+    for (final e in prefsBrutes.entries) {
+      final v = e.value;
+      if (v is String || v is num || v is bool) {
+        preferences[e.key] = v;
+      }
+    }
+  }
+
+  final exporteLeBrut = brut['exporteLe'];
+  return Sauvegarde(
+    exporteLe: exporteLeBrut is String
+        ? DateTime.tryParse(exporteLeBrut) ?? DateTime.now()
+        : DateTime.now(),
+    articles: articles,
+    ventes: ventes,
+    profilsFrais: profils,
+    preferences: preferences,
+  );
+}

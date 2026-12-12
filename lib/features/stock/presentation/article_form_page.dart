@@ -1,14 +1,17 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/data/database.dart';
 import '../../../core/data/providers.dart';
 import '../../../core/theme/app_tokens.dart';
-import '../../calcul/application/profils_frais_provider.dart';
 import '../../calcul/domain/calcul_marge.dart';
+import '../../plateformes/presentation/badge_plateforme.dart';
+import '../application/photo_stockage.dart';
+import 'photo_article_widget.dart';
 
 final _formatDate = DateFormat('dd/MM/yyyy', 'fr_FR');
 
@@ -39,6 +42,13 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
   StatutArticle _statut = StatutArticle.enStock;
   String? _plateforme;
   bool _charge = false;
+
+  /// Photo courante (chemin local mobile ou data URL web) et photo
+  /// d'origine, pour nettoyer le fichier remplacé/supprimé après
+  /// enregistrement seulement.
+  String? _photoPath;
+  String? _photoInitiale;
+  final _photosAnettoyer = <String>[];
 
   @override
   void initState() {
@@ -75,6 +85,8 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
       _dateAchat = article.dateAchat;
       _statut = StatutArticle.depuisCode(article.statut);
       _plateforme = article.plateforme.isEmpty ? null : article.plateforme;
+      _photoPath = article.photoPath;
+      _photoInitiale = article.photoPath;
       _charge = true;
     });
   }
@@ -93,6 +105,42 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  Future<void> _choisirPhoto(ImageSource source) async {
+    try {
+      final choisie = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1200,
+        imageQuality: 70,
+      );
+      if (choisie == null) return;
+      final octets = await choisie.readAsBytes();
+      final stockee = await enregistrerPhotoArticle(octets);
+      if (!mounted || stockee == null) return;
+      setState(() {
+        if (_photoPath != null && _photoPath != _photoInitiale) {
+          _photosAnettoyer.add(_photoPath!);
+        }
+        _photoPath = stockee;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Photo indisponible sur cet appareil.'),
+        ),
+      );
+    }
+  }
+
+  void _supprimerPhoto() {
+    setState(() {
+      if (_photoPath != null && _photoPath != _photoInitiale) {
+        _photosAnettoyer.add(_photoPath!);
+      }
+      _photoPath = null;
+    });
   }
 
   Future<void> _enregistrer() async {
@@ -120,11 +168,19 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
       fraisEnvoiEstime: Value(parseMontant(_fraisEnvoi.text) ?? 0),
       autresFrais: Value(parseMontant(_autresFrais.text) ?? 0),
       plateforme: Value(_plateforme ?? ''),
+      photoPath: Value(_photoPath),
     );
     if (widget.articleId == null) {
       await base.ajouterArticle(compagnon);
     } else {
       await base.modifierArticle(compagnon.copyWith(id: Value(widget.articleId!)));
+    }
+    // Nettoyage des fichiers photo remplacés ou supprimés.
+    for (final ancienne in _photosAnettoyer) {
+      await supprimerPhotoArticle(ancienne);
+    }
+    if (_photoInitiale != null && _photoInitiale != _photoPath) {
+      await supprimerPhotoArticle(_photoInitiale);
     }
     if (mounted) context.go('/stock');
   }
@@ -134,9 +190,6 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
     if (widget.articleId != null && !_charge) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    final profils =
-        ref.watch(profilsFraisProvider).value ?? profilsFraisDefaut;
-
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -147,6 +200,41 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
         child: ListView(
           padding: const EdgeInsets.all(AppTokens.espaceM),
           children: [
+            Center(
+              child: PhotoArticle(
+                key: const Key('article_photo_apercu'),
+                photoPath: _photoPath,
+                taille: 96,
+                rayon: AppTokens.rayonL,
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppTokens.espaceS,
+              children: [
+                OutlinedButton.icon(
+                  key: const Key('article_photo_galerie'),
+                  onPressed: () => _choisirPhoto(ImageSource.gallery),
+                  icon: const Icon(Icons.photo_library_outlined),
+                  label: const Text('Galerie'),
+                ),
+                OutlinedButton.icon(
+                  key: const Key('article_photo_camera'),
+                  onPressed: () => _choisirPhoto(ImageSource.camera),
+                  icon: const Icon(Icons.photo_camera_outlined),
+                  label: const Text('Appareil photo'),
+                ),
+                if (_photoPath != null)
+                  OutlinedButton.icon(
+                    key: const Key('article_photo_supprimer'),
+                    onPressed: _supprimerPhoto,
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Supprimer la photo'),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppTokens.espaceM),
             TextField(
               key: const Key('article_nom'),
               controller: _nom,
@@ -250,15 +338,10 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
               ],
             ),
             const SizedBox(height: AppTokens.espaceM),
-            DropdownMenu<String>(
+            SelecteurPlateforme(
               key: const Key('article_plateforme'),
-              label: const Text('Plateforme de vente'),
-              initialSelection: _plateforme,
-              expandedInsets: EdgeInsets.zero,
-              dropdownMenuEntries: [
-                for (final p in profils)
-                  DropdownMenuEntry(value: p.plateforme, label: p.plateforme),
-              ],
+              label: 'Plateforme de vente',
+              valeur: _plateforme,
               onSelected: (v) => setState(() => _plateforme = v),
             ),
             const SizedBox(height: AppTokens.espaceL),

@@ -54,3 +54,16 @@ app.*.map.json
 
 # Fichiers IDE
 *.iml
+
+# Secrets de signature et de stores (jamais commités — audit étape 9)
+*.p8
+*.p12
+*.mobileprovision
+*.pem
+*.key
+*service-account*.json
+*service_account*.json
+play-console-credentials*.json
+android/key.properties
+**/*.keystore
+**/*.jks

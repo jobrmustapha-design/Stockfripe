@@ -14,6 +14,9 @@ class FauxServiceAbonnement implements ServiceAbonnement {
 
   final SharedPreferences _prefs;
   static const _clePremium = 'abonnement_premium_fictif';
+  static const _cleProduit = 'abonnement_produit_fictif';
+  static const _cleDebut = 'abonnement_debut_fictif';
+  static const _cleRenouvellement = 'abonnement_renouvellement_fictif';
 
   final _controleur = StreamController<bool>.broadcast();
 
@@ -53,8 +56,37 @@ class FauxServiceAbonnement implements ServiceAbonnement {
     if (!existe) {
       throw ArgumentError('Produit inconnu : $produitId');
     }
+    final produit =
+        produitsFictifs.firstWhere((p) => p.id == produitId);
+    final maintenant = DateTime.now();
+    final renouvellement = produit.periode == 'an'
+        ? DateTime(maintenant.year + 1, maintenant.month, maintenant.day)
+        : DateTime(maintenant.year, maintenant.month + 1, maintenant.day);
     await _prefs.setBool(_clePremium, true);
+    await _prefs.setString(_cleProduit, produitId);
+    await _prefs.setString(_cleDebut, maintenant.toIso8601String());
+    await _prefs.setString(
+      _cleRenouvellement,
+      renouvellement.toIso8601String(),
+    );
     _controleur.add(true);
+  }
+
+  @override
+  Future<DetailsAbonnement?> details() async {
+    if (!await estPremium()) return null;
+    final debut = _prefs.getString(_cleDebut);
+    final renouvellement = _prefs.getString(_cleRenouvellement);
+    final dateDebut = debut == null ? null : DateTime.tryParse(debut);
+    return DetailsAbonnement(
+      produitId: _prefs.getString(_cleProduit),
+      dateDebut: dateDebut,
+      dateRenouvellement:
+          renouvellement == null ? null : DateTime.tryParse(renouvellement),
+      // Essai simulé : 7 premiers jours après l'achat fictif.
+      enEssai: dateDebut != null &&
+          DateTime.now().difference(dateDebut).inDays < 7,
+    );
   }
 
   @override

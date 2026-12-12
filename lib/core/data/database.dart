@@ -94,8 +94,15 @@ class BaseDeDonnees extends _$BaseDeDonnees {
               for (final nom in const [
                 'Vinted',
                 'Leboncoin',
-                'Vestiaire Collective',
                 'eBay',
+                'Vestiaire Collective',
+                'Depop',
+                'Etsy',
+                'Amazon',
+                'Facebook Marketplace',
+                'Rakuten',
+                'Back Market',
+                'Cdiscount',
                 'Autre / en main propre',
               ])
                 ProfilsFraisTableCompanion.insert(
@@ -219,6 +226,105 @@ class BaseDeDonnees extends _$BaseDeDonnees {
         fixe: fixe,
       ),
     );
+  }
+
+  // ------------------------------------------------------------------
+  // Sauvegarde / restauration / effacement (étape 12, V3)
+  // ------------------------------------------------------------------
+
+  /// Toutes les ventes brutes (pour la sauvegarde JSON).
+  Future<List<Vente>> toutesVentes() => select(ventes).get();
+
+  /// Tous les articles bruts (pour la sauvegarde JSON).
+  Future<List<Article>> tousArticles() => select(articles).get();
+
+  /// Efface toutes les données métier (articles, ventes, profils).
+  /// Les profils par défaut sont recréés à zéro pour garder l'app
+  /// utilisable immédiatement.
+  Future<void> toutEffacer() {
+    return transaction(() async {
+      await delete(ventes).go();
+      await delete(articles).go();
+      await delete(profilsFraisTable).go();
+      await batch((b) {
+        b.insertAll(profilsFraisTable, [
+          for (final nom in const [
+            'Vinted',
+            'Leboncoin',
+            'eBay',
+            'Vestiaire Collective',
+            'Depop',
+            'Etsy',
+            'Amazon',
+            'Facebook Marketplace',
+            'Rakuten',
+            'Back Market',
+            'Cdiscount',
+            'Autre / en main propre',
+          ])
+            ProfilsFraisTableCompanion.insert(
+              plateforme: nom,
+              pourcentage: 0,
+              fixe: 0,
+            ),
+        ]);
+      });
+    });
+  }
+
+  /// Remplace toutes les données par celles d'une sauvegarde validée,
+  /// dans une transaction (tout ou rien). N'appeler qu'après
+  /// confirmation explicite de l'utilisateur.
+  Future<void> restaurerSauvegarde({
+    required List<Article> articlesRestaures,
+    required List<Vente> ventesRestaurees,
+    required List<({String plateforme, double pourcentage, double fixe})>
+        profilsRestaures,
+  }) {
+    return transaction(() async {
+      await delete(ventes).go();
+      await delete(articles).go();
+      await delete(profilsFraisTable).go();
+      await batch((b) {
+        b.insertAll(articles, [
+          for (final a in articlesRestaures)
+            ArticlesCompanion.insert(
+              id: Value(a.id),
+              nom: a.nom,
+              categorie: Value(a.categorie),
+              dateAchat: a.dateAchat,
+              prixAchat: a.prixAchat,
+              lieuAchat: Value(a.lieuAchat),
+              statut: Value(a.statut),
+              prixVenteVise: Value(a.prixVenteVise),
+              fraisEnvoiEstime: Value(a.fraisEnvoiEstime),
+              autresFrais: Value(a.autresFrais),
+              plateforme: Value(a.plateforme),
+              photoPath: Value(a.photoPath),
+              creeLe: Value(a.creeLe),
+            ),
+        ]);
+        b.insertAll(ventes, [
+          for (final v in ventesRestaurees)
+            VentesCompanion.insert(
+              id: Value(v.id),
+              articleId: v.articleId,
+              prixReel: v.prixReel,
+              dateVente: v.dateVente,
+              fraisReels: Value(v.fraisReels),
+              plateforme: Value(v.plateforme),
+            ),
+        ]);
+        b.insertAll(profilsFraisTable, [
+          for (final p in profilsRestaures)
+            ProfilsFraisTableCompanion.insert(
+              plateforme: p.plateforme,
+              pourcentage: p.pourcentage,
+              fixe: p.fixe,
+            ),
+        ]);
+      });
+    });
   }
 }
 

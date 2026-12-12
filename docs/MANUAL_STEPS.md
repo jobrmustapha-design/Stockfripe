@@ -104,3 +104,30 @@ Settings → Deploy keys.
 - Politique de confidentialité et conditions d'utilisation (étape 7).
 - Relecture du code par une autre IA à tout moment (dépôt public).
 - Validation explicite de chaque étape avant la suivante.
+
+
+## 6. Publicité AdMob et notifications système (étape 13, optionnel)
+
+### 6.1 AdMob (remplacer la bannière maison par de vraies pubs)
+
+1. Créer un compte sur https://admob.google.com et une application
+   Android + une iOS, puis un bloc d'annonce « Bannière » par plateforme.
+2. Mettre les identifiants dans le `.env` local (jamais commités) :
+   `ADMOB_ANDROID_APP_ID`, `ADMOB_IOS_APP_ID`,
+   `ADMOB_BANNER_ANDROID_ID`, `ADMOB_BANNER_IOS_ID` (voir
+   `.env.example`).
+3. Brancher `google_mobile_ads` dans le widget isolé
+   `lib/features/publicite/presentation/banniere_publicite.dart` en
+   gardant la logique d'affichage existante (gratuit uniquement,
+   Premium = zéro pub, jamais paywall/brocante). Prévoir le
+   consentement RGPD (UMP) avant toute pub personnalisée en Europe.
+
+### 6.2 Notifications système
+
+Le centre in-app fonctionne déjà. Pour pousser aussi sur le
+téléphone : ajouter `flutter_local_notifications` + `timezone`,
+implémenter `ServiceNotificationsSysteme`
+(`lib/features/notifications/application/notifications_systeme.dart`),
+demander la permission depuis l'écran Notifications (en contexte,
+jamais au premier lancement), déclarer les permissions Android 13+
+et iOS, et garder le repli centre in-app sur le web.

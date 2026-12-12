@@ -1,11 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/logo_marque.dart';
 import '../../abonnement/application/gating.dart';
+import '../../notifications/presentation/notifications_page.dart';
+import '../../plateformes/presentation/badge_plateforme.dart';
+import '../../reglages/application/preferences_pro_provider.dart';
 import '../application/profils_frais_provider.dart';
 import '../domain/calcul_marge.dart';
+import '../domain/prix_plancher.dart';
 
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 final _formatPourcent = NumberFormat('0.0', 'fr_FR');
@@ -24,11 +30,14 @@ class _CalculPageState extends ConsumerState<CalculPage> {
   final _prixVente = TextEditingController();
   final _fraisEnvoi = TextEditingController();
   final _autresFrais = TextEditingController();
+  final _margeCible = TextEditingController();
+  final _offreRecue = TextEditingController();
+  bool _cibleEnPourcent = false;
 
   @override
   void initState() {
     super.initState();
-    for (final c in [_prixAchat, _prixVente, _fraisEnvoi, _autresFrais]) {
+    for (final c in [_prixAchat, _prixVente, _fraisEnvoi, _autresFrais, _margeCible, _offreRecue]) {
       c.addListener(() => setState(() {}));
     }
   }
@@ -39,6 +48,8 @@ class _CalculPageState extends ConsumerState<CalculPage> {
     _prixVente.dispose();
     _fraisEnvoi.dispose();
     _autresFrais.dispose();
+    _margeCible.dispose();
+    _offreRecue.dispose();
     super.dispose();
   }
 
@@ -49,7 +60,10 @@ class _CalculPageState extends ConsumerState<CalculPage> {
     final nomPlateforme = ref.watch(plateformeSelectionneeProvider);
     final profil = profils.firstWhere(
       (p) => p.plateforme == nomPlateforme,
-      orElse: () => profils.first,
+      // Plateforme personnalisée/nouvelle sans profil en base : frais 0
+      // jusqu'à réglage dans Mes plateformes.
+      orElse: () =>
+          ProfilFrais(plateforme: nomPlateforme, pourcentage: 0, fixe: 0),
     );
 
     final entree = EntreeCalcul(
@@ -60,11 +74,19 @@ class _CalculPageState extends ConsumerState<CalculPage> {
       profil: profil,
     );
     final resultat = calculerMarge(entree);
+    final tauxCotisations = ref.watch(cotisationsProvider).taux;
+    final cibleSaisie = parseMontant(_margeCible.text) ?? 0;
+    final cible = _cibleEnPourcent
+        ? CibleMarge.pourcentage(cibleSaisie / 100)
+        : CibleMarge.montant(cibleSaisie);
     final saisie = _prixVente.text.trim().isNotEmpty ||
         _prixAchat.text.trim().isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Calcul rapide')),
+      appBar: AppBar(
+        title: const TitreMarque('Calcul rapide'),
+        actions: const [ClocheNotifications()],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(AppTokens.espaceM),
@@ -122,15 +144,9 @@ class _CalculPageState extends ConsumerState<CalculPage> {
               ],
             ),
             const SizedBox(height: AppTokens.espaceM),
-            DropdownMenu<String>(
+            SelecteurPlateforme(
               key: const Key('choix_plateforme'),
-              label: const Text('Plateforme'),
-              initialSelection: profil.plateforme,
-              expandedInsets: EdgeInsets.zero,
-              dropdownMenuEntries: [
-                for (final p in profils)
-                  DropdownMenuEntry(value: p.plateforme, label: p.plateforme),
-              ],
+              valeur: profil.plateforme,
               onSelected: (valeur) {
                 if (valeur != null) {
                   ref
@@ -163,7 +179,24 @@ class _CalculPageState extends ConsumerState<CalculPage> {
               ),
             ),
             const SizedBox(height: AppTokens.espaceL),
-            if (saisie) _CarteResultat(resultat: resultat),
+            if (saisie)
+              _CarteResultat(
+                resultat: resultat,
+                prixVente: entree.prixVente,
+                tauxCotisations: tauxCotisations,
+              ),
+            const SizedBox(height: AppTokens.espaceL),
+            _OutilsNegociation(
+              entree: entree,
+              profil: profil,
+              tauxCotisations: tauxCotisations,
+              cible: cible,
+              controleurCible: _margeCible,
+              controleurOffre: _offreRecue,
+              cibleEnPourcent: _cibleEnPourcent,
+              onCibleEnPourcent: (v) =>
+                  setState(() => _cibleEnPourcent = v),
+            ),
             const SizedBox(height: AppTokens.espaceM),
             FilledButton.icon(
               key: const Key('bouton_ajouter_stock'),
@@ -192,6 +225,13 @@ class _CalculPageState extends ConsumerState<CalculPage> {
               icon: const Icon(Icons.add),
               label: const Text('Ajouter au stock'),
             ),
+            const SizedBox(height: AppTokens.espaceM),
+            OutlinedButton.icon(
+              key: const Key('bouton_brocante_calcul'),
+              onPressed: () => context.go('/brocante'),
+              icon: const Icon(Icons.storefront_outlined),
+              label: const Text('Mode brocante'),
+            ),
           ],
         ),
       ),
@@ -201,26 +241,61 @@ class _CalculPageState extends ConsumerState<CalculPage> {
 
 /// Carte de résultat : marge nette, marge en % et retour sur investissement.
 class _CarteResultat extends StatelessWidget {
-  const _CarteResultat({required this.resultat});
+  const _CarteResultat({
+    required this.resultat,
+    required this.prixVente,
+    required this.tauxCotisations,
+  });
 
   final ResultatCalcul resultat;
+  final double prixVente;
+  final double tauxCotisations;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final positive = resultat.margeNette >= 0;
-    final couleur = positive ? AppTokens.vertSucces : AppTokens.rougeErreur;
+    final couleur = positive ? AppTokens.limeAccent : AppTokens.rougeClair;
 
-    return Card(
+    return Container(
+      decoration: BoxDecoration(
+        gradient: AppTokens.degradeMarque,
+        borderRadius: BorderRadius.circular(AppTokens.rayonL),
+        boxShadow: [
+          BoxShadow(
+            color: AppTokens.foretProfond.withValues(alpha: 0.28),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
       child: Padding(
         padding: const EdgeInsets.all(AppTokens.espaceL),
         child: Column(
           children: [
-            Text('Marge nette', style: theme.textTheme.bodyMedium),
+            Text(
+              'Marge nette',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppTokens.creme.withValues(alpha: 0.85),
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.4,
+              ),
+            ),
             Text(
               _formatEuros.format(resultat.margeNette),
               key: const Key('resultat_marge'),
               style: theme.textTheme.headlineSmall?.copyWith(color: couleur),
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+            Text(
+              'Après cotisations estimées '
+              '(${_formatPourcent.format(tauxCotisations * 100)} %) : '
+              '${_formatEuros.format(margeApresCotisations(margeNette: resultat.margeNette, prixVente: prixVente, tauxCotisations: tauxCotisations))}',
+              key: const Key('resultat_apres_cotisations'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppTokens.creme,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: AppTokens.espaceM),
             Row(
@@ -270,8 +345,19 @@ class _Indicateur extends StatelessWidget {
     final theme = Theme.of(context);
     return Column(
       children: [
-        Text(titre, style: theme.textTheme.bodySmall),
-        Text(valeur, key: cle, style: theme.textTheme.titleSmall),
+        Text(
+          titre,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: AppTokens.creme.withValues(alpha: 0.8),
+          ),
+        ),
+        Text(
+          valeur,
+          key: cle,
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: AppTokens.creme,
+          ),
+        ),
       ],
     );
   }
@@ -359,6 +445,192 @@ class _ChampProfilState extends State<_ChampProfil> {
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       decoration: InputDecoration(labelText: widget.label),
       onChanged: widget.onChange,
+    );
+  }
+}
+
+/// Outils de négociation (étape 10) : prix plancher, prix d'achat
+/// maximum et simulateur d'offre reçue, après cotisations estimées.
+class _OutilsNegociation extends StatelessWidget {
+  const _OutilsNegociation({
+    required this.entree,
+    required this.profil,
+    required this.tauxCotisations,
+    required this.cible,
+    required this.controleurCible,
+    required this.controleurOffre,
+    required this.cibleEnPourcent,
+    required this.onCibleEnPourcent,
+  });
+
+  final EntreeCalcul entree;
+  final ProfilFrais profil;
+  final double tauxCotisations;
+  final CibleMarge cible;
+  final TextEditingController controleurCible;
+  final TextEditingController controleurOffre;
+  final bool cibleEnPourcent;
+  final ValueChanged<bool> onCibleEnPourcent;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final plancher = prixPlancher(
+      prixAchat: entree.prixAchat,
+      fraisEnvoi: entree.fraisEnvoi,
+      autresFrais: entree.autresFrais,
+      profil: profil,
+      tauxCotisations: tauxCotisations,
+      cible: cible,
+    );
+    final achatMax = entree.prixVente > 0
+        ? prixAchatMaximum(
+            prixVenteVise: entree.prixVente,
+            fraisEnvoi: entree.fraisEnvoi,
+            autresFrais: entree.autresFrais,
+            profil: profil,
+            tauxCotisations: tauxCotisations,
+            cible: cible,
+          )
+        : null;
+    final offre = parseMontant(controleurOffre.text);
+    final resultatOffre = offre == null
+        ? null
+        : simulerOffre(
+            offre: offre,
+            prixAchat: entree.prixAchat,
+            fraisEnvoi: entree.fraisEnvoi,
+            autresFrais: entree.autresFrais,
+            profil: profil,
+            tauxCotisations: tauxCotisations,
+            cible: cible,
+          );
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.espaceM),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Négociation', style: theme.textTheme.titleSmall),
+            const SizedBox(height: AppTokens.espaceS),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const Key('champ_marge_cible'),
+                    controller: controleurCible,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: 'Marge cible',
+                      suffixText: cibleEnPourcent ? '%' : '€',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppTokens.espaceM),
+                SegmentedButton<bool>(
+                  key: const Key('cible_unite'),
+                  segments: const [
+                    ButtonSegment(value: false, label: Text('€')),
+                    ButtonSegment(value: true, label: Text('%')),
+                  ],
+                  selected: {cibleEnPourcent},
+                  onSelectionChanged: (choix) =>
+                      onCibleEnPourcent(choix.first),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            _LigneNegociation(
+              cle: const Key('prix_plancher'),
+              titre: 'Prix de vente minimum (plancher)',
+              valeur: plancher == null
+                  ? 'Impossible avec ces taux'
+                  : _formatEuros.format(plancher),
+            ),
+            _LigneNegociation(
+              cle: const Key('prix_achat_max'),
+              titre: 'Prix d’achat maximum au prix visé',
+              valeur:
+                  achatMax == null ? '—' : _formatEuros.format(achatMax),
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            TextField(
+              key: const Key('champ_offre_recue'),
+              controller: controleurOffre,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(
+                labelText: 'Offre reçue d’un acheteur',
+                suffixText: '€',
+              ),
+            ),
+            if (resultatOffre != null) ...[
+              const SizedBox(height: AppTokens.espaceS),
+              Text(
+                resultatOffre.cibleAtteinte
+                    ? 'Accepter : marge après cotisations '
+                        '${_formatEuros.format(resultatOffre.margeApresCotisations)}, '
+                        'cible atteinte.'
+                    : 'Refuser ou contre-proposer'
+                        '${resultatOffre.contreProposition == null ? '' : ' ${_formatEuros.format(resultatOffre.contreProposition)}'}'
+                        ' : marge après cotisations '
+                        '${_formatEuros.format(resultatOffre.margeApresCotisations)}, '
+                        'sous la cible.',
+                key: const Key('verdict_offre'),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: resultatOffre.cibleAtteinte
+                      ? AppTokens.vertSucces
+                      : AppTokens.rougeErreur,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+            const SizedBox(height: AppTokens.espaceS),
+            Text(
+              'Cotisations estimées à '
+              '${_formatPourcent.format(tauxCotisations * 100)} % du prix '
+              'de vente (réglable dans Réglages). Indicatif, pas un '
+              'conseil fiscal.',
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LigneNegociation extends StatelessWidget {
+  const _LigneNegociation({
+    required this.cle,
+    required this.titre,
+    required this.valeur,
+  });
+
+  final Key cle;
+  final String titre;
+  final String valeur;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.espaceXs),
+      child: Row(
+        children: [
+          Expanded(child: Text(titre, style: theme.textTheme.bodyMedium)),
+          Text(
+            valeur,
+            key: cle,
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: theme.colorScheme.primary,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

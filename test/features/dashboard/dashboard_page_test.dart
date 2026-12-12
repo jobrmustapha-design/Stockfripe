@@ -48,6 +48,11 @@ void main() {
     expect(vendus.data, '1');
     final delai = tester.widget<Text>(find.byKey(const Key('ind_delai')));
     expect(delai.data, '10 j');
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('graphique_benefices')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byKey(const Key('graphique_benefices')), findsOneWidget);
     await tester.scrollUntilVisible(
       find.byKey(const Key('categorie_Vêtements')),

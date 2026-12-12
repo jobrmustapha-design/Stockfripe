@@ -23,8 +23,43 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
 5. **Réglages et abonnement** : frais par plateforme, export CSV, thème,
    abonnement (gratuit jusqu'à 20 articles actifs, paywall au-delà avec
    faux fournisseur en attendant RevenueCat).
+6. **Outils pro (étape 10)** : marge après cotisations estimées
+   (statut/taux réglables, défaut micro-BIC 12,3 %), compteur DAC7 par
+   plateforme, prix plancher, prix d'achat maximum, simulateur d'offre,
+   stock dormant 30/60/90 jours avec baisse suggérée, objectif mensuel,
+   bilan par plateforme, import CSV d'articles et export « livre des
+   recettes ». Estimations indicatives, pas un conseil fiscal.
 
-Les 8 étapes du plan sont livrées : voir [docs/STATUS.md](docs/STATUS.md)
+7. **V2 terrain (étape 11)** : photos d'articles (galerie/appareil
+   photo, vignettes dans le stock, 100 % locales), achat en lot avec
+   répartition du prix (égalitaire ou proportionnelle) et suivi de
+   rentabilité par lot au Bilan, mode brocante (session avec budget,
+   saisie ultra-rapide, marge potentielle en direct, session reprise
+   après redémarrage).
+
+8. **V3 pilotage (étape 12)** : tableau de bord animé (compteurs,
+   graphique 6 mois interactif, anneaux objectif/score, jauges DAC7,
+   respect des animations réduites), insights automatiques locaux
+   (tendance vs mois précédent, meilleure catégorie/plateforme,
+   rotation, alertes dormants, projection), score de santé du stock
+   0-100 expliqué, rapport mensuel partageable, gestion d'abonnement
+   claire (plan, usage du plafond, restauration, annulation via les
+   stores) et page « Mon compte » 100 % locale (nom de boutique,
+   activité, sauvegarde/restauration JSON, effacement des données) —
+   sans compte en ligne ni mot de passe.
+
+9. **V4 plateformes et alertes (étape 13)** : page de démarrage animée
+   au logo, plateformes connues pré-insérées avec badges originaux
+   (Vinted, Leboncoin, eBay, Vestiaire Collective, Depop, Etsy, Amazon,
+   Facebook Marketplace, Rakuten, Back Market, Cdiscount…) et ajout de
+   plateformes personnalisées (nom, couleur, icône, initiales, frais),
+   centre de notifications local (stock dormant, objectif, seuils DAC7,
+   bilan hebdomadaire, réglages par type), bannière publicitaire maison
+   en version gratuite, supprimée avec Premium.
+
+Les étapes sont livrées jusqu'à l'étape 13 : voir
+[docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
+[docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).
 
 ## Stack technique
@@ -71,8 +106,11 @@ docs/                      # STATUS, DECISIONS, MANUAL_STEPS, captures
 Le nom « StockFripe » est **provisoire** (voir
 [docs/DECISIONS.md](docs/DECISIONS.md)). Trois propositions sans marque
 protégée : **StockFripe** (recommandé), **MargeStock**, **FripeMarge**.
-L'icône provisoire : [`assets/icon/app_icon.svg`](assets/icon/app_icon.svg)
-(étiquette de prix « € » sur fond vert).
+L'icône pro (étape 9, version 1.1.0) : [`assets/icon/app_icon.svg`](assets/icon/app_icon.svg)
+— étiquette de prix crème inclinée, monogramme S vert forêt, flèche de
+marge montante lime, sur dégradé forêt profond `#042C22` → émeraude
+`#0A6948` (accent lime `#A3E635`, doré Premium `#D9B45B`). Déclinaisons
+iOS, Android (dont icône adaptative) et web régénérées depuis ce master.
 
 ## Secrets
 

@@ -24,6 +24,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>StockFripe utilise vos photos pour illustrer vos articles en stock. Elles restent uniquement sur votre appareil.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>StockFripe utilise l’appareil photo pour photographier vos articles en stock. Les photos restent uniquement sur votre appareil.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

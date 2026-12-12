@@ -158,3 +158,143 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
 - `image_picker` retiré : la photo était repoussée (D12), garder le plugin
   inutilisé aurait exigé des textes de justification photo à la révision
   App Store pour rien.
+
+### D17. Identité « version pro » et durcissement (étape 9, 2026-12-12)
+
+- Logo original : étiquette de prix crème inclinée, monogramme S vert
+  forêt, flèche de marge montante lime, sur dégradé forêt profond
+  `#042C22` → émeraude `#0A6948`. Master vectoriel
+  `assets/icon/app_icon.svg`, PNG générés en supersampling (PIL) :
+  iOS toutes tailles, Android mipmap + icône adaptative
+  (foreground/background), web maskable + favicon. Lisible en 48 px.
+- Palette : primaire clair `#065F46` (contraste blanc 7,7 ; pastille
+  `#DFF3E4` 6,6), primaire sombre `#34D399` (encre `#04241B` 8,6 ;
+  pastille `#0B3D2E` 6,4), texte/fond 15,9 (clair) et 16,8 (sombre) —
+  tous au-dessus des seuils testés (4,5 / 7 / 4,5).
+- Style : thème centralisé dans `app_tokens.dart` / `app_theme.dart`
+  (aucune nouvelle dépendance, logo en asset PNG), cartes héros en
+  dégradé de marque, paywall doré `#D9B45B`. Textes et clés de test
+  inchangés.
+- Durcissement (audit d'accès du 2026-12-12) : `.gitignore` étendu
+  (`*.p8`, `*.p12`, `*.mobileprovision`, `*.pem`, `*.key`, JSON de
+  service account, keystores), CI en `permissions: contents: read`.
+- Version 1.1.0+2. Validation Flutter déléguée à la CI au push
+  (Flutter absent de la machine de préparation).
+
+
+### D18. Enrichissements V1 concurrents FR (étape 10, 2026-12-12)
+
+- Analyse : `docs/CONCURRENTS_FR.md`. Positionnement retenu : app
+  mobile 100 % locale, sans compte, sans bot, multi-plateforme,
+  brocante-first. Aucune automatisation contraire aux CGU des
+  plateformes (pas de crosslisting ni de négociation automatique :
+  les outils de négociation sont des calculateurs manuels).
+- Cotisations : estimation = taux × prix de vente (CA), défaut
+  micro-BIC vente 12,3 %, statut et taux éditables et persistés
+  (shared_preferences). Libellés « indicatif, pas un conseil fiscal »
+  dans le Calcul, le Bilan et les Réglages.
+- DAC7 : compteurs par plateforme sur l'année civile, seuils
+  30 ventes et 2 000 €, avertissement à 80 % d'un seuil.
+- Prix plancher : résolution algébrique incluant frais de plateforme
+  (% + fixe) et cotisations, cible en € ou en % du prix de vente ;
+  prix d'achat maximum et simulateur d'offre en découlent.
+- Stock dormant : âge depuis la date d'achat (pas de date de mise en
+  ligne en base), paliers 30/60/90 j, baisse indicative
+  −10/−15/−20 % bornée par le prix plancher à marge cible 0.
+- Objectif mensuel de bénéfice persisté, projection linéaire.
+  Bilan par plateforme ; pas de champ marque (pas de migration Drift
+  dans cette étape), catégories conservées.
+- Import CSV par collage (pas de nouvelle dépendance file_picker) :
+  format documenté dans l'UI, erreurs ligne par ligne, ajout seul
+  (jamais d'écrasement), plafond gratuit respecté. Export livre des
+  recettes via le partage existant.
+- Version 1.2.0+3. Logique pure testée dans `test/features/pro/`.
+
+### D19. V2 terrain : photos, lots, mode brocante (étape 11, 2026-12-12)
+
+- Photos : `image_picker` réintroduit (retiré à l'étape 8 faute
+  d'usage). Compression à la sélection (maxWidth 1200, qualité 70).
+  Stockage 100 % local, sans migration (`photoPath` existait) :
+  mobile = copie dans le dossier documents (`photos/`), chemin en
+  base, fichier nettoyé au remplacement/suppression ; web = data
+  URL base64 en base Drift. Imports conditionnels
+  (stub/io/web) pour ne jamais importer `dart:io` sur le web.
+  Permissions iOS déclarées en français ; Android passe par le
+  sélecteur photo système (aucune permission large).
+- Lots : répartition du prix total au centime par la méthode des
+  plus grands restes (somme exacte), égalitaire ou proportionnelle
+  au prix de vente visé (repli égalitaire sans prix visé). Sans
+  migration Drift (pas de codegen dans cette étape) :
+  l'appartenance au lot est codée dans `lieuAchat` sous la forme
+  « Lot : <nom> — <lieu> », ce qui rend les lots cherchables dans
+  Stock et regroupables au Bilan. Limite assumée : renommer un lot
+  = modifier le lieu de ses articles ; un vrai champ lot viendra
+  avec une migration ultérieure si le besoin se confirme.
+- Mode brocante : session (budget, lieu, achats) persistée en
+  shared_preferences (JSON), reprise ou clôture au retour ; chaque
+  achat part immédiatement dans le stock avec le lieu de session.
+  Plafond gratuit vérifié à chaque ajout, session conservée si
+  blocage. Aucune automatisation contraire aux CGU des plateformes.
+- Version 1.3.0+4. Logique pure testée dans `test/features/v2/`.
+
+### D20. V3 pilotage : dashboard animé, abonnement, compte local (étape 12, 2026-12-12)
+
+- Valeur ajoutée d'après la vérification concurrents du 12/12/2026
+  (Suivi Vinted : objectif recalculé + jauge, stats par
+  catégorie/marque ; Vestock : dashboard filtrable, projection,
+  rotation/capital ; Margeo : exports CSV/JSON, hors ligne ;
+  Revendly : CRM + automatisation). Retenu en 100 % local :
+  insights par règles transparentes (pas d'IA externe, pas d'envoi
+  de données), score de santé du stock 0-100 expliqué
+  (rotation/dormance/rentabilité), rapport mensuel texte,
+  sauvegarde/restauration JSON appartenant à l'utilisateur.
+  Exclus : bot/crosslisting (CGU), import e-mail automatique
+  (backend + données personnelles), compte en ligne imposé.
+- Dashboard animé en animations implicites uniquement
+  (TweenAnimationBuilder) : aucun contrôleur à disposer, aucun
+  rebuild en boucle, état final direct si
+  `MediaQuery.disableAnimations`. Textes et clés de test inchangés,
+  les compteurs aboutissent aux mêmes valeurs formatées FR.
+- Abonnement : interface `ServiceAbonnement` inchangée pour les
+  écrans existants, méthode `details()` à implémentation par défaut
+  (null) pour exposer plan/dates/essai quand le fournisseur les
+  connaît ; le faux fournisseur persiste produit et dates.
+  Annulation uniquement via les liens officiels des stores.
+- Mon compte = profil local (nom de boutique en
+  shared_preferences), jamais un compte en ligne. Sauvegarde JSON
+  versionnée (v1), validation stricte (vente orpheline et doublons
+  rejetés), restauration transactionnelle après confirmation
+  explicite, effacement en double confirmation. Les photos en
+  chemin local mobile ne sont restaurables que sur le même appareil
+  (limite documentée ; les data URL web voyagent dans le JSON).
+- Version 1.4.0+5. Logique pure testée dans `test/features/v3/`.
+
+
+### D21. V4 : badges plateformes, notifications locales, pub maison (étape 13)
+
+- Plateformes : catalogue pré-inséré de 12 plateformes connues avec
+  badges ORIGINAUX (couleur + initiales + icône Material). Aucun logo
+  officiel n'est reproduit (marques des plateformes, risque stores) ;
+  la mention « application indépendante, non affiliée » est conservée.
+  Le nom reste la clé en base Drift (articles, ventes, profils de
+  frais) ; les métadonnées visuelles et l'activation vivent en
+  SharedPreferences JSON (`plateformes_v1`), fusionnées au catalogue
+  à chaque lecture pour que les nouveautés d'une mise à jour
+  apparaissent sans écraser les choix utilisateur. Renommage réservé
+  aux plateformes personnalisées (compatibilité des données).
+- Notifications : centre in-app d'abord, génération 100 % locale
+  (dormants, objectif, DAC7, bilan hebdo), déduplication par clé de
+  période, lues/réglages persistés. Les notifications système
+  (flutter_local_notifications) sont derrière l'abstraction
+  `ServiceNotificationsSysteme` : à brancher à la publication stores
+  avec demande de permission en contexte et repli web, plutôt
+  qu'ajouter un plugin natif non testable ici.
+- Publicité : bannière maison (promotion Premium) en version
+  gratuite, onglets uniquement, fermable pour la session, supprimée
+  immédiatement par Premium. Aucun SDK pub pour le moment : widget
+  isolé prêt pour AdMob, identifiants futurs en `.env` local jamais
+  commité (voir MANUAL_STEPS). Aucun prix codé dans la bannière.
+- Démarrage : splash animé ~1,2 s (paramétrable, animations finies
+  pour pumpAndSettle, disableAnimations respecté) + fond natif forêt
+  Android/iOS. Version 1.5.0+6, logique pure testée
+  (`test/features/v4/`).
