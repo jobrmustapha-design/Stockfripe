@@ -1,20 +1,99 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/widgets/page_placeholder.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../stock/application/stock_providers.dart';
 
-/// Écran « Ventes » — livré à l'étape 3.
-class VentesPage extends StatelessWidget {
+final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
+final _formatDate = DateFormat('dd/MM/yyyy', 'fr_FR');
+
+/// Écran « Ventes » : articles vendus avec leur marge réelle.
+class VentesPage extends ConsumerWidget {
   const VentesPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const PagePlaceholder(
-      icone: Icons.sell_outlined,
-      titre: 'Ventes',
-      etape: 3,
-      description:
-          'Marquez un article comme vendu : prix réel, date, frais réels '
-          'et plateforme. La marge réelle se calculera automatiquement.',
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ventes = ref.watch(ventesProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Ventes')),
+      body: SafeArea(
+        child: ventes.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (erreur, _) => Center(child: Text('Erreur : $erreur')),
+          data: (liste) => liste.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTokens.espaceL),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.sell_outlined,
+                          size: 64,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        const SizedBox(height: AppTokens.espaceM),
+                        Text(
+                          'Aucune vente',
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: AppTokens.espaceS),
+                        const Text(
+                          'Marquez un article « vendu » depuis le Stock : '
+                          'sa marge réelle apparaîtra ici.',
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : ListView.builder(
+                  itemCount: liste.length,
+                  itemBuilder: (context, i) {
+                    final v = liste[i];
+                    final positive = v.margeReelle >= 0;
+                    return Card(
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: AppTokens.espaceM,
+                        vertical: AppTokens.espaceXs,
+                      ),
+                      child: ListTile(
+                        key: Key('vente_${v.vente.id}'),
+                        title: Text(v.article.nom),
+                        subtitle: Text(
+                          'Vendu le ${_formatDate.format(v.vente.dateVente)}'
+                          ' · ${v.vente.plateforme}'
+                          ' · ${v.delaiVenteJours} j de détention',
+                        ),
+                        trailing: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              _formatEuros.format(v.vente.prixReel),
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            Text(
+                              '${positive ? '+' : ''}${_formatEuros.format(v.margeReelle)}',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall
+                                  ?.copyWith(
+                                    color: positive
+                                        ? AppTokens.vertSucces
+                                        : AppTokens.rougeErreur,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ),
     );
   }
 }

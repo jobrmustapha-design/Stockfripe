@@ -3,9 +3,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stockfripe/app.dart';
 
+import '../../helpers.dart';
+
 void main() {
   testWidgets('saisie rapide : la marge se calcule en direct', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: StockFripeApp()));
+    final base = baseEnMemoire();
+    // Base en mémoire : pas de fermeture explicite dans les tests de
+    // widgets (les flux Drift peuvent émettre pendant la fermeture).
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: surchargesTest(base),
+        child: const StockFripeApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const Key('champ_prix_achat')), '10');
@@ -28,11 +38,23 @@ void main() {
     expect(pct.data, contains('60,0'));
     final roi = tester.widget<Text>(find.byKey(const Key('resultat_roi')));
     expect(roi.data, contains('150,0'));
+
+    // Démonter l'arbre et laisser les minuteurs Drift s'achever.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
   });
 
   testWidgets('la modification des frais de plateforme change le résultat',
       (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: StockFripeApp()));
+    final base = baseEnMemoire();
+    // Base en mémoire : pas de fermeture explicite dans les tests de
+    // widgets (les flux Drift peuvent émettre pendant la fermeture).
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: surchargesTest(base),
+        child: const StockFripeApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const Key('champ_prix_achat')), '10');
@@ -58,15 +80,31 @@ void main() {
     );
     final marge = tester.widget<Text>(find.byKey(const Key('resultat_marge')));
     expect(marge.data, contains('17,00'));
+
+    // Démonter l'arbre et laisser les minuteurs Drift s'achever.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
   });
 
   testWidgets('l’avertissement sur les frais variables est affiché',
       (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: StockFripeApp()));
+    final base = baseEnMemoire();
+    // Base en mémoire : pas de fermeture explicite dans les tests de
+    // widgets (les flux Drift peuvent émettre pendant la fermeture).
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: surchargesTest(base),
+        child: const StockFripeApp(),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(
       find.textContaining('frais de plateforme changent'),
       findsOneWidget,
     );
+
+    // Démonter l'arbre et laisser les minuteurs Drift s'achever.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
   });
 }

@@ -1,12 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stockfripe/app.dart';
+import 'package:stockfripe/core/data/database.dart';
+
+import 'helpers.dart';
 
 void main() {
   testWidgets(
     'l’app démarre sur Calcul rapide et navigue entre les 5 onglets',
     (tester) async {
-      await tester.pumpWidget(const ProviderScope(child: StockFripeApp()));
+      final base = baseEnMemoire();
+      // Base en mémoire : pas de fermeture explicite dans les tests de
+    // widgets (les flux Drift peuvent émettre pendant la fermeture).
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: surchargesTest(base),
+          child: const StockFripeApp(),
+        ),
+      );
       await tester.pumpAndSettle();
 
       // L'accueil affiche l'écran Calcul rapide (étape 2 livrée).
@@ -15,8 +27,8 @@ void main() {
 
       // Chaque onglet affiche son écran.
       final onglets = <String, String>{
-        'Stock': 'Arrive à l’étape 3',
-        'Ventes': 'Arrive à l’étape 3',
+        'Stock': 'Aucun article',
+        'Ventes': 'Aucune vente',
         'Bilan': 'Arrive à l’étape 4',
         'Réglages': 'Arrive à l’étape 5',
       };
@@ -30,6 +42,10 @@ void main() {
       await tester.tap(find.text('Calcul'));
       await tester.pumpAndSettle();
       expect(find.text('Calcul rapide'), findsWidgets);
+
+      // Démonter l'arbre et laisser les minuteurs Drift s'achever.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
     },
   );
 
@@ -37,5 +53,12 @@ void main() {
     final conteneur = ProviderContainer();
     addTearDown(conteneur.dispose);
     expect(conteneur.read(themeModeProvider).name, 'system');
+  });
+
+  test('les statuts ont des codes stables et un libellé français', () {
+    expect(StatutArticle.depuisCode('en_stock'), StatutArticle.enStock);
+    expect(StatutArticle.depuisCode('vendu'), StatutArticle.vendu);
+    expect(StatutArticle.depuisCode('inconnu'), StatutArticle.enStock);
+    expect(StatutArticle.enVente.libelle, 'En vente');
   });
 }
