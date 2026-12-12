@@ -13,6 +13,7 @@ IconData _iconeType(TypeNotification type) {
     TypeNotification.objectif => Icons.flag_outlined,
     TypeNotification.dac7 => Icons.receipt_long_outlined,
     TypeNotification.bilanHebdo => Icons.bar_chart_outlined,
+    TypeNotification.sauvegarde => Icons.backup_outlined,
   };
 }
 

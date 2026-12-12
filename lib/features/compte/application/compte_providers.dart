@@ -1,10 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/data/database.dart';
 import '../../../core/data/providers.dart';
 import '../../calcul/application/profils_frais_provider.dart';
+import '../../calcul/domain/calcul_marge.dart';
 import '../../reglages/application/preferences_pro_provider.dart';
 import '../../reglages/application/theme_prefs_provider.dart';
 import '../domain/sauvegarde.dart';
+import '../domain/sauvegarde_auto.dart';
 
 /// Compte local (étape 12, V3) : profil de boutique 100 % sur
 /// l'appareil. Aucun compte en ligne, aucun mot de passe, aucune
@@ -37,13 +41,13 @@ class NomBoutiqueNotifier extends Notifier<String> {
   }
 }
 
-final nomBoutiqueProvider =
-    NotifierProvider<NomBoutiqueNotifier, String>(NomBoutiqueNotifier.new);
+final nomBoutiqueProvider = NotifierProvider<NomBoutiqueNotifier, String>(
+  NomBoutiqueNotifier.new,
+);
 
 /// Initiales pour l'avatar : « Ma Fripe » → « MF », vide → « SF ».
 String initialesBoutique(String nom) {
-  final mots = nom.trim().split(RegExp(r'\s+'))
-    ..removeWhere((m) => m.isEmpty);
+  final mots = nom.trim().split(RegExp(r'\s+'))..removeWhere((m) => m.isEmpty);
   if (mots.isEmpty) return 'SF';
   if (mots.length == 1) {
     return mots.first.substring(0, 1).toUpperCase();
@@ -51,37 +55,52 @@ String initialesBoutique(String nom) {
   return (mots[0].substring(0, 1) + mots[1].substring(0, 1)).toUpperCase();
 }
 
-/// Construit la sauvegarde JSON complète des données actuelles.
-Future<String> construireSauvegarde(WidgetRef ref) async {
-  final base = ref.read(baseDeDonneesProvider);
+/// Préférences incluses dans la sauvegarde (valeurs JSON simples).
+Map<String, Object?> preferencesSauvegarde(SharedPreferences? prefs) {
+  final preferences = <String, Object?>{};
+  if (prefs == null) return preferences;
+  for (final cle in [cleNomBoutique, _cleStatutCotisations, _cleTheme]) {
+    final v = prefs.getString(cle);
+    if (v != null) preferences[cle] = v;
+  }
+  for (final cle in [_cleTauxCotisations, _cleObjectif]) {
+    final v = prefs.getDouble(cle);
+    if (v != null) preferences[cle] = v;
+  }
+  return preferences;
+}
+
+/// Construit la sauvegarde JSON depuis la base et les profils
+/// (partagé entre export manuel et sauvegarde automatique V8).
+Future<String> construireSauvegardeDepuis({
+  required BaseDeDonnees base,
+  required List<ProfilFrais> profils,
+  required Map<String, Object?> preferences,
+  DateTime? maintenant,
+}) async {
   final articles = await base.tousArticles();
   final ventes = await base.toutesVentes();
-  final profils =
-      ref.read(profilsFraisProvider).value ?? profilsFraisDefaut;
-  final preferences = <String, Object?>{};
-  try {
-    final prefs = ref.read(sharedPrefsProvider);
-    for (final cle in [
-      cleNomBoutique,
-      _cleStatutCotisations,
-      _cleTheme,
-    ]) {
-      final v = prefs.getString(cle);
-      if (v != null) preferences[cle] = v;
-    }
-    for (final cle in [_cleTauxCotisations, _cleObjectif]) {
-      final v = prefs.getDouble(cle);
-      if (v != null) preferences[cle] = v;
-    }
-  } catch (_) {
-    // Préférences indisponibles : sauvegarde des données métier seules.
-  }
   return encoderSauvegarde(
     articles: articles,
     ventes: ventes,
     profilsFrais: profils,
     preferences: preferences,
-    maintenant: DateTime.now(),
+    maintenant: maintenant ?? DateTime.now(),
+  );
+}
+
+/// Construit la sauvegarde JSON complète des données actuelles.
+Future<String> construireSauvegarde(WidgetRef ref) async {
+  SharedPreferences? prefs;
+  try {
+    prefs = ref.read(sharedPrefsProvider);
+  } catch (_) {
+    // Préférences indisponibles : sauvegarde des données métier seules.
+  }
+  return construireSauvegardeDepuis(
+    base: ref.read(baseDeDonneesProvider),
+    profils: ref.read(profilsFraisProvider).value ?? profilsFraisDefaut,
+    preferences: preferencesSauvegarde(prefs),
   );
 }
 
@@ -95,11 +114,7 @@ Future<String> restaurerSauvegarde(WidgetRef ref, Sauvegarde sauvegarde) async {
     ventesRestaurees: sauvegarde.ventes,
     profilsRestaures: [
       for (final p in sauvegarde.profilsFrais)
-        (
-          plateforme: p.plateforme,
-          pourcentage: p.pourcentage,
-          fixe: p.fixe,
-        ),
+        (plateforme: p.plateforme, pourcentage: p.pourcentage, fixe: p.fixe),
     ],
   );
   try {
@@ -128,6 +143,12 @@ Future<void> effacerToutesDonnees(WidgetRef ref) async {
   try {
     final prefs = ref.read(sharedPrefsProvider);
     await prefs.remove(cleNomBoutique);
+    // La sauvegarde automatique part aussi : « tout effacer » ne doit
+    // pas laisser une copie des données sur l'appareil (V8).
+    await prefs.remove(cleSauvegardeAutoJson);
+    await prefs.remove(cleSauvegardeAutoDate);
+    await prefs.remove(cleDernierExportManuel);
+    await prefs.remove(cleRappelExportMasque);
   } catch (_) {
     // Rien à effacer côté préférences.
   }

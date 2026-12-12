@@ -18,12 +18,14 @@ import '../../reglages/application/preferences_pro_provider.dart';
 import '../../reglages/domain/export_csv.dart';
 import '../../stock/application/stock_providers.dart';
 import '../application/compte_providers.dart';
+import '../application/sauvegarde_auto_provider.dart';
 import '../domain/sauvegarde.dart';
+import '../domain/sauvegarde_auto.dart';
 
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 
 /// Version affichée dans Mon compte (alignée sur pubspec.yaml).
-const versionApplication = '1.8.0';
+const versionApplication = '1.9.0';
 
 /// Écran « Mon compte » (étape 12, V3) : profil 100 % local.
 ///
@@ -43,8 +45,17 @@ class ComptePage extends ConsumerWidget {
     final premium = ref.watch(premiumProvider).value ?? false;
     final cotisations = ref.watch(cotisationsProvider);
     final objectif = ref.watch(objectifMensuelProvider);
-    final actifs =
-        articles.where((a) => a.statut != StatutArticle.vendu.code).length;
+    final actifs = articles
+        .where((a) => a.statut != StatutArticle.vendu.code)
+        .length;
+    final sauvegardeProtegee = ref.watch(sauvegardeProtegeeProvider);
+    final maintenant = DateTime.now();
+    final rappelExport = doitRappelerExport(
+      dernierExportManuel: sauvegardeProtegee.dateExportManuel,
+      maintenant: maintenant,
+      aDesDonnees: articles.isNotEmpty,
+      rappelMasqueLe: sauvegardeProtegee.rappelMasqueLe,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -73,10 +84,7 @@ class ComptePage extends ConsumerWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: AppTokens.limeAccent,
-                      border: Border.all(
-                        color: AppTokens.creme,
-                        width: 3,
-                      ),
+                      border: Border.all(color: AppTokens.creme, width: 3),
                     ),
                     alignment: Alignment.center,
                     child: Text(
@@ -113,8 +121,10 @@ class ComptePage extends ConsumerWidget {
                   ),
                   IconButton(
                     key: const Key('compte_modifier_nom'),
-                    icon: const Icon(Icons.edit_outlined,
-                        color: AppTokens.creme),
+                    icon: const Icon(
+                      Icons.edit_outlined,
+                      color: AppTokens.creme,
+                    ),
                     tooltip: 'Nom de la boutique',
                     onPressed: () => _modifierNom(context, ref, nom),
                   ),
@@ -150,6 +160,17 @@ class ComptePage extends ConsumerWidget {
                       key: const Key('compte_benefice_annee'),
                     ),
                   ),
+                  const Divider(height: 1),
+                  ListTile(
+                    key: const Key('compte_activite'),
+                    leading: const Icon(Icons.history_outlined),
+                    title: const Text('Journal d’activité'),
+                    subtitle: const Text(
+                      'Ajouts, ventes, reposts et lots, jour par jour',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go('/activite'),
+                  ),
                 ],
               ),
             ),
@@ -178,7 +199,7 @@ class ComptePage extends ConsumerWidget {
                     subtitle: Text(
                       objectif > 0
                           ? '${_formatEuros.format(objectif)} de bénéfice '
-                              'par mois'
+                                'par mois'
                           : 'Aucun objectif défini',
                     ),
                     trailing: const Icon(Icons.chevron_right),
@@ -196,7 +217,7 @@ class ComptePage extends ConsumerWidget {
                       premium
                           ? 'Articles illimités'
                           : '$actifs / $plafondArticlesGratuits articles '
-                              'actifs',
+                                'actifs',
                     ),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.go('/abonnement/gerer'),
@@ -229,9 +250,71 @@ class ComptePage extends ConsumerWidget {
             const SizedBox(height: AppTokens.espaceM),
             Text('Mes données', style: theme.textTheme.titleSmall),
             const SizedBox(height: AppTokens.espaceS),
+            if (rappelExport) ...[
+              Card(
+                key: const Key('compte_rappel_export'),
+                color: theme.colorScheme.secondaryContainer,
+                child: ListTile(
+                  leading: const Icon(Icons.backup_outlined),
+                  title: const Text('Pensez à exporter votre sauvegarde'),
+                  subtitle: Text(
+                    sauvegardeProtegee.dateExportManuel == null
+                        ? 'Vos données vivent sur cet appareil : un export '
+                              'JSON les met à l’abri.'
+                        : 'Dernier export '
+                              '${libelleDateSauvegarde(sauvegardeProtegee.dateExportManuel, maintenant)}.',
+                  ),
+                  trailing: IconButton(
+                    key: const Key('compte_rappel_masquer'),
+                    tooltip: 'Masquer ce rappel',
+                    icon: const Icon(Icons.close),
+                    onPressed: () => ref
+                        .read(sauvegardeProtegeeProvider.notifier)
+                        .masquerRappel(),
+                  ),
+                  onTap: () => _sauvegarder(context, ref),
+                ),
+              ),
+              const SizedBox(height: AppTokens.espaceS),
+            ],
             Card(
               child: Column(
                 children: [
+                  ListTile(
+                    key: const Key('compte_sauvegarde_auto'),
+                    leading: const Icon(Icons.shield_outlined),
+                    title: const Text('Sauvegarde automatique locale'),
+                    subtitle: Text(
+                      sauvegardeProtegee.aSauvegardeAuto
+                          ? 'Dernière copie '
+                                '${libelleDateSauvegarde(sauvegardeProtegee.dateAuto, maintenant)} '
+                                'sur cet appareil, régénérée chaque jour.'
+                          : 'Une copie datée de vos données sera conservée '
+                                'sur cet appareil dès demain, puis chaque jour.',
+                    ),
+                    trailing: sauvegardeProtegee.aSauvegardeAuto
+                        ? TextButton(
+                            key: const Key('compte_restaurer_auto'),
+                            onPressed: () => _restaurerAuto(context, ref),
+                            child: const Text('Restaurer'),
+                          )
+                        : null,
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    key: const Key('compte_export_sauvegarde'),
+                    leading: const Icon(Icons.ios_share_outlined),
+                    title: const Text('Exporter ma sauvegarde'),
+                    subtitle: Text(
+                      sauvegardeProtegee.dateExportManuel == null
+                          ? 'Jamais exportée : gardez une copie hors de '
+                                'l’appareil'
+                          : 'Dernier export '
+                                '${libelleDateSauvegarde(sauvegardeProtegee.dateExportManuel, maintenant)}',
+                    ),
+                    onTap: () => _sauvegarder(context, ref),
+                  ),
+                  const Divider(height: 1),
                   ListTile(
                     key: const Key('compte_sauvegarde'),
                     leading: const Icon(Icons.backup_outlined),
@@ -415,6 +498,9 @@ class ComptePage extends ConsumerWidget {
 
   Future<void> _sauvegarder(BuildContext context, WidgetRef ref) async {
     final json = await construireSauvegarde(ref);
+    await ref
+        .read(sauvegardeProtegeeProvider.notifier)
+        .enregistrerExportManuel();
     if (!context.mounted) return;
     await _partagerTexte(
       context,
@@ -423,6 +509,31 @@ class ComptePage extends ConsumerWidget {
       sujet: 'Sauvegarde StockFripe',
       titreRepli: 'Sauvegarde JSON',
     );
+  }
+
+  /// Restaure la sauvegarde automatique locale en 1 tap, après
+  /// confirmation (même validation stricte que la restauration
+  /// manuelle V3).
+  Future<void> _restaurerAuto(BuildContext context, WidgetRef ref) async {
+    final json = ref
+        .read(sauvegardeProtegeeProvider.notifier)
+        .lireSauvegardeAuto();
+    if (json == null) return;
+    Sauvegarde sauvegarde;
+    try {
+      sauvegarde = decoderSauvegarde(json);
+    } on FormatException catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Sauvegarde automatique illisible : ${e.message}'),
+          ),
+        );
+      }
+      return;
+    }
+    if (!context.mounted) return;
+    await _confirmerEtRestaurer(context, ref, sauvegarde);
   }
 
   Future<void> _exporterCsv(BuildContext context, WidgetRef ref) async {
@@ -502,7 +613,15 @@ class ComptePage extends ConsumerWidget {
       return;
     }
     if (!context.mounted) return;
+    await _confirmerEtRestaurer(context, ref, sauvegarde);
+  }
 
+  /// Confirmation explicite puis remplacement tout-ou-rien.
+  Future<void> _confirmerEtRestaurer(
+    BuildContext context,
+    WidgetRef ref,
+    Sauvegarde sauvegarde,
+  ) async {
     final remplace = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -590,6 +709,7 @@ class ComptePage extends ConsumerWidget {
     if (!(second ?? false) || !context.mounted) return;
 
     await effacerToutesDonnees(ref);
+    ref.invalidate(sauvegardeProtegeeProvider);
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Toutes vos données ont été effacées.')),

@@ -18,6 +18,8 @@ import '../../features/stock/presentation/article_form_page.dart';
 import '../../features/stock/presentation/etiquettes_page.dart';
 import '../../features/stock/presentation/lot_form_page.dart';
 import '../../features/stock/presentation/stock_page.dart';
+import '../../features/activite/presentation/activite_page.dart';
+import '../../features/ventes/presentation/recu_page.dart';
 import '../../features/ventes/presentation/ventes_page.dart';
 import 'coquille_navigation.dart';
 
@@ -74,6 +76,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'calendrier',
         pageBuilder: (context, state) =>
             _pageDouce(state, const CalendrierPage()),
+      ),
+      GoRoute(
+        path: '/activite',
+        name: 'activite',
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const ActivitePage()),
       ),
       GoRoute(
         path: '/compte',
@@ -135,6 +143,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/ventes',
                 name: 'ventes',
                 builder: (context, state) => const VentesPage(),
+                routes: [
+                  GoRoute(
+                    path: 'recu/:id',
+                    name: 'ventes-recu',
+                    builder: (context, state) => RecuPage(
+                      venteId: int.parse(state.pathParameters['id']!),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

@@ -3,12 +3,18 @@
 // Logique pure testée ; le centre in-app les affiche, l'abstraction
 // système (voir application/) pourra les pousser sur le téléphone.
 
+import '../../compte/domain/sauvegarde_auto.dart';
+
 /// Types de notifications, réglables un par un.
 enum TypeNotification {
   stockDormant('Stock dormant', 'Articles invendus depuis 30 jours et plus'),
   objectif('Objectif mensuel', 'Progression vers votre objectif du mois'),
   dac7('Seuils DAC7', 'Approche des seuils 30 ventes / 2 000 €'),
-  bilanHebdo('Bilan hebdomadaire', 'Résumé de vos 7 derniers jours');
+  bilanHebdo('Bilan hebdomadaire', 'Résumé de vos 7 derniers jours'),
+  sauvegarde(
+    'Rappel de sauvegarde',
+    'Exporter vos données hors de l’appareil de temps en temps',
+  );
 
   const TypeNotification(this.libelle, this.description);
 
@@ -27,8 +33,8 @@ enum TypeNotification {
 typedef ReglagesNotifications = Map<TypeNotification, bool>;
 
 ReglagesNotifications reglagesNotificationsDefaut() => {
-      for (final t in TypeNotification.values) t: true,
-    };
+  for (final t in TypeNotification.values) t: true,
+};
 
 /// Une notification du centre in-app.
 class NotificationLocale {
@@ -98,8 +104,7 @@ String _jour(DateTime d) =>
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
 
-String _euros(double v) =>
-    '${v.toStringAsFixed(2).replaceAll('.', ',')} €';
+String _euros(double v) => '${v.toStringAsFixed(2).replaceAll('.', ',')} €';
 
 /// Génère les notifications du moment selon les réglages. Déduplication
 /// par clé (une par type et par période) : régénérer le même jour ne
@@ -111,40 +116,54 @@ List<NotificationLocale> genererNotifications({
   required double beneficeMois,
   required DateTime maintenant,
   required ReglagesNotifications reglages,
+
+  /// Sauvegarde protégée (V8) : dernier export manuel connu et
+  /// présence de données. Sans ces infos, pas de rappel.
+  DateTime? dernierExportManuel,
+  bool aDesDonnees = false,
+  DateTime? rappelSauvegardeMasqueLe,
 }) {
   final notifications = <NotificationLocale>[];
   bool actif(TypeNotification t) => reglages[t] ?? true;
 
   // --- Stock dormant 30/60/90 jours ---
   if (actif(TypeNotification.stockDormant)) {
-    final dormants = articles
-        .where((a) => !a.vendu)
-        .map((a) => (
-              article: a,
-              age: maintenant
-                  .difference(a.dateReference ?? a.dateAchat)
-                  .inDays,
-            ))
-        .where((e) => e.age >= 30)
-        .toList()
-      ..sort((a, b) => b.age.compareTo(a.age));
+    final dormants =
+        articles
+            .where((a) => !a.vendu)
+            .map(
+              (a) => (
+                article: a,
+                age: maintenant
+                    .difference(a.dateReference ?? a.dateAchat)
+                    .inDays,
+              ),
+            )
+            .where((e) => e.age >= 30)
+            .toList()
+          ..sort((a, b) => b.age.compareTo(a.age));
     if (dormants.isNotEmpty) {
-      final capital =
-          dormants.fold<double>(0, (t, e) => t + e.article.prixAchat);
+      final capital = dormants.fold<double>(
+        0,
+        (t, e) => t + e.article.prixAchat,
+      );
       final plusAncien = dormants.first;
-      notifications.add(NotificationLocale(
-        cle: 'dormants_${_jour(maintenant)}',
-        type: TypeNotification.stockDormant,
-        titre: dormants.length == 1
-            ? '1 article dort depuis ${plusAncien.age} jours'
-            : '${dormants.length} articles dormants',
-        corps: 'Capital immobilisé : ${_euros(capital)}. '
-            'Le plus ancien : « ${plusAncien.article.nom} » '
-            '(${plusAncien.age} jours). Une baisse de prix peut '
-            'relancer la vente.',
-        date: maintenant,
-        route: '/stock',
-      ));
+      notifications.add(
+        NotificationLocale(
+          cle: 'dormants_${_jour(maintenant)}',
+          type: TypeNotification.stockDormant,
+          titre: dormants.length == 1
+              ? '1 article dort depuis ${plusAncien.age} jours'
+              : '${dormants.length} articles dormants',
+          corps:
+              'Capital immobilisé : ${_euros(capital)}. '
+              'Le plus ancien : « ${plusAncien.article.nom} » '
+              '(${plusAncien.age} jours). Une baisse de prix peut '
+              'relancer la vente.',
+          date: maintenant,
+          route: '/stock',
+        ),
+      );
     }
   }
 
@@ -152,26 +171,32 @@ List<NotificationLocale> genererNotifications({
   if (actif(TypeNotification.objectif) && objectifMensuel > 0) {
     final progression = beneficeMois / objectifMensuel;
     if (progression >= 1) {
-      notifications.add(NotificationLocale(
-        cle: 'objectif_atteint_${maintenant.year}-${maintenant.month}',
-        type: TypeNotification.objectif,
-        titre: 'Objectif du mois atteint 🎉',
-        corps: 'Bénéfice du mois : ${_euros(beneficeMois)} '
-            'pour un objectif de ${_euros(objectifMensuel)}.',
-        date: maintenant,
-        route: '/tableau-de-bord',
-      ));
+      notifications.add(
+        NotificationLocale(
+          cle: 'objectif_atteint_${maintenant.year}-${maintenant.month}',
+          type: TypeNotification.objectif,
+          titre: 'Objectif du mois atteint 🎉',
+          corps:
+              'Bénéfice du mois : ${_euros(beneficeMois)} '
+              'pour un objectif de ${_euros(objectifMensuel)}.',
+          date: maintenant,
+          route: '/tableau-de-bord',
+        ),
+      );
     } else if (progression >= 0.8) {
-      notifications.add(NotificationLocale(
-        cle: 'objectif_proche_${maintenant.year}-${maintenant.month}',
-        type: TypeNotification.objectif,
-        titre: 'Objectif presque atteint',
-        corps: 'Plus que ${_euros(objectifMensuel - beneficeMois)} '
-            'pour atteindre votre objectif du mois '
-            '(${_euros(objectifMensuel)}).',
-        date: maintenant,
-        route: '/tableau-de-bord',
-      ));
+      notifications.add(
+        NotificationLocale(
+          cle: 'objectif_proche_${maintenant.year}-${maintenant.month}',
+          type: TypeNotification.objectif,
+          titre: 'Objectif presque atteint',
+          corps:
+              'Plus que ${_euros(objectifMensuel - beneficeMois)} '
+              'pour atteindre votre objectif du mois '
+              '(${_euros(objectifMensuel)}).',
+          date: maintenant,
+          route: '/tableau-de-bord',
+        ),
+      );
     }
   }
 
@@ -184,51 +209,89 @@ List<NotificationLocale> genererNotifications({
           ? 'Non renseignée'
           : v.plateforme.trim();
       final actuel = parPlateforme[nom] ?? (ventes: 0, ca: 0.0);
-      parPlateforme[nom] =
-          (ventes: actuel.ventes + 1, ca: actuel.ca + v.prixReel);
+      parPlateforme[nom] = (
+        ventes: actuel.ventes + 1,
+        ca: actuel.ca + v.prixReel,
+      );
     }
     for (final e in parPlateforme.entries) {
       final progressionVentes = e.value.ventes / 30;
       final progressionCa = e.value.ca / 2000;
-      final max =
-          progressionVentes > progressionCa ? progressionVentes : progressionCa;
+      final max = progressionVentes > progressionCa
+          ? progressionVentes
+          : progressionCa;
       final depasses = e.value.ventes > 30 && e.value.ca > 2000;
       if (!depasses && max < 0.8) continue;
-      notifications.add(NotificationLocale(
-        cle: 'dac7_${e.key}_${maintenant.year}',
-        type: TypeNotification.dac7,
-        titre: depasses
-            ? 'Seuils DAC7 dépassés sur ${e.key}'
-            : 'Seuils DAC7 en approche sur ${e.key}',
-        corps: '${e.value.ventes} ventes et ${_euros(e.value.ca)} '
-            'de CA cette année (seuils : 30 ventes et 2 000 €). '
-            'Estimation indicative, pas un conseil fiscal.',
-        date: maintenant,
-        route: '/tableau-de-bord',
-      ));
+      notifications.add(
+        NotificationLocale(
+          cle: 'dac7_${e.key}_${maintenant.year}',
+          type: TypeNotification.dac7,
+          titre: depasses
+              ? 'Seuils DAC7 dépassés sur ${e.key}'
+              : 'Seuils DAC7 en approche sur ${e.key}',
+          corps:
+              '${e.value.ventes} ventes et ${_euros(e.value.ca)} '
+              'de CA cette année (seuils : 30 ventes et 2 000 €). '
+              'Estimation indicative, pas un conseil fiscal.',
+          date: maintenant,
+          route: '/tableau-de-bord',
+        ),
+      );
     }
   }
 
   // --- Bilan hebdomadaire (7 derniers jours) ---
   if (actif(TypeNotification.bilanHebdo)) {
     final debut = maintenant.subtract(const Duration(days: 7));
-    final recentes =
-        ventes.where((v) => v.dateVente.isAfter(debut)).toList();
+    final recentes = ventes.where((v) => v.dateVente.isAfter(debut)).toList();
     if (recentes.isNotEmpty) {
       final benefice = recentes.fold<double>(0, (t, v) => t + v.marge);
       final lundi = maintenant.subtract(
         Duration(days: maintenant.weekday - DateTime.monday),
       );
-      notifications.add(NotificationLocale(
-        cle: 'bilan_hebdo_${_jour(lundi)}',
-        type: TypeNotification.bilanHebdo,
-        titre: 'Votre semaine en résumé',
-        corps: '${recentes.length} vente(s) ces 7 derniers jours, '
-            'bénéfice ${_euros(benefice)}.',
-        date: maintenant,
-        route: '/tableau-de-bord',
-      ));
+      notifications.add(
+        NotificationLocale(
+          cle: 'bilan_hebdo_${_jour(lundi)}',
+          type: TypeNotification.bilanHebdo,
+          titre: 'Votre semaine en résumé',
+          corps:
+              '${recentes.length} vente(s) ces 7 derniers jours, '
+              'bénéfice ${_euros(benefice)}.',
+          date: maintenant,
+          route: '/tableau-de-bord',
+        ),
+      );
     }
+  }
+
+  // --- Rappel de sauvegarde (V8) ---
+  if (actif(TypeNotification.sauvegarde) &&
+      doitRappelerExport(
+        dernierExportManuel: dernierExportManuel,
+        maintenant: maintenant,
+        aDesDonnees: aDesDonnees,
+        rappelMasqueLe: rappelSauvegardeMasqueLe,
+      )) {
+    final lundi = maintenant.subtract(
+      Duration(days: maintenant.weekday - DateTime.monday),
+    );
+    notifications.add(
+      NotificationLocale(
+        cle: 'sauvegarde_rappel_${_jour(lundi)}',
+        type: TypeNotification.sauvegarde,
+        titre: 'Pensez à exporter votre sauvegarde',
+        corps: dernierExportManuel == null
+            ? 'Vos données vivent sur cet appareil. Exportez une '
+                  'sauvegarde JSON depuis Mon compte pour les garder '
+                  'en sécurité si vous changez de téléphone.'
+            : 'Dernier export '
+                  '${libelleDateSauvegarde(dernierExportManuel, maintenant)}. '
+                  'Un nouvel export depuis Mon compte met vos données '
+                  'à l’abri.',
+        date: maintenant,
+        route: '/compte',
+      ),
+    );
   }
 
   // Déduplication par clé, ordre stable (plus récentes d'abord).

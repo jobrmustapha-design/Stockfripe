@@ -386,3 +386,35 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   clair et sombre) ; lecture persistée tolérante, défaut bleu
   royal = identité historique. Version 1.8.0+9, logique pure testée
   (`test/features/v7/`).
+
+### D25. V8 « pro et confiance » : reçu, journal, sauvegarde protégée, anti-doublon (étape 17, 2026-12-12)
+
+- Reçu de vente honnête (`recu_vente.dart`) : ce n'est pas une
+  facture — mention « Vente entre particuliers — TVA non
+  applicable », aucun SIRET ni TVA inventés, prix d'achat et marge
+  absents du document acheteur. Numéro dérivé `REC-AAAAMMJJ-id`
+  (stable, unique, sans compteur stocké), texte copiable/partageable
+  formaté en logique pure.
+- Journal d'activité sans table nouvelle (`journal_activite.dart`) :
+  événements recalculés depuis articles (`creeLe`), ventes,
+  reposts persistés et lots (regroupés par nom de lot + jour de
+  création via la convention `lieuAchat` existante). Tri
+  déterministe, regroupement par jour avec libellés relatifs.
+  Limite assumée : pas d'historique des modifications/baisses de
+  prix (non historisées), seuls les événements dérivables existent.
+- Sauvegarde protégée (`sauvegarde_auto.dart` +
+  `sauvegarde_auto_provider.dart`) : copie automatique locale du
+  JSON V3 en SharedPreferences, régénérée au plus 1 fois par jour
+  à l'ouverture et seulement si des données existent (jamais
+  d'écrasement par un état vide) ; restauration en 1 tap avec la
+  même validation stricte et confirmation que la V3 ; rappel
+  d'export manuel après 7 jours (bandeau dismissible 7 jours +
+  notification in-app réglable « Rappel de sauvegarde »).
+  L'effacement total supprime aussi la copie automatique et les
+  dates associées. La copie auto reste sur l'appareil : elle ne
+  remplace pas l'export hors appareil, d'où le rappel.
+- Anti-doublon prudent (`anti_doublon.dart`) : normalisation
+  casse/accents/ponctuation, similarité max(édition, mots),
+  alerte si similarité ≥ 0,85 et (≥ 0,95 ou prix d'achat proche
+  ≤ 20 % / 2 €), articles vendus ignorés, jamais bloquant.
+  Version 1.9.0+10, logique pure testée (`test/features/v8/`).

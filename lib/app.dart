@@ -7,16 +7,33 @@ import 'package:material_ui/material_ui.dart';
 import 'core/router/app_router.dart';
 import 'core/widgets/ecran_demarrage.dart';
 import 'core/theme/app_theme.dart';
+import 'features/compte/application/sauvegarde_auto_provider.dart';
 import 'features/onboarding/presentation/onboarding_page.dart';
 import 'features/reglages/application/couleur_accent_provider.dart';
 import 'features/reglages/application/theme_prefs_provider.dart';
 
 /// Application racine : thème clair/sombre et navigation par onglets.
-class StockFripeApp extends ConsumerWidget {
+class StockFripeApp extends ConsumerStatefulWidget {
   const StockFripeApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StockFripeApp> createState() => _StockFripeAppState();
+}
+
+class _StockFripeAppState extends ConsumerState<StockFripeApp> {
+  @override
+  void initState() {
+    super.initState();
+    // Sauvegarde protégée (V8) : copie automatique locale datée,
+    // régénérée au plus 1 fois par jour si des données existent.
+    // Silencieuse, jamais bloquante pour l'ouverture.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(sauvegardeProtegeeProvider.notifier).assurerSauvegardeAuto();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     final modeTheme = ref.watch(themeModeProvider);
     final nuance = ref.watch(couleurAccentProvider);

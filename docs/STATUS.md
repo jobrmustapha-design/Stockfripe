@@ -1,7 +1,39 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 16, V7 pilote ton
-business, version 1.8.0+9).
+Dernière mise à jour : 12 décembre 2026 (étape 17, V8 pro et
+confiance, version 1.9.0+10).
+
+## Étape 17 — V8 : pro et confiance : TERMINÉE (en attente de push)
+
+Fait :
+
+- [x] Reçu de vente (tap sur une vente, route `/ventes/recu/:id`) :
+      boutique (Mon compte), article + code SF, badge plateforme,
+      date, prix, frais, numéro REC-AAAAMMJJ-id dérivé, mention
+      « Vente entre particuliers — TVA non applicable » (pas de
+      fausse facture), copier/partager le texte formaté.
+- [x] Journal d'activité (Réglages et Mon compte, route
+      `/activite`) : événements dérivés des données réelles sans
+      table nouvelle — articles ajoutés, ventes (tap = reçu),
+      reposts, lots regroupés par lot et par jour — regroupés par
+      jour (Aujourd'hui/Hier/date), icônes par type.
+- [x] Sauvegarde protégée : copie automatique locale datée du JSON
+      V3 en SharedPreferences, régénérée au plus 1 fois par jour à
+      l'ouverture si des données existent ; Mon compte enrichi
+      (date de la copie, restauration en 1 tap avec confirmation,
+      bouton « Exporter ma sauvegarde », bandeau de rappel
+      dismissible si aucun export manuel depuis plus de 7 jours) ;
+      nouveau type de notification réglable « Rappel de
+      sauvegarde » ; effacement total supprime aussi la copie auto.
+- [x] Anti-doublon à l'ajout : nom normalisé (casse/accents/
+      espaces) + similarité et prix d'achat proche, avertissement
+      non bloquant « Article similaire déjà en stock : X (SF-…) »,
+      Continuer quand même / Annuler ; articles vendus ignorés.
+- [x] Tests unitaires V8 (`test/features/v8/`) : reçu (numéro,
+      formatage, replis), journal (tri, lots, regroupement),
+      sauvegarde protégée (décisions régénérer/rappeler, libellés,
+      notification), anti-doublon (normalisation, seuils, faux
+      positifs). Version 1.9.0+10.
 
 ## Étape 16 — V7 : pilote ton business : TERMINÉE (en attente de push)
 

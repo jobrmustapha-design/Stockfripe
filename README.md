@@ -85,7 +85,17 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
     d'accent personnalisable parmi 4 nuances de bleu (contrastes
     vérifiés par test).
 
-Les étapes sont livrées jusqu'à l'étape 16 : voir
+13. **V8 pro et confiance (étape 17)** : reçu de vente honnête
+    (boutique, code SF, plateforme, prix et frais, mention « Vente
+    entre particuliers — TVA non applicable », numéro
+    REC-AAAAMMJJ-id, copier/partager), journal d'activité dérivé
+    des données réelles (ajouts, ventes, reposts, lots regroupés,
+    par jour), sauvegarde protégée (copie automatique locale datée
+    régénérée chaque jour, restauration en 1 tap, rappel doux
+    d'export après 7 jours + notification réglable), anti-doublon
+    non bloquant à l'ajout d'un article très similaire.
+
+Les étapes sont livrées jusqu'à l'étape 17 : voir
 [docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
 [docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).

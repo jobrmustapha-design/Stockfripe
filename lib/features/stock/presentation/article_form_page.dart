@@ -11,6 +11,8 @@ import '../../../core/theme/app_tokens.dart';
 import '../../calcul/domain/calcul_marge.dart';
 import '../../plateformes/presentation/badge_plateforme.dart';
 import '../application/photo_stockage.dart';
+import '../domain/anti_doublon.dart';
+import '../domain/code_inventaire.dart';
 import '../domain/photo_article.dart';
 import 'photo_article_widget.dart';
 
@@ -150,6 +152,43 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
       return;
     }
     final base = ref.read(baseDeDonneesProvider);
+    // Anti-doublon (V8) : avertissement non bloquant à l'ajout si un
+    // article actif très similaire existe déjà.
+    if (widget.articleId == null) {
+      final doublons = trouverDoublons(
+        nom: nom,
+        prixAchat: prixAchat,
+        articles: await base.tousArticles(),
+      );
+      if (doublons.isNotEmpty && mounted) {
+        final existant = doublons.first.article;
+        final continuer = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            key: const Key('doublon_dialogue'),
+            title: const Text('Article similaire déjà en stock'),
+            content: Text(
+              'Article similaire déjà en stock : ${existant.nom} '
+              '(${codeInventaire(existant.id)}).\n\n'
+              'Ajouter quand même un nouvel article ?',
+            ),
+            actions: [
+              TextButton(
+                key: const Key('doublon_annuler'),
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Annuler'),
+              ),
+              FilledButton(
+                key: const Key('doublon_continuer'),
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Continuer quand même'),
+              ),
+            ],
+          ),
+        );
+        if (!(continuer ?? false)) return;
+      }
+    }
     final compagnon = ArticlesCompanion(
       nom: Value(nom),
       categorie: Value(

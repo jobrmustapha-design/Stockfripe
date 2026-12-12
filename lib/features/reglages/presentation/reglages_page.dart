@@ -230,6 +230,19 @@ class ReglagesPage extends ConsumerWidget {
                 onTap: () => context.go('/etiquettes'),
               ),
             ),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: ListTile(
+                key: const Key('tuile_activite'),
+                leading: const Icon(Icons.history_outlined),
+                title: const Text('Journal d’activité'),
+                subtitle: const Text(
+                  'Ajouts, ventes, reposts et lots, jour par jour',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/activite'),
+              ),
+            ),
             const SizedBox(height: AppTokens.espaceM),
             Text('Abonnement', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: AppTokens.espaceS),

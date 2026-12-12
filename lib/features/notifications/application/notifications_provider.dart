@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/database.dart';
+import '../../compte/application/sauvegarde_auto_provider.dart';
 import '../../dashboard/application/stats_providers.dart';
 import '../../reglages/application/preferences_pro_provider.dart';
 import '../../reglages/application/theme_prefs_provider.dart';
@@ -15,8 +16,7 @@ const _cleReglages = 'notifications_reglages_v1';
 const _cleLues = 'notifications_lues_v1';
 
 /// Réglages par type de notification, persistés.
-class ReglagesNotificationsNotifier
-    extends Notifier<ReglagesNotifications> {
+class ReglagesNotificationsNotifier extends Notifier<ReglagesNotifications> {
   @override
   ReglagesNotifications build() {
     final reglages = reglagesNotificationsDefaut();
@@ -42,11 +42,11 @@ class ReglagesNotificationsNotifier
   Future<void> basculer(TypeNotification type, bool actif) async {
     state = {...state, type: actif};
     try {
-      await ref.read(sharedPrefsProvider).setString(
+      await ref
+          .read(sharedPrefsProvider)
+          .setString(
             _cleReglages,
-            jsonEncode({
-              for (final e in state.entries) e.key.name: e.value,
-            }),
+            jsonEncode({for (final e in state.entries) e.key.name: e.value}),
           );
     } catch (_) {
       // Pas de stockage (tests) : en mémoire seulement.
@@ -54,10 +54,10 @@ class ReglagesNotificationsNotifier
   }
 }
 
-final reglagesNotificationsProvider = NotifierProvider<
-    ReglagesNotificationsNotifier, ReglagesNotifications>(
-  ReglagesNotificationsNotifier.new,
-);
+final reglagesNotificationsProvider =
+    NotifierProvider<ReglagesNotificationsNotifier, ReglagesNotifications>(
+      ReglagesNotificationsNotifier.new,
+    );
 
 /// Clés des notifications lues, persistées.
 class NotificationsLuesNotifier extends Notifier<Set<String>> {
@@ -87,11 +87,10 @@ class NotificationsLuesNotifier extends Notifier<Set<String>> {
     try {
       // Borné pour ne pas grossir indéfiniment.
       final liste = state.toList();
-      final bornees =
-          liste.length > 200 ? liste.sublist(liste.length - 200) : liste;
-      await ref
-          .read(sharedPrefsProvider)
-          .setStringList(_cleLues, bornees);
+      final bornees = liste.length > 200
+          ? liste.sublist(liste.length - 200)
+          : liste;
+      await ref.read(sharedPrefsProvider).setStringList(_cleLues, bornees);
     } catch (_) {
       // Pas de stockage (tests) : en mémoire seulement.
     }
@@ -100,8 +99,8 @@ class NotificationsLuesNotifier extends Notifier<Set<String>> {
 
 final notificationsLuesProvider =
     NotifierProvider<NotificationsLuesNotifier, Set<String>>(
-  NotificationsLuesNotifier.new,
-);
+      NotificationsLuesNotifier.new,
+    );
 
 /// Notifications générées depuis les données réelles du moment.
 final notificationsProvider = Provider<List<NotificationLocale>>((ref) {
@@ -133,6 +132,11 @@ final notificationsProvider = Provider<List<NotificationLocale>>((ref) {
     beneficeMois: stats?.beneficeMois ?? 0,
     maintenant: DateTime.now(),
     reglages: ref.watch(reglagesNotificationsProvider),
+    dernierExportManuel: ref.watch(sauvegardeProtegeeProvider).dateExportManuel,
+    aDesDonnees: articles.isNotEmpty,
+    rappelSauvegardeMasqueLe: ref
+        .watch(sauvegardeProtegeeProvider)
+        .rappelMasqueLe,
   );
 });
 

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -58,31 +59,37 @@ class VentesPage extends ConsumerWidget {
                       ),
                       child: ListTile(
                         key: Key('vente_${v.vente.id}'),
+                        onTap: () => context.go('/ventes/recu/${v.vente.id}'),
                         title: Text(v.article.nom),
                         subtitle: Text(
                           'Vendu le ${_formatDate.format(v.vente.dateVente)}'
                           ' · ${v.vente.plateforme}'
                           ' · ${v.delaiVenteJours} j de détention',
                         ),
-                        trailing: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.end,
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              _formatEuros.format(v.vente.prixReel),
-                              style: Theme.of(context).textTheme.bodyMedium,
+                            Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  _formatEuros.format(v.vente.prixReel),
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                                Text(
+                                  '${positive ? '+' : ''}${_formatEuros.format(v.margeReelle)}',
+                                  style: Theme.of(context).textTheme.titleSmall
+                                      ?.copyWith(
+                                        color: positive
+                                            ? AppTokens.vertSucces
+                                            : AppTokens.rougeErreur,
+                                      ),
+                                ),
+                              ],
                             ),
-                            Text(
-                              '${positive ? '+' : ''}${_formatEuros.format(v.margeReelle)}',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleSmall
-                                  ?.copyWith(
-                                    color: positive
-                                        ? AppTokens.vertSucces
-                                        : AppTokens.rougeErreur,
-                                  ),
-                            ),
+                            const SizedBox(width: AppTokens.espaceS),
+                            const Icon(Icons.receipt_long_outlined),
                           ],
                         ),
                       ),
