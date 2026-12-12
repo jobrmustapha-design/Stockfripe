@@ -46,7 +46,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     final dernier = estDernierEcran(_index);
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(gradient: AppTokens.degradeMarque),
+        decoration: const BoxDecoration(gradient: AppTokens.degradeSignature),
         child: SafeArea(
           child: Column(
             children: [
@@ -57,7 +57,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   onPressed: widget.onTermine,
                   child: const Text(
                     'Passer',
-                    style: TextStyle(color: AppTokens.creme),
+                    style: TextStyle(
+                      fontFamily: 'Roboto',
+                      color: AppTokens.creme,
+                    ),
                   ),
                 ),
               ),
@@ -155,7 +158,8 @@ class _EcranPresentation extends StatelessWidget {
           Text(
             titre,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
+              fontFamily: 'Roboto',
               color: AppTokens.creme,
               fontSize: 28,
               fontWeight: FontWeight.w900,
@@ -165,7 +169,8 @@ class _EcranPresentation extends StatelessWidget {
           Text(
             texte,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
+              fontFamily: 'Roboto',
               color: AppTokens.creme,
               fontSize: AppTokens.texteL,
               height: 1.45,

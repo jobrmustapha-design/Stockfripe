@@ -45,8 +45,10 @@ class _GraphiqueBeneficesState extends State<GraphiqueBenefices> {
           child: LayoutBuilder(
             builder: (context, contraintes) {
               final largeurBarre =
-                  (contraintes.maxWidth / widget.donnees.length)
-                      .clamp(8.0, 60.0);
+                  (contraintes.maxWidth / widget.donnees.length).clamp(
+                    8.0,
+                    60.0,
+                  );
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -81,9 +83,8 @@ class _GraphiqueBeneficesState extends State<GraphiqueBenefices> {
             '${formatMoisLong.format(DateTime(widget.donnees[selection].annee, widget.donnees[selection].mois))} : '
             'bénéfice de ${formatEuros.format(widget.donnees[selection].montant)}',
             key: const Key('graphique_detail_mois'),
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(fontWeight: FontWeight.w600),
           ),
         ],
       ],
@@ -116,31 +117,33 @@ class _Barre extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final formatCompact =
-        NumberFormat.compactCurrency(locale: 'fr_FR', symbol: '€');
+    final formatCompact = NumberFormat.compactCurrency(
+      locale: 'fr_FR',
+      symbol: '€',
+    );
     final hauteurCible = (montant.abs() / maximum * 120).clamp(2.0, 120.0);
     final couleur = montant < 0
         ? AppTokens.rougeErreur
         : estMoisCourant
-            ? AppTokens.limeAccent
-            : AppTokens.vertSucces;
+        ? AppTokens.limeAccent
+        : AppTokens.vertSucces;
 
     Widget barre(double hauteur) => Container(
-          width: largeur,
-          height: hauteur,
-          decoration: BoxDecoration(
-            color: couleur,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(AppTokens.rayonS),
-            ),
-            border: estSelectionnee
-                ? Border.all(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: 2,
-                  )
-                : null,
-          ),
-        );
+      width: largeur,
+      height: hauteur,
+      decoration: BoxDecoration(
+        color: couleur,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppTokens.rayonS),
+        ),
+        border: estSelectionnee
+            ? Border.all(
+                color: Theme.of(context).colorScheme.onSurface,
+                width: 2,
+              )
+            : null,
+      ),
+    );
 
     return GestureDetector(
       onTap: onTap,
@@ -151,9 +154,8 @@ class _Barre extends StatelessWidget {
           Text(
             formatCompact.format(montant),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight:
-                      estSelectionnee ? FontWeight.w800 : FontWeight.w400,
-                ),
+              fontWeight: estSelectionnee ? FontWeight.w800 : FontWeight.w400,
+            ),
           ),
           const SizedBox(height: AppTokens.espaceXs),
           if (animationsReduites)
@@ -173,9 +175,8 @@ class _Barre extends StatelessWidget {
           Text(
             etiquette,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight:
-                      estMoisCourant ? FontWeight.w800 : FontWeight.w400,
-                ),
+              fontWeight: estMoisCourant ? FontWeight.w800 : FontWeight.w400,
+            ),
           ),
         ],
       ),

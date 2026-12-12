@@ -295,6 +295,7 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
                               child: const Text(
                                 'Couverture',
                                 style: TextStyle(
+                                  fontFamily: 'Roboto',
                                   color: AppTokens.limeAccent,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,

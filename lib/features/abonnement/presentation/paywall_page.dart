@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/design_pro.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../application/abonnement_providers.dart';
 import '../domain/abonnement.dart';
@@ -25,7 +26,7 @@ class PaywallPage extends ConsumerWidget {
           builder: (context, snapshot) {
             final produits = snapshot.data;
             if (produits == null) {
-              return const Center(child: CircularProgressIndicator());
+              return const SqueletteChargement(lignes: 4, hauteurLigne: 88);
             }
             return ListView(
               scrollCacheExtent: const ScrollCacheExtent.pixels(3000),
@@ -33,12 +34,11 @@ class PaywallPage extends ConsumerWidget {
               children: [
                 Container(
                   decoration: BoxDecoration(
-                    gradient: AppTokens.degradeMarque,
+                    gradient: AppTokens.degradePremium,
                     borderRadius: BorderRadius.circular(AppTokens.rayonXl),
                     boxShadow: [
                       BoxShadow(
-                        color:
-                            AppTokens.foretProfond.withValues(alpha: 0.28),
+                        color: AppTokens.foretProfond.withValues(alpha: 0.28),
                         blurRadius: 24,
                         offset: const Offset(0, 10),
                       ),
@@ -80,8 +80,7 @@ class PaywallPage extends ConsumerWidget {
                   Card(
                     key: Key('produit_${p.id}'),
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppTokens.rayonL),
+                      borderRadius: BorderRadius.circular(AppTokens.rayonL),
                       side: const BorderSide(
                         color: AppTokens.dorePremium,
                         width: 1.4,
@@ -130,9 +129,7 @@ class PaywallPage extends ConsumerWidget {
                     await ref.read(serviceAbonnementProvider).restaurer();
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Achats restaurés.'),
-                        ),
+                        const SnackBar(content: Text('Achats restaurés.')),
                       );
                     }
                   },
@@ -144,14 +141,12 @@ class PaywallPage extends ConsumerWidget {
                   children: [
                     TextButton(
                       key: const Key('lien_cgu'),
-                      onPressed: () =>
-                          launchUrl(Uri.parse(urlCgu)),
+                      onPressed: () => launchUrl(Uri.parse(urlCgu)),
                       child: const Text('Conditions d’utilisation'),
                     ),
                     TextButton(
                       key: const Key('lien_confidentialite'),
-                      onPressed: () =>
-                          launchUrl(Uri.parse(urlConfidentialite)),
+                      onPressed: () => launchUrl(Uri.parse(urlConfidentialite)),
                       child: const Text('Politique de confidentialité'),
                     ),
                   ],
@@ -171,9 +166,8 @@ class PaywallPage extends ConsumerWidget {
   ) async {
     await ref.read(serviceAbonnementProvider).acheter(produit.id);
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${produit.titre} activé.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('${produit.titre} activé.')));
       context.go('/reglages');
     }
   }

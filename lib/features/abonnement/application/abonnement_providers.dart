@@ -24,8 +24,9 @@ bool peutAjouterArticle(bool premium, int articlesActifs) {
 
 /// Détails de l'abonnement en cours (plan, dates), si connus.
 /// Recalculé à chaque changement d'état premium.
-final detailsAbonnementProvider =
-    FutureProvider<DetailsAbonnement?>((ref) async {
+final detailsAbonnementProvider = FutureProvider<DetailsAbonnement?>((
+  ref,
+) async {
   ref.watch(premiumProvider);
   return ref.read(serviceAbonnementProvider).details();
 });

@@ -4,7 +4,8 @@ import 'app_tokens.dart';
 import 'couleur_accent.dart';
 
 /// Construit les thèmes clair et sombre de StockFripe à partir des tokens.
-/// Style « version pro » : cartes bordées à ombre douce, champs remplis
+/// Style « design pro » (v2.0) : surfaces teintées bleu nuit, cartes à
+/// ombre signature, champs remplis
 /// arrondis, boutons pleins de 52 dp, navigation et dialogues soignés.
 abstract final class AppTheme {
   AppTheme._();
@@ -32,46 +33,126 @@ abstract final class AppTheme {
       onError: sombre ? AppTokens.encreSurMarqueSombre : Colors.white,
       surface: sombre ? AppTokens.surfaceSombre : Colors.white,
       onSurface: sombre ? AppTokens.encreSombre : AppTokens.encreClaire,
+      surfaceContainerLowest: sombre ? AppTokens.nuitProfonde : Colors.white,
+      surfaceContainerLow: sombre
+          ? const Color(0xFF0A1830)
+          : const Color(0xFFF7FAFE),
+      surfaceContainer: sombre
+          ? AppTokens.surfaceSombre
+          : const Color(0xFFEFF4FC),
+      surfaceContainerHigh: sombre
+          ? AppTokens.surfaceNuit
+          : AppTokens.surfaceTeinteeClaire,
       surfaceContainerHighest: sombre
-          ? const Color(0xFF16302A)
-          : const Color(0xFFEAF1EA),
-      outline: sombre ? const Color(0xFF2A4A3E) : const Color(0xFFD7E2D7),
+          ? const Color(0xFF16305E)
+          : const Color(0xFFDCE9FB),
+      onSurfaceVariant: sombre
+          ? const Color(0xFFB9CBE8)
+          : const Color(0xFF40536E),
+      primaryContainer: nuance.pastille(sombre),
+      onPrimaryContainer: sombre
+          ? AppTokens.encreSombre
+          : AppTokens.foretProfond,
+      secondaryContainer: sombre
+          ? const Color(0xFF0E2C4A)
+          : const Color(0xFFD8F4FC),
+      onSecondaryContainer: sombre
+          ? const Color(0xFFC9F2FD)
+          : const Color(0xFF064E63),
+      tertiaryContainer: sombre
+          ? const Color(0xFF3A2E10)
+          : const Color(0xFFF7EBC8),
+      onTertiaryContainer: sombre
+          ? const Color(0xFFF3DFAC)
+          : const Color(0xFF57430A),
+      outline: sombre ? const Color(0xFF33507E) : const Color(0xFFB9CCE6),
       outlineVariant: sombre
-          ? const Color(0xFF1E3A30)
-          : const Color(0xFFE3ECE3),
+          ? const Color(0xFF1D3560)
+          : const Color(0xFFD9E5F5),
+      inverseSurface: sombre ? AppTokens.creme : AppTokens.foretProfond,
+      onInverseSurface: sombre ? AppTokens.encreClaire : AppTokens.creme,
+      shadow: AppTokens.nuitProfonde,
+      scrim: AppTokens.nuitProfonde,
     );
 
-    final texteBase = TextTheme(
-      bodySmall: const TextStyle(
-        fontSize: AppTokens.texteS,
-        height: 1.45,
-        letterSpacing: 0.2,
-      ),
-      bodyMedium: const TextStyle(fontSize: AppTokens.texteM, height: 1.45),
-      bodyLarge: const TextStyle(fontSize: AppTokens.texteL, height: 1.5),
-      labelLarge: const TextStyle(
-        fontSize: AppTokens.texteL,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.2,
-      ),
-      titleSmall: const TextStyle(
-        fontSize: AppTokens.titreS,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.2,
-      ),
-      titleMedium: const TextStyle(
-        fontSize: AppTokens.titreM,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.4,
-      ),
-      headlineSmall: TextStyle(
-        fontSize: AppTokens.titreL,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.6,
-        fontFeatures: const [FontFeature.tabularFigures()],
-        color: scheme.onSurface,
-      ),
-    ).apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface);
+    const chiffres = [FontFeature.tabularFigures()];
+    final texteBase =
+        TextTheme(
+          displaySmall: TextStyle(
+            fontFamily: 'Roboto',
+            fontSize: 36,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.8,
+            height: 1.1,
+            fontFeatures: chiffres,
+          ),
+          headlineMedium: TextStyle(
+            fontFamily: 'Roboto',
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.6,
+            height: 1.15,
+            fontFeatures: chiffres,
+          ),
+          labelSmall: TextStyle(
+            fontFamily: 'Roboto',
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.6,
+          ),
+          labelMedium: TextStyle(
+            fontFamily: 'Roboto',
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.2,
+          ),
+          bodySmall: TextStyle(
+            fontFamily: 'Roboto',
+            fontSize: AppTokens.texteS,
+            height: 1.45,
+            letterSpacing: 0.2,
+          ),
+          bodyMedium: TextStyle(
+            fontFamily: 'Roboto',
+            fontSize: AppTokens.texteM,
+            height: 1.45,
+          ),
+          bodyLarge: TextStyle(
+            fontFamily: 'Roboto',
+            fontSize: AppTokens.texteL,
+            height: 1.5,
+          ),
+          labelLarge: TextStyle(
+            fontFamily: 'Roboto',
+            fontSize: AppTokens.texteL,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.2,
+          ),
+          titleSmall: TextStyle(
+            fontFamily: 'Roboto',
+            fontSize: AppTokens.titreS,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
+          ),
+          titleMedium: TextStyle(
+            fontFamily: 'Roboto',
+            fontSize: AppTokens.titreM,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+          ),
+          headlineSmall: TextStyle(
+            fontFamily: 'Roboto',
+            fontSize: AppTokens.titreL,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.6,
+            fontFeatures: chiffres,
+            color: scheme.onSurface,
+          ),
+        ).apply(
+          bodyColor: scheme.onSurface,
+          displayColor: scheme.onSurface,
+          fontFamily: 'Roboto',
+        );
 
     final bordureChamp = OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppTokens.rayonM),
@@ -89,6 +170,9 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      // Typographie explicite : Roboto (police système Android, libre),
+      // chiffres tabulaires sur les montants via le TextTheme.
+      fontFamily: 'Roboto',
       colorScheme: scheme,
       scaffoldBackgroundColor: sombre
           ? AppTokens.fondSombre
@@ -101,6 +185,7 @@ abstract final class AppTheme {
         backgroundColor: sombre ? AppTokens.fondSombre : AppTokens.fondClair,
         foregroundColor: scheme.onSurface,
         titleTextStyle: TextStyle(
+          fontFamily: 'Roboto',
           fontSize: AppTokens.titreM,
           fontWeight: FontWeight.w800,
           letterSpacing: -0.4,
@@ -120,8 +205,14 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(AppTokens.rayonM),
           borderSide: BorderSide(color: scheme.error),
         ),
-        labelStyle: TextStyle(color: scheme.onSurface.withValues(alpha: 0.75)),
-        hintStyle: TextStyle(color: scheme.onSurface.withValues(alpha: 0.5)),
+        labelStyle: TextStyle(
+          fontFamily: 'Roboto',
+          color: scheme.onSurface.withValues(alpha: 0.75),
+        ),
+        hintStyle: TextStyle(
+          fontFamily: 'Roboto',
+          color: scheme.onSurface.withValues(alpha: 0.5),
+        ),
         prefixIconColor: scheme.primary,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppTokens.espaceM,
@@ -144,7 +235,8 @@ abstract final class AppTheme {
           minimumSize: tailleBouton,
           padding: margeBouton,
           shape: formeBouton,
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
+            fontFamily: 'Roboto',
             fontSize: AppTokens.texteL,
             fontWeight: FontWeight.w700,
           ),
@@ -169,7 +261,10 @@ abstract final class AppTheme {
         style: TextButton.styleFrom(
           minimumSize: const Size(0, AppTokens.cibleTactileMin),
           shape: formeBouton,
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          textStyle: TextStyle(
+            fontFamily: 'Roboto',
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       chipTheme: ChipThemeData(
@@ -181,6 +276,7 @@ abstract final class AppTheme {
         selectedColor: nuance.pastille(sombre),
         checkmarkColor: scheme.primary,
         labelStyle: TextStyle(
+          fontFamily: 'Roboto',
           fontSize: AppTokens.texteM,
           fontWeight: FontWeight.w600,
           color: scheme.onSurface,
@@ -197,7 +293,8 @@ abstract final class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppTokens.rayonL),
         ),
-        extendedTextStyle: const TextStyle(
+        extendedTextStyle: TextStyle(
+          fontFamily: 'Roboto',
           fontSize: AppTokens.texteL,
           fontWeight: FontWeight.w700,
         ),
@@ -209,6 +306,7 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(AppTokens.rayonXl),
         ),
         titleTextStyle: TextStyle(
+          fontFamily: 'Roboto',
           fontSize: AppTokens.titreS,
           fontWeight: FontWeight.w800,
           color: scheme.onSurface,
@@ -218,6 +316,7 @@ abstract final class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: sombre ? AppTokens.creme : AppTokens.foretProfond,
         contentTextStyle: TextStyle(
+          fontFamily: 'Roboto',
           color: sombre ? AppTokens.encreClaire : AppTokens.creme,
           fontWeight: FontWeight.w600,
         ),
@@ -238,6 +337,127 @@ abstract final class AppTheme {
       ),
       dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: scheme.primary),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 8,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppTokens.rayonXl),
+          ),
+        ),
+        dragHandleColor: scheme.outline,
+        dragHandleSize: const Size(44, 5),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTokens.rayonM),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+        textStyle: TextStyle(
+          fontFamily: 'Roboto',
+          fontSize: AppTokens.texteM,
+          fontWeight: FontWeight.w600,
+          color: scheme.onSurface,
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          backgroundColor: scheme.surfaceContainer,
+          foregroundColor: scheme.onSurfaceVariant,
+          selectedBackgroundColor: nuance.pastille(sombre),
+          selectedForegroundColor: scheme.primary,
+          side: BorderSide(color: scheme.outlineVariant),
+          textStyle: TextStyle(
+            fontFamily: 'Roboto',
+            fontSize: AppTokens.texteM,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (e) => e.contains(WidgetState.selected)
+              ? scheme.onPrimary
+              : scheme.outline,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (e) => e.contains(WidgetState.selected)
+              ? scheme.primary
+              : scheme.surfaceContainerHighest,
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: scheme.primary,
+        inactiveTrackColor: scheme.surfaceContainerHighest,
+        thumbColor: scheme.primary,
+        overlayColor: scheme.primary.withValues(alpha: 0.12),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (e) => e.contains(WidgetState.selected)
+              ? scheme.primary
+              : Colors.transparent,
+        ),
+        checkColor: WidgetStatePropertyAll(scheme.onPrimary),
+        side: BorderSide(color: scheme.outline, width: 1.6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (e) => e.contains(WidgetState.selected)
+              ? scheme.primary
+              : scheme.outline,
+        ),
+      ),
+      badgeTheme: BadgeThemeData(
+        backgroundColor: AppTokens.cyanElectrique,
+        textColor: AppTokens.nuitProfonde,
+        textStyle: TextStyle(
+          fontFamily: 'Roboto',
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: scheme.inverseSurface,
+          borderRadius: BorderRadius.circular(AppTokens.rayonS),
+        ),
+        textStyle: TextStyle(
+          fontFamily: 'Roboto',
+          color: scheme.onInverseSurface,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      expansionTileTheme: ExpansionTileThemeData(
+        iconColor: scheme.primary,
+        collapsedIconColor: scheme.onSurfaceVariant,
+        shape: const Border(),
+        collapsedShape: const Border(),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: scheme.primary,
+        unselectedLabelColor: scheme.onSurfaceVariant,
+        indicatorColor: scheme.primary,
+        dividerColor: scheme.outlineVariant,
+        labelStyle: TextStyle(
+          fontFamily: 'Roboto',
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      scrollbarTheme: ScrollbarThemeData(
+        thumbColor: WidgetStatePropertyAll(
+          scheme.primary.withValues(alpha: 0.35),
+        ),
+        radius: const Radius.circular(99),
+        thickness: const WidgetStatePropertyAll(4),
+      ),
+      iconTheme: IconThemeData(color: scheme.onSurfaceVariant, size: 24),
       navigationBarTheme: NavigationBarThemeData(
         height: 76,
         elevation: 0,
@@ -262,6 +482,7 @@ abstract final class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((etats) {
           final actif = etats.contains(WidgetState.selected);
           return TextStyle(
+            fontFamily: 'Roboto',
             fontSize: AppTokens.texteS,
             fontWeight: actif ? FontWeight.w700 : FontWeight.w500,
             color: actif

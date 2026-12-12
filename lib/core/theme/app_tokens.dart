@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Design tokens de StockFripe — identité « version pro » (étape 9).
+/// Design tokens de StockFripe — identité « design pro » (étape 18, v2.0).
 ///
 /// Source unique de vérité pour les couleurs, les espacements, les rayons,
 /// la typographie et les durées. Aucune valeur visuelle « en dur » ailleurs
@@ -83,6 +83,61 @@ abstract final class AppTokens {
     colors: [foretProfond, emeraude],
   );
 
+  /// Bleu nuit quasi noir des fonds héros et du splash.
+  static const Color nuitProfonde = Color(0xFF04122B);
+
+  /// Cyan électrique, point lumineux des dégradés signature.
+  static const Color cyanElectrique = Color(0xFF38E1FF);
+
+  /// Violet discret de transition dans le dégradé signature (reste
+  /// dans la famille bleue choisie par l'utilisateur).
+  static const Color indigoTransition = Color(0xFF3B5BFF);
+
+  /// Surface teintée bleu nuit (cartes héros secondaires, mode sombre).
+  static const Color surfaceNuit = Color(0xFF0E2145);
+
+  /// Surface teintée claire (zones mises en avant, mode clair).
+  static const Color surfaceTeinteeClaire = Color(0xFFE3EEFD);
+
+  /// Dégradé signature 3 arrêts : nuit → royal → cyan. Héros du
+  /// dashboard, splash, onboarding, paywall.
+  static const LinearGradient degradeSignature = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [nuitProfonde, foretProfond, emeraude, indigoTransition],
+    stops: [0, 0.42, 0.78, 1],
+  );
+
+  /// Dégradé Premium : nuit + doré, réservé à l'abonnement.
+  static const LinearGradient degradePremium = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [nuitProfonde, Color(0xFF1B2A52), Color(0xFF6B5518)],
+  );
+
+  /// Halo cyan des héros (lueur douce derrière les chiffres clés).
+  static const RadialGradient haloCyan = RadialGradient(
+    colors: [Color(0x5538E1FF), Color(0x0038E1FF)],
+  );
+
+  /// Ombre signature des cartes héros (bleu nuit teintée, jamais grise).
+  static List<BoxShadow> ombreHero = [
+    BoxShadow(
+      color: foretProfond.withValues(alpha: 0.28),
+      blurRadius: 28,
+      offset: const Offset(0, 14),
+    ),
+  ];
+
+  /// Ombre douce des cartes standard.
+  static List<BoxShadow> ombreCarte(bool sombre) => [
+    BoxShadow(
+      color: foretProfond.withValues(alpha: sombre ? 0.35 : 0.08),
+      blurRadius: 18,
+      offset: const Offset(0, 6),
+    ),
+  ];
+
   // ------------------------------------------------------------------
   // Espacements (multiples de 4)
   // ------------------------------------------------------------------
@@ -126,4 +181,9 @@ abstract final class AppTokens {
   // ------------------------------------------------------------------
   static const Duration dureeRapide = Duration(milliseconds: 150);
   static const Duration dureeNormale = Duration(milliseconds: 300);
+  static const Duration dureeLente = Duration(milliseconds: 550);
+
+  /// Courbe signature des micro-interactions (sortie douce, léger
+  /// dépassement maîtrisé).
+  static const Curve courbeSignature = Curves.easeOutCubic;
 }

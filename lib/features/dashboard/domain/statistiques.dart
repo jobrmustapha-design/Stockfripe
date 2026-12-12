@@ -2,7 +2,11 @@ import '../../../core/data/database.dart';
 
 /// Bénéfice d'un mois donné (pour le graphique).
 class BeneficeMensuel {
-  const BeneficeMensuel({required this.annee, required this.mois, required this.montant});
+  const BeneficeMensuel({
+    required this.annee,
+    required this.mois,
+    required this.montant,
+  });
 
   final int annee;
   final int mois;
@@ -83,9 +87,12 @@ Statistiques calculerStatistiques(
   final delaiMoyen = ventes.isEmpty
       ? null
       : ventes
-              .map((v) => v.vente.dateVente.difference(v.article.dateAchat).inDays)
-              .reduce((a, b) => a + b) /
-          ventes.length;
+                .map(
+                  (v) =>
+                      v.vente.dateVente.difference(v.article.dateAchat).inDays,
+                )
+                .reduce((a, b) => a + b) /
+            ventes.length;
 
   // Valeur du stock non vendu (au prix d'achat).
   final valeurStock = articles
@@ -97,9 +104,11 @@ Statistiques calculerStatistiques(
   for (var i = 5; i >= 0; i--) {
     final cible = DateTime(annee, mois - i);
     final total = ventes
-        .where((v) =>
-            v.vente.dateVente.year == cible.year &&
-            v.vente.dateVente.month == cible.month)
+        .where(
+          (v) =>
+              v.vente.dateVente.year == cible.year &&
+              v.vente.dateVente.month == cible.month,
+        )
         .fold<double>(0, (t, v) => t + v.margeReelle);
     parMois.add(
       BeneficeMensuel(annee: cible.year, mois: cible.month, montant: total),

@@ -64,8 +64,8 @@ class CotisationsNotifier extends Notifier<ReglageCotisations> {
 
 final cotisationsProvider =
     NotifierProvider<CotisationsNotifier, ReglageCotisations>(
-  CotisationsNotifier.new,
-);
+      CotisationsNotifier.new,
+    );
 
 /// Objectif de bénéfice mensuel en euros (0 = pas d'objectif).
 class ObjectifMensuelNotifier extends Notifier<double> {
@@ -90,5 +90,5 @@ class ObjectifMensuelNotifier extends Notifier<double> {
 
 final objectifMensuelProvider =
     NotifierProvider<ObjectifMensuelNotifier, double>(
-  ObjectifMensuelNotifier.new,
-);
+      ObjectifMensuelNotifier.new,
+    );

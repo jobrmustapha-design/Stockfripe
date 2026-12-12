@@ -77,9 +77,7 @@ class GestionAbonnementPage extends ConsumerWidget {
                           const SizedBox(width: AppTokens.espaceM),
                           Expanded(
                             child: Text(
-                              premium
-                                  ? 'Premium actif'
-                                  : 'Version gratuite',
+                              premium ? 'Premium actif' : 'Version gratuite',
                               key: const Key('gestion_plan_actuel'),
                               style: theme.textTheme.titleMedium?.copyWith(
                                 color: AppTokens.creme,
@@ -106,8 +104,8 @@ class GestionAbonnementPage extends ConsumerWidget {
                                 'Articles illimités',
                               ].join('\n')
                             : 'Jusqu’à $plafondArticlesGratuits articles '
-                                'actifs, toutes les fonctions de gestion '
-                                'incluses.',
+                                  'actifs, toutes les fonctions de gestion '
+                                  'incluses.',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: AppTokens.creme.withValues(alpha: 0.9),
                         ),
@@ -139,8 +137,7 @@ class GestionAbonnementPage extends ConsumerWidget {
                               const SizedBox(height: AppTokens.espaceS),
                               JaugeAnimee(
                                 progression: usage.progression,
-                                couleur: usage.plafondAtteint ||
-                                        usage.approche
+                                couleur: usage.plafondAtteint || usage.approche
                                     ? AppTokens.ambreAvertissement
                                     : null,
                               ),
@@ -148,21 +145,18 @@ class GestionAbonnementPage extends ConsumerWidget {
                               Text(
                                 usage.plafondAtteint
                                     ? 'Plafond atteint : passez à Premium '
-                                        'pour ajouter d’autres articles, '
-                                        'ou vendez/archivez du stock.'
+                                          'pour ajouter d’autres articles, '
+                                          'ou vendez/archivez du stock.'
                                     : 'Il vous reste '
-                                        '${usage.placesRestantes} place(s) '
-                                        'en version gratuite.',
+                                          '${usage.placesRestantes} place(s) '
+                                          'en version gratuite.',
                               ),
                             ],
                           ),
                   ),
                 ),
                 const SizedBox(height: AppTokens.espaceM),
-                Text(
-                  'Gratuit ou Premium ?',
-                  style: theme.textTheme.titleSmall,
-                ),
+                Text('Gratuit ou Premium ?', style: theme.textTheme.titleSmall),
                 const SizedBox(height: AppTokens.espaceS),
                 Card(
                   child: Column(
@@ -199,11 +193,7 @@ class GestionAbonnementPage extends ConsumerWidget {
                   key: const Key('gestion_passer_premium'),
                   onPressed: () => context.go('/abonnement'),
                   icon: const Icon(Icons.workspace_premium_outlined),
-                  label: Text(
-                    premium
-                        ? 'Changer de plan'
-                        : 'Passer à Premium',
-                  ),
+                  label: Text(premium ? 'Changer de plan' : 'Passer à Premium'),
                 ),
                 const SizedBox(height: AppTokens.espaceS),
                 OutlinedButton.icon(
@@ -213,9 +203,7 @@ class GestionAbonnementPage extends ConsumerWidget {
                     ref.invalidate(detailsAbonnementProvider);
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Achats restaurés.'),
-                        ),
+                        const SnackBar(content: Text('Achats restaurés.')),
                       );
                     }
                   },
@@ -223,10 +211,7 @@ class GestionAbonnementPage extends ConsumerWidget {
                   label: const Text('Restaurer mes achats'),
                 ),
                 const SizedBox(height: AppTokens.espaceM),
-                Text(
-                  'Gérer ou annuler',
-                  style: theme.textTheme.titleSmall,
-                ),
+                Text('Gérer ou annuler', style: theme.textTheme.titleSmall),
                 const SizedBox(height: AppTokens.espaceS),
                 Card(
                   child: Column(
@@ -251,9 +236,8 @@ class GestionAbonnementPage extends ConsumerWidget {
                           'Gérer, changer ou annuler sur Android',
                         ),
                         trailing: const Icon(Icons.open_in_new),
-                        onTap: () => launchUrl(
-                          Uri.parse(urlGestionAbonnementGoogle),
-                        ),
+                        onTap: () =>
+                            launchUrl(Uri.parse(urlGestionAbonnementGoogle)),
                       ),
                     ],
                   ),
@@ -285,8 +269,7 @@ class GestionAbonnementPage extends ConsumerWidget {
                       child: const Text('Conditions d’utilisation'),
                     ),
                     TextButton(
-                      onPressed: () =>
-                          launchUrl(Uri.parse(urlConfidentialite)),
+                      onPressed: () => launchUrl(Uri.parse(urlConfidentialite)),
                       child: const Text('Politique de confidentialité'),
                     ),
                   ],

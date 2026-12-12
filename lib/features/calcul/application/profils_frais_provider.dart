@@ -26,15 +26,15 @@ const profilsFraisDefaut = <ProfilFrais>[
 final profilsFraisProvider = StreamProvider<List<ProfilFrais>>((ref) {
   final base = ref.watch(baseDeDonneesProvider);
   return base.observerProfils().map(
-        (lignes) => [
-          for (final l in lignes)
-            ProfilFrais(
-              plateforme: l.plateforme,
-              pourcentage: l.pourcentage,
-              fixe: l.fixe,
-            ),
-        ],
-      );
+    (lignes) => [
+      for (final l in lignes)
+        ProfilFrais(
+          plateforme: l.plateforme,
+          pourcentage: l.pourcentage,
+          fixe: l.fixe,
+        ),
+    ],
+  );
 });
 
 /// Met à jour (ou crée) le profil de frais d'une plateforme.
@@ -53,5 +53,5 @@ class PlateformeSelectionneeNotifier extends Notifier<String> {
 
 final plateformeSelectionneeProvider =
     NotifierProvider<PlateformeSelectionneeNotifier, String>(
-  PlateformeSelectionneeNotifier.new,
-);
+      PlateformeSelectionneeNotifier.new,
+    );

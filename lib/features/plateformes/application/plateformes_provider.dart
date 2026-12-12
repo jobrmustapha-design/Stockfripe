@@ -20,10 +20,7 @@ class PlateformesNotifier extends Notifier<List<PlateformeInfo>> {
       }
       final decode = jsonDecode(brut);
       if (decode is! List) return List.of(cataloguePlateformes);
-      final liste = [
-        for (final e in decode)
-          ?PlateformeInfo.fromJson(e),
-      ];
+      final liste = [for (final e in decode) ?PlateformeInfo.fromJson(e)];
       return fusionnerCatalogue(liste);
     } catch (_) {
       return List.of(cataloguePlateformes);
@@ -32,7 +29,9 @@ class PlateformesNotifier extends Notifier<List<PlateformeInfo>> {
 
   Future<void> _persister() async {
     try {
-      await ref.read(sharedPrefsProvider).setString(
+      await ref
+          .read(sharedPrefsProvider)
+          .setString(
             _clePlateformes,
             jsonEncode([for (final p in state) p.toJson()]),
           );
@@ -52,10 +51,7 @@ class PlateformesNotifier extends Notifier<List<PlateformeInfo>> {
 
   /// Modifie une plateforme (badge, activation ; renommage réservé aux
   /// personnalisées pour garder la compatibilité des données).
-  Future<String?> modifier(
-    String nomActuel,
-    PlateformeInfo nouvelle,
-  ) async {
+  Future<String?> modifier(String nomActuel, PlateformeInfo nouvelle) async {
     final erreur = validerNomPlateforme(
       state,
       nouvelle.nom,
@@ -63,7 +59,8 @@ class PlateformesNotifier extends Notifier<List<PlateformeInfo>> {
     );
     if (erreur != null) return erreur;
     state = [
-      for (final p in state) if (p.nom == nomActuel) nouvelle else p,
+      for (final p in state)
+        if (p.nom == nomActuel) nouvelle else p,
     ];
     await _persister();
     return null;
@@ -89,7 +86,10 @@ class PlateformesNotifier extends Notifier<List<PlateformeInfo>> {
   Future<bool> supprimer(String nom) async {
     final cible = state.firstWhere((p) => p.nom == nom);
     if (!cible.personnalisee) return false;
-    state = [for (final p in state) if (p.nom != nom) p];
+    state = [
+      for (final p in state)
+        if (p.nom != nom) p,
+    ];
     await _persister();
     return true;
   }
@@ -97,8 +97,8 @@ class PlateformesNotifier extends Notifier<List<PlateformeInfo>> {
 
 final plateformesProvider =
     NotifierProvider<PlateformesNotifier, List<PlateformeInfo>>(
-  PlateformesNotifier.new,
-);
+      PlateformesNotifier.new,
+    );
 
 /// Plateformes actives uniquement (sélecteurs).
 final plateformesActivesProvider = Provider<List<PlateformeInfo>>((ref) {

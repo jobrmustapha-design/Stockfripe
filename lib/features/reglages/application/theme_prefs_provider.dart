@@ -20,8 +20,7 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
     if (parametre == 'clair') return ThemeMode.light;
     if (parametre == 'sombre') return ThemeMode.dark;
     try {
-      final valeur =
-          ref.read(sharedPrefsProvider).getString(_cleTheme);
+      final valeur = ref.read(sharedPrefsProvider).getString(_cleTheme);
       return switch (valeur) {
         'clair' => ThemeMode.light,
         'sombre' => ThemeMode.dark,
@@ -49,5 +48,6 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
   }
 }
 
-final themeModeProvider =
-    NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
+  ThemeModeNotifier.new,
+);

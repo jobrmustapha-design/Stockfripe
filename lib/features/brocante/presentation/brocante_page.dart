@@ -62,7 +62,9 @@ class _BrocantePageState extends ConsumerState<BrocantePage> {
 
   Future<void> _demarrer() async {
     setState(() => _resumeFin = null);
-    await ref.read(sessionBrocanteProvider.notifier).demarrer(
+    await ref
+        .read(sessionBrocanteProvider.notifier)
+        .demarrer(
           budget: parseMontant(_budget.text) ?? 0,
           lieu: _lieu.text.trim().isEmpty ? 'Brocante' : _lieu.text.trim(),
         );
@@ -97,7 +99,9 @@ class _BrocantePageState extends ConsumerState<BrocantePage> {
       return;
     }
     final prixEstime = parseMontant(_prixEstime.text) ?? 0;
-    await ref.read(baseDeDonneesProvider).ajouterArticle(
+    await ref
+        .read(baseDeDonneesProvider)
+        .ajouterArticle(
           ArticlesCompanion.insert(
             nom: nom,
             categorie: Value(_categorie),
@@ -107,7 +111,9 @@ class _BrocantePageState extends ConsumerState<BrocantePage> {
             prixVenteVise: Value(prixEstime > 0 ? prixEstime : null),
           ),
         );
-    await ref.read(sessionBrocanteProvider.notifier).ajouterAchat(
+    await ref
+        .read(sessionBrocanteProvider.notifier)
+        .ajouterAchat(
           AchatBrocante(
             nom: nom,
             categorie: _categorie,
@@ -119,9 +125,8 @@ class _BrocantePageState extends ConsumerState<BrocantePage> {
     _nom.clear();
     _prixAchat.clear();
     _prixEstime.clear();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('« $nom » ajouté au stock.')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('« $nom » ajouté au stock.')));
   }
 
   Future<void> _terminer(SessionBrocante session) async {
@@ -149,8 +154,7 @@ class _BrocantePageState extends ConsumerState<BrocantePage> {
       ),
     );
     if (!(confirme ?? false) || !mounted) return;
-    final resume =
-        await ref.read(sessionBrocanteProvider.notifier).terminer();
+    final resume = await ref.read(sessionBrocanteProvider.notifier).terminer();
     if (mounted) setState(() => _resumeFin = resume);
   }
 
@@ -293,8 +297,9 @@ class _BrocantePageState extends ConsumerState<BrocantePage> {
               child: TextField(
                 key: const Key('brocante_prix_achat'),
                 controller: _prixAchat,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: const InputDecoration(
                   labelText: 'Prix d’achat',
                   suffixText: '€',
@@ -306,8 +311,9 @@ class _BrocantePageState extends ConsumerState<BrocantePage> {
               child: TextField(
                 key: const Key('brocante_prix_estime'),
                 controller: _prixEstime,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: const InputDecoration(
                   labelText: 'Revente estimée',
                   suffixText: '€',
@@ -323,9 +329,7 @@ class _BrocantePageState extends ConsumerState<BrocantePage> {
             '${prixEstime > 0 ? ' (${(marge / prixEstime * 100).toStringAsFixed(0)} % du prix de vente)' : ''}',
             key: const Key('brocante_marge_instantanee'),
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: marge >= 0
-                  ? AppTokens.vertSucces
-                  : AppTokens.rougeErreur,
+              color: marge >= 0 ? AppTokens.vertSucces : AppTokens.rougeErreur,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -351,10 +355,7 @@ class _BrocantePageState extends ConsumerState<BrocantePage> {
         ),
         const SizedBox(height: AppTokens.espaceL),
         if (session.achats.isNotEmpty) ...[
-          Text(
-            'Achats de la session',
-            style: theme.textTheme.titleSmall,
-          ),
+          Text('Achats de la session', style: theme.textTheme.titleSmall),
           const SizedBox(height: AppTokens.espaceS),
           for (final achat in session.achats.reversed)
             Card(

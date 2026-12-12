@@ -32,8 +32,10 @@ const messagesPublicite = <String>[
 
 /// Message du jour (rotation quotidienne stable).
 String messagePubliciteDuJour(DateTime maintenant) {
-  final jour = DateTime(maintenant.year, maintenant.month, maintenant.day)
-      .difference(DateTime(2026))
-      .inDays;
+  final jour = DateTime(
+    maintenant.year,
+    maintenant.month,
+    maintenant.day,
+  ).difference(DateTime(2026)).inDays;
   return messagesPublicite[jour.abs() % messagesPublicite.length];
 }

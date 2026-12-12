@@ -212,6 +212,7 @@ class _BarresTop extends StatelessWidget {
                   '${ligne.benefice >= 0 ? '+' : ''}'
                   '${_formatEuros.format(ligne.benefice)}',
                   style: TextStyle(
+                    fontFamily: 'Roboto',
                     color: ligne.benefice >= 0
                         ? AppTokens.vertSucces
                         : AppTokens.rougeErreur,

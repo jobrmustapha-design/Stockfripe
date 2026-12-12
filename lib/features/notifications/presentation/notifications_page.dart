@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/design_pro.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../application/notifications_provider.dart';
 import '../domain/notification_locale.dart';
@@ -68,23 +69,12 @@ class NotificationsPage extends ConsumerWidget {
           padding: const EdgeInsets.all(AppTokens.espaceM),
           children: [
             if (notifications.isEmpty)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppTokens.espaceM),
-                  child: Column(
-                    children: [
-                      const IconeEtatVide(Icons.notifications_none_outlined),
-                      const SizedBox(height: AppTokens.espaceM),
-                      Text(
-                        'Rien à signaler pour le moment. Stock dormant, '
-                        'objectif, seuils DAC7 et bilan hebdomadaire '
-                        'apparaîtront ici.',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                    ],
-                  ),
-                ),
+              const EtatVideIllustre(
+                icone: Icons.notifications_none_outlined,
+                titre: 'Rien à signaler',
+                message:
+                    'Stock dormant, objectif, seuils DAC7 et bilan '
+                    'hebdomadaire apparaîtront ici.',
               )
             else
               for (final n in notifications) ...[
@@ -105,6 +95,7 @@ class NotificationsPage extends ConsumerWidget {
                     title: Text(
                       n.titre,
                       style: TextStyle(
+                        fontFamily: 'Roboto',
                         fontWeight: lues.contains(n.cle)
                             ? FontWeight.w400
                             : FontWeight.w700,

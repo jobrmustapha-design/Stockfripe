@@ -34,8 +34,7 @@ double margeApresCotisations({
   required double margeNette,
   required double prixVente,
   required double tauxCotisations,
-}) =>
-    margeNette - cotisationsEstimees(prixVente, tauxCotisations);
+}) => margeNette - cotisationsEstimees(prixVente, tauxCotisations);
 
 /// Cible de marge : soit un montant en euros, soit un pourcentage du
 /// prix de vente (0,30 = 30 %).
@@ -47,8 +46,7 @@ class CibleMarge {
   final double? pourcentage;
 
   /// Marge cible en euros pour un prix de vente donné.
-  double enEuros(double prixVente) =>
-      montant ?? prixVente * (pourcentage ?? 0);
+  double enEuros(double prixVente) => montant ?? prixVente * (pourcentage ?? 0);
 }
 
 /// Prix de vente minimum pour atteindre la marge cible après frais de
@@ -61,16 +59,11 @@ double? prixPlancher({
   required double tauxCotisations,
   required CibleMarge cible,
 }) {
-  final denominateur = 1 -
-      profil.pourcentage -
-      tauxCotisations -
-      (cible.pourcentage ?? 0);
+  final denominateur =
+      1 - profil.pourcentage - tauxCotisations - (cible.pourcentage ?? 0);
   if (denominateur <= 0) return null;
-  final numerateur = prixAchat +
-      profil.fixe +
-      fraisEnvoi +
-      autresFrais +
-      (cible.montant ?? 0);
+  final numerateur =
+      prixAchat + profil.fixe + fraisEnvoi + autresFrais + (cible.montant ?? 0);
   final prix = numerateur / denominateur;
   return prix < 0 ? 0 : prix;
 }
@@ -86,8 +79,7 @@ double prixAchatMaximum({
   required double tauxCotisations,
   required CibleMarge cible,
 }) {
-  final fraisPlateforme =
-      prixVenteVise * profil.pourcentage + profil.fixe;
+  final fraisPlateforme = prixVenteVise * profil.pourcentage + profil.fixe;
   return prixVenteVise -
       fraisPlateforme -
       fraisEnvoi -

@@ -68,5 +68,5 @@ class SessionBrocanteNotifier extends Notifier<SessionBrocante?> {
 
 final sessionBrocanteProvider =
     NotifierProvider<SessionBrocanteNotifier, SessionBrocante?>(
-  SessionBrocanteNotifier.new,
-);
+      SessionBrocanteNotifier.new,
+    );

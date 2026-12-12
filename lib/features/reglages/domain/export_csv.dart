@@ -13,7 +13,8 @@ String _csv(String valeur) {
 }
 
 /// Formate un montant à la française (virgule) pour l'export.
-String _montant(double valeur) => valeur.toStringAsFixed(2).replaceAll('.', ',');
+String _montant(double valeur) =>
+    valeur.toStringAsFixed(2).replaceAll('.', ',');
 
 /// Formate une date en JJ/MM/AAAA.
 String _date(DateTime d) =>

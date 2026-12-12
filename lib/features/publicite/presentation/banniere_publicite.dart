@@ -15,8 +15,7 @@ class PubliciteFermeeNotifier extends Notifier<bool> {
   void fermer() => state = true;
 }
 
-final publiciteFermeeProvider =
-    NotifierProvider<PubliciteFermeeNotifier, bool>(
+final publiciteFermeeProvider = NotifierProvider<PubliciteFermeeNotifier, bool>(
   PubliciteFermeeNotifier.new,
 );
 
@@ -51,9 +50,15 @@ class BannierePublicite extends ConsumerWidget {
           AppTokens.espaceM,
           0,
         ),
-        child: Card(
+        child: Container(
           key: const Key('banniere_publicite'),
-          color: AppTokens.foretProfond,
+          decoration: BoxDecoration(
+            gradient: AppTokens.degradeSignature,
+            borderRadius: BorderRadius.circular(AppTokens.rayonL),
+            border: Border.all(
+              color: AppTokens.cyanElectrique.withValues(alpha: 0.35),
+            ),
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppTokens.espaceM,
@@ -73,6 +78,8 @@ class BannierePublicite extends ConsumerWidget {
                     children: [
                       Text(
                         'Publicité · StockFripe Premium',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: AppTokens.limeAccent,
                           fontWeight: FontWeight.w700,
@@ -80,6 +87,8 @@ class BannierePublicite extends ConsumerWidget {
                       ),
                       Text(
                         messagePubliciteDuJour(DateTime.now()),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: AppTokens.creme,
                         ),
@@ -92,7 +101,10 @@ class BannierePublicite extends ConsumerWidget {
                   onPressed: () => context.go('/abonnement'),
                   child: const Text(
                     'Découvrir',
-                    style: TextStyle(color: AppTokens.limeAccent),
+                    style: TextStyle(
+                      fontFamily: 'Roboto',
+                      color: AppTokens.limeAccent,
+                    ),
                   ),
                 ),
                 IconButton(

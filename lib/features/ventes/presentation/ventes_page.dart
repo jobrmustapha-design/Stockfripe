@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/design_pro.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../stock/application/stock_providers.dart';
 
@@ -22,75 +23,69 @@ class VentesPage extends ConsumerWidget {
       appBar: AppBar(title: const TitreMarque('Ventes')),
       body: SafeArea(
         child: ventes.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const SqueletteChargement(lignes: 5),
           error: (erreur, _) => Center(child: Text('Erreur : $erreur')),
           data: (liste) => liste.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTokens.espaceL),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const IconeEtatVide(Icons.sell_outlined),
-                        const SizedBox(height: AppTokens.espaceM),
-                        Text(
-                          'Aucune vente',
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: AppTokens.espaceS),
-                        const Text(
-                          'Marquez un article « vendu » depuis le Stock : '
-                          'sa marge réelle apparaîtra ici.',
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
+              ? EtatVideIllustre(
+                  icone: Icons.sell_outlined,
+                  titre: 'Aucune vente',
+                  message:
+                      'Marquez un article « vendu » depuis le Stock : '
+                      'sa marge réelle apparaîtra ici.',
+                  actionLibelle: 'Voir mon stock',
+                  onAction: () => context.go('/stock'),
                 )
               : ListView.builder(
                   itemCount: liste.length,
                   itemBuilder: (context, i) {
                     final v = liste[i];
                     final positive = v.margeReelle >= 0;
-                    return Card(
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: AppTokens.espaceM,
-                        vertical: AppTokens.espaceXs,
-                      ),
-                      child: ListTile(
-                        key: Key('vente_${v.vente.id}'),
-                        onTap: () => context.go('/ventes/recu/${v.vente.id}'),
-                        title: Text(v.article.nom),
-                        subtitle: Text(
-                          'Vendu le ${_formatDate.format(v.vente.dateVente)}'
-                          ' · ${v.vente.plateforme}'
-                          ' · ${v.delaiVenteJours} j de détention',
+                    return ApparitionDouce(
+                      index: i,
+                      child: Card(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: AppTokens.espaceM,
+                          vertical: AppTokens.espaceXs,
                         ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  _formatEuros.format(v.vente.prixReel),
-                                  style: Theme.of(context).textTheme.bodyMedium,
-                                ),
-                                Text(
-                                  '${positive ? '+' : ''}${_formatEuros.format(v.margeReelle)}',
-                                  style: Theme.of(context).textTheme.titleSmall
-                                      ?.copyWith(
-                                        color: positive
-                                            ? AppTokens.vertSucces
-                                            : AppTokens.rougeErreur,
-                                      ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(width: AppTokens.espaceS),
-                            const Icon(Icons.receipt_long_outlined),
-                          ],
+                        child: ListTile(
+                          key: Key('vente_${v.vente.id}'),
+                          onTap: () => context.go('/ventes/recu/${v.vente.id}'),
+                          title: Text(v.article.nom),
+                          subtitle: Text(
+                            'Vendu le ${_formatDate.format(v.vente.dateVente)}'
+                            ' · ${v.vente.plateforme}'
+                            ' · ${v.delaiVenteJours} j de détention',
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    _formatEuros.format(v.vente.prixReel),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium,
+                                  ),
+                                  Text(
+                                    '${positive ? '+' : ''}${_formatEuros.format(v.margeReelle)}',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall
+                                        ?.copyWith(
+                                          color: positive
+                                              ? AppTokens.vertSucces
+                                              : AppTokens.rougeErreur,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(width: AppTokens.espaceS),
+                              const Icon(Icons.receipt_long_outlined),
+                            ],
+                          ),
                         ),
                       ),
                     );

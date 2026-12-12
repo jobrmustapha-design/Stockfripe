@@ -121,8 +121,10 @@ Sauvegarde decoderSauvegarde(String texte) {
     final valeur = racine[cle];
     if (valeur == null) return const [];
     if (valeur is! List) {
-      throw FormatException('Sauvegarde invalide : « $cle » doit être '
-          'une liste.');
+      throw FormatException(
+        'Sauvegarde invalide : « $cle » doit être '
+        'une liste.',
+      );
     }
     return [
       for (final e in valeur)
@@ -139,32 +141,40 @@ Sauvegarde decoderSauvegarde(String texte) {
     final v = m[cle];
     if (v == null) return defaut;
     if (v is num) return v.toDouble();
-    throw FormatException('Sauvegarde invalide : « $cle » doit être '
-        'un nombre.');
+    throw FormatException(
+      'Sauvegarde invalide : « $cle » doit être '
+      'un nombre.',
+    );
   }
 
   int entier(Map<String, Object?> m, String cle) {
     final v = m[cle];
     if (v is int) return v;
     if (v is num) return v.toInt();
-    throw FormatException('Sauvegarde invalide : « $cle » doit être '
-        'un entier.');
+    throw FormatException(
+      'Sauvegarde invalide : « $cle » doit être '
+      'un entier.',
+    );
   }
 
   String chaine(Map<String, Object?> m, String cle, {String defaut = ''}) {
     final v = m[cle];
     if (v == null) return defaut;
     if (v is String) return v;
-    throw FormatException('Sauvegarde invalide : « $cle » doit être '
-        'du texte.');
+    throw FormatException(
+      'Sauvegarde invalide : « $cle » doit être '
+      'du texte.',
+    );
   }
 
   DateTime date(Map<String, Object?> m, String cle) {
     final v = m[cle];
     final parsee = v is String ? DateTime.tryParse(v) : null;
     if (parsee == null) {
-      throw FormatException('Sauvegarde invalide : date « $cle » '
-          'illisible.');
+      throw FormatException(
+        'Sauvegarde invalide : date « $cle » '
+        'illisible.',
+      );
     }
     return parsee;
   }
@@ -179,8 +189,9 @@ Sauvegarde decoderSauvegarde(String texte) {
         prixAchat: nombre(m, 'prixAchat'),
         lieuAchat: chaine(m, 'lieuAchat'),
         statut: chaine(m, 'statut', defaut: StatutArticle.enStock.code),
-        prixVenteVise:
-            m['prixVenteVise'] == null ? null : nombre(m, 'prixVenteVise'),
+        prixVenteVise: m['prixVenteVise'] == null
+            ? null
+            : nombre(m, 'prixVenteVise'),
         fraisEnvoiEstime: nombre(m, 'fraisEnvoiEstime'),
         autresFrais: nombre(m, 'autresFrais'),
         plateforme: chaine(m, 'plateforme'),

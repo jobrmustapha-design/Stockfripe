@@ -80,8 +80,10 @@ class _LotFormPageState extends ConsumerState<LotFormPage> {
     setState(() => _lignes.removeAt(index).dispose());
   }
 
-  List<_LigneLot> get _lignesRemplies =>
-      [for (final l in _lignes) if (l.nom.text.trim().isNotEmpty) l];
+  List<_LigneLot> get _lignesRemplies => [
+    for (final l in _lignes)
+      if (l.nom.text.trim().isNotEmpty) l,
+  ];
 
   List<double> get _couts {
     final lignes = _lignesRemplies;
@@ -96,7 +98,9 @@ class _LotFormPageState extends ConsumerState<LotFormPage> {
     final nomLot = _nomLot.text.trim();
     final prixTotal = parseMontant(_prixTotal.text);
     final lignes = _lignesRemplies;
-    if (nomLot.isEmpty || prixTotal == null || prixTotal <= 0 ||
+    if (nomLot.isEmpty ||
+        prixTotal == null ||
+        prixTotal <= 0 ||
         lignes.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -164,9 +168,11 @@ class _LotFormPageState extends ConsumerState<LotFormPage> {
       await base.ajouterArticle(
         ArticlesCompanion.insert(
           nom: ligne.nom.text.trim(),
-          categorie: Value(ligne.categorie.text.trim().isEmpty
-              ? 'Divers'
-              : ligne.categorie.text.trim()),
+          categorie: Value(
+            ligne.categorie.text.trim().isEmpty
+                ? 'Divers'
+                : ligne.categorie.text.trim(),
+          ),
           dateAchat: _dateAchat,
           prixAchat: couts[i],
           lieuAchat: Value(lieuAchatLot(nomLot, lieu: _lieu.text)),
@@ -212,8 +218,9 @@ class _LotFormPageState extends ConsumerState<LotFormPage> {
                   child: TextField(
                     key: const Key('lot_prix_total'),
                     controller: _prixTotal,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: const InputDecoration(
                       labelText: 'Prix total du lot',
                       suffixText: '€',
@@ -284,8 +291,7 @@ class _LotFormPageState extends ConsumerState<LotFormPage> {
                             child: TextField(
                               key: Key('lot_article_nom_$i'),
                               controller: _lignes[i].nom,
-                              textCapitalization:
-                                  TextCapitalization.sentences,
+                              textCapitalization: TextCapitalization.sentences,
                               decoration: InputDecoration(
                                 labelText: 'Article ${i + 1}',
                               ),
@@ -318,9 +324,10 @@ class _LotFormPageState extends ConsumerState<LotFormPage> {
                             child: TextField(
                               key: Key('lot_article_vise_$i'),
                               controller: _lignes[i].prixVise,
-                              keyboardType: const TextInputType.numberWithOptions(
-                                decimal: true,
-                              ),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
                               decoration: const InputDecoration(
                                 labelText: 'Prix de revente visé',
                                 suffixText: '€',

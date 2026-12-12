@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/data/database.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/design_pro.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../calcul/application/profils_frais_provider.dart';
 import '../../calcul/domain/calcul_marge.dart';
@@ -55,7 +56,7 @@ class DashboardPage extends ConsumerWidget {
       ),
       body: SafeArea(
         child: stats.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const SqueletteChargement(lignes: 6, hauteurLigne: 96),
           error: (erreur, _) => Center(child: Text('Erreur : $erreur')),
           data: (s) => ListView(
             padding: const EdgeInsets.all(AppTokens.espaceM),
@@ -340,8 +341,11 @@ class _CarteHeros extends StatelessWidget {
     final baisse = tendance.enBaisse;
     return Container(
       decoration: BoxDecoration(
-        gradient: AppTokens.degradeMarque,
-        borderRadius: BorderRadius.circular(AppTokens.rayonL),
+        gradient: AppTokens.degradeSignature,
+        borderRadius: BorderRadius.circular(AppTokens.rayonXl),
+        border: Border.all(
+          color: AppTokens.cyanElectrique.withValues(alpha: 0.35),
+        ),
         boxShadow: [
           BoxShadow(
             color: AppTokens.foretProfond.withValues(alpha: 0.28),
@@ -718,6 +722,7 @@ class _SectionParPlateforme extends StatelessWidget {
                           '${l.benefice >= 0 ? '+' : ''}'
                           '${_formatEuros.format(l.benefice)}',
                           style: TextStyle(
+                            fontFamily: 'Roboto',
                             color: l.benefice >= 0
                                 ? AppTokens.vertSucces
                                 : AppTokens.rougeErreur,

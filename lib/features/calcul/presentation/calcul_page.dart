@@ -287,8 +287,11 @@ class _CarteResultat extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        gradient: AppTokens.degradeMarque,
-        borderRadius: BorderRadius.circular(AppTokens.rayonL),
+        gradient: AppTokens.degradeSignature,
+        borderRadius: BorderRadius.circular(AppTokens.rayonXl),
+        border: Border.all(
+          color: AppTokens.cyanElectrique.withValues(alpha: 0.35),
+        ),
         boxShadow: [
           BoxShadow(
             color: AppTokens.foretProfond.withValues(alpha: 0.28),

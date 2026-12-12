@@ -1,9 +1,36 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 17, V8 pro et
-confiance, version 1.9.0+10).
+Dernière mise à jour : 12 décembre 2026 (étape 18, design pro
+v2.0, version 2.0.0+11, branche feature/design-pro).
 
-## Étape 17 — V8 : pro et confiance : TERMINÉE (en attente de push)
+## Étape 18 — Design pro v2.0 : TERMINÉE (branche feature/design-pro)
+
+Fait :
+
+- [x] Design system signature : dégradé nuit → royal → indigo,
+      halo cyan, surfaces teintées bleu nuit (suppression des
+      restes verts du schéma), ombres teintées, typographie Roboto
+      explicite + chiffres tabulaires, thèmes de composants
+      complets (chips, segmentés, feuilles, menus, badges…).
+- [x] Composants partagés (`core/widgets/design_pro.dart`) :
+      carte héros, titre de section, état vide illustré
+      (CustomPaint original + action claire), squelette de
+      chargement maison, apparition douce échelonnée, pastille de
+      tendance. Appliqués : stock, ventes, notifications,
+      activité, dashboard, calcul, paywall, onboarding, splash,
+      bannière pub.
+- [x] Icône finale v2 régénérée toutes tailles (Android adaptative
+      zone sûre, iOS, web, maskable), splash natif bleu nuit
+      partout (le splash iOS était encore vert : corrigé).
+- [x] Captures avant/après : anciennes dans
+      `docs/screenshots/avant/`, nouvelles régénérées par harnais
+      reproductible (`test/captures_test.dart`, données de démo,
+      clair + sombre, voir `docs/screenshots/README.md`).
+- [x] Tests design (`test/features/design_pro/`) : contrastes AA
+      des tokens signature, composants signature, squelette et
+      état vide. Version 2.0.0+11.
+
+## Étape 17 — V8 : pro et confiance : TERMINÉE
 
 Fait :
 

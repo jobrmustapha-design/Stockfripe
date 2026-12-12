@@ -30,10 +30,7 @@ class TendanceMois {
   bool get stable => ecartEuros == 0;
 }
 
-TendanceMois tendanceMois(
-  List<VenteAvecArticle> ventes,
-  DateTime maintenant,
-) {
+TendanceMois tendanceMois(List<VenteAvecArticle> ventes, DateTime maintenant) {
   final precedent = DateTime(maintenant.year, maintenant.month - 1);
   var mois = 0.0;
   var moisPrecedent = 0.0;
@@ -50,8 +47,7 @@ TendanceMois tendanceMois(
     beneficeMois: mois,
     beneficeMoisPrecedent: moisPrecedent,
     ecartEuros: ecart,
-    ecartPourcent:
-        moisPrecedent == 0 ? null : ecart / moisPrecedent.abs(),
+    ecartPourcent: moisPrecedent == 0 ? null : ecart / moisPrecedent.abs(),
   );
 }
 
@@ -71,8 +67,7 @@ class Insight {
   final TypeInsight type;
 }
 
-String _euros(double v) =>
-    '${v.toStringAsFixed(2).replaceAll('.', ',')} €';
+String _euros(double v) => '${v.toStringAsFixed(2).replaceAll('.', ',')} €';
 
 /// Génère les insights du moment à partir des données locales :
 /// tendance, meilleure catégorie/plateforme, rotation, dormants,
@@ -90,23 +85,29 @@ List<Insight> genererInsights({
   final tendance = tendanceMois(ventes, maintenant);
   if (ventes.isNotEmpty) {
     if (tendance.enHausse) {
-      insights.add(Insight(
-        titre: 'Bénéfice en hausse ce mois-ci',
-        detail: '${_euros(tendance.beneficeMois)} contre '
-            '${_euros(tendance.beneficeMoisPrecedent)} le mois dernier'
-            '${tendance.ecartPourcent == null ? '' : ' (+${(tendance.ecartPourcent! * 100).round()} %)'}'
-            '. Continuez sur cette lancée.',
-        type: TypeInsight.positif,
-      ));
+      insights.add(
+        Insight(
+          titre: 'Bénéfice en hausse ce mois-ci',
+          detail:
+              '${_euros(tendance.beneficeMois)} contre '
+              '${_euros(tendance.beneficeMoisPrecedent)} le mois dernier'
+              '${tendance.ecartPourcent == null ? '' : ' (+${(tendance.ecartPourcent! * 100).round()} %)'}'
+              '. Continuez sur cette lancée.',
+          type: TypeInsight.positif,
+        ),
+      );
     } else if (tendance.enBaisse) {
-      insights.add(Insight(
-        titre: 'Bénéfice en baisse ce mois-ci',
-        detail: '${_euros(tendance.beneficeMois)} contre '
-            '${_euros(tendance.beneficeMoisPrecedent)} le mois dernier. '
-            'Baisser quelques prix ou sourcer des pièces à plus forte '
-            'marge peut relancer le mois.',
-        type: TypeInsight.attention,
-      ));
+      insights.add(
+        Insight(
+          titre: 'Bénéfice en baisse ce mois-ci',
+          detail:
+              '${_euros(tendance.beneficeMois)} contre '
+              '${_euros(tendance.beneficeMoisPrecedent)} le mois dernier. '
+              'Baisser quelques prix ou sourcer des pièces à plus forte '
+              'marge peut relancer le mois.',
+          type: TypeInsight.attention,
+        ),
+      );
     }
   }
 
@@ -114,65 +115,84 @@ List<Insight> genererInsights({
   final parCategorie = <String, double>{};
   final parPlateforme = <String, double>{};
   for (final v in ventes) {
-    parCategorie.update(v.article.categorie, (t) => t + v.margeReelle,
-        ifAbsent: () => v.margeReelle);
-    final plateforme =
-        v.vente.plateforme.trim().isEmpty ? 'Non renseignée' : v.vente.plateforme;
-    parPlateforme.update(plateforme, (t) => t + v.margeReelle,
-        ifAbsent: () => v.margeReelle);
+    parCategorie.update(
+      v.article.categorie,
+      (t) => t + v.margeReelle,
+      ifAbsent: () => v.margeReelle,
+    );
+    final plateforme = v.vente.plateforme.trim().isEmpty
+        ? 'Non renseignée'
+        : v.vente.plateforme;
+    parPlateforme.update(
+      plateforme,
+      (t) => t + v.margeReelle,
+      ifAbsent: () => v.margeReelle,
+    );
   }
   if (parCategorie.isNotEmpty) {
-    final meilleure = parCategorie.entries
-        .reduce((a, b) => b.value > a.value ? b : a);
+    final meilleure = parCategorie.entries.reduce(
+      (a, b) => b.value > a.value ? b : a,
+    );
     if (meilleure.value > 0) {
-      insights.add(Insight(
-        titre: 'Votre catégorie qui rapporte : ${meilleure.key}',
-        detail: '${_euros(meilleure.value)} de bénéfice cumulé. '
-            'C’est là que votre sourcing paie le plus.',
-        type: TypeInsight.positif,
-      ));
+      insights.add(
+        Insight(
+          titre: 'Votre catégorie qui rapporte : ${meilleure.key}',
+          detail:
+              '${_euros(meilleure.value)} de bénéfice cumulé. '
+              'C’est là que votre sourcing paie le plus.',
+          type: TypeInsight.positif,
+        ),
+      );
     }
   }
   if (parPlateforme.length > 1) {
-    final meilleure = parPlateforme.entries
-        .reduce((a, b) => b.value > a.value ? b : a);
+    final meilleure = parPlateforme.entries.reduce(
+      (a, b) => b.value > a.value ? b : a,
+    );
     if (meilleure.value > 0) {
-      insights.add(Insight(
-        titre: 'Plateforme la plus rentable : ${meilleure.key}',
-        detail: '${_euros(meilleure.value)} de bénéfice cumulé sur '
-            'cette plateforme.',
-        type: TypeInsight.info,
-      ));
+      insights.add(
+        Insight(
+          titre: 'Plateforme la plus rentable : ${meilleure.key}',
+          detail:
+              '${_euros(meilleure.value)} de bénéfice cumulé sur '
+              'cette plateforme.',
+          type: TypeInsight.info,
+        ),
+      );
     }
   }
 
   // Rotation moyenne.
   if (ventes.isNotEmpty) {
-    final delaiMoyen = ventes
-            .map((v) => v.delaiVenteJours)
-            .reduce((a, b) => a + b) /
+    final delaiMoyen =
+        ventes.map((v) => v.delaiVenteJours).reduce((a, b) => a + b) /
         ventes.length;
-    insights.add(Insight(
-      titre: 'Rotation moyenne : ${delaiMoyen.round()} jours',
-      detail: delaiMoyen <= 21
-          ? 'Votre stock tourne vite : vos prix sont bien calibrés.'
-          : 'Vos articles mettent du temps à partir : des prix '
-              'légèrement plus bas ou de meilleures photos peuvent '
-              'accélérer la rotation.',
-      type: delaiMoyen <= 21 ? TypeInsight.positif : TypeInsight.info,
-    ));
+    insights.add(
+      Insight(
+        titre: 'Rotation moyenne : ${delaiMoyen.round()} jours',
+        detail: delaiMoyen <= 21
+            ? 'Votre stock tourne vite : vos prix sont bien calibrés.'
+            : 'Vos articles mettent du temps à partir : des prix '
+                  'légèrement plus bas ou de meilleures photos peuvent '
+                  'accélérer la rotation.',
+        type: delaiMoyen <= 21 ? TypeInsight.positif : TypeInsight.info,
+      ),
+    );
   }
 
   // Stock dormant.
   final dormant = stockDormant(articles, maintenant, reposts: reposts);
   if (dormant.articles.isNotEmpty) {
-    insights.add(Insight(
-      titre: '${dormant.articles.length} article(s) dormant(s)',
-      detail: '${_euros(dormant.capitalImmobilise)} immobilisés depuis '
-          'plus de 30 jours. Une baisse de prix ciblée peut libérer '
-          'cette trésorerie.',
-      type: TypeInsight.attention,
-    ));
+    insights.add(
+      Insight(
+        titre: '${dormant.articles.length} article(s) dormant(s)',
+        detail:
+            '${_euros(dormant.capitalImmobilise)} immobilisés depuis '
+            'plus de 30 jours. Une baisse de prix ciblée peut libérer '
+            'cette trésorerie.',
+        type: TypeInsight.attention,
+      ),
+    );
   }
 
   // Projection d'objectif.
@@ -182,22 +202,25 @@ List<Insight> genererInsights({
       beneficeMois: tendance.beneficeMois,
       maintenant: maintenant,
     );
-    insights.add(Insight(
-      titre: progression.atteint
-          ? 'Objectif du mois atteint'
-          : 'Projection fin de mois : '
-              '${_euros(progression.projectionFinDeMois)}',
-      detail: progression.atteint
-          ? 'Bravo, objectif de ${_euros(objectifMensuel)} dépassé.'
-          : 'Au rythme actuel, vous finiriez à '
-              '${_euros(progression.projectionFinDeMois)} pour un '
-              'objectif de ${_euros(objectifMensuel)}'
-              '${progression.projectionFinDeMois >= objectifMensuel ? ' : vous êtes sur la bonne trajectoire.' : ' : il reste ${_euros(progression.reste)} à aller chercher.'}',
-      type: progression.atteint ||
-              progression.projectionFinDeMois >= objectifMensuel
-          ? TypeInsight.positif
-          : TypeInsight.attention,
-    ));
+    insights.add(
+      Insight(
+        titre: progression.atteint
+            ? 'Objectif du mois atteint'
+            : 'Projection fin de mois : '
+                  '${_euros(progression.projectionFinDeMois)}',
+        detail: progression.atteint
+            ? 'Bravo, objectif de ${_euros(objectifMensuel)} dépassé.'
+            : 'Au rythme actuel, vous finiriez à '
+                  '${_euros(progression.projectionFinDeMois)} pour un '
+                  'objectif de ${_euros(objectifMensuel)}'
+                  '${progression.projectionFinDeMois >= objectifMensuel ? ' : vous êtes sur la bonne trajectoire.' : ' : il reste ${_euros(progression.reste)} à aller chercher.'}',
+        type:
+            progression.atteint ||
+                progression.projectionFinDeMois >= objectifMensuel
+            ? TypeInsight.positif
+            : TypeInsight.attention,
+      ),
+    );
   }
 
   return insights;
@@ -234,8 +257,9 @@ ScoreSanteStock scoreSanteStock({
   required DateTime maintenant,
   Map<int, DateTime> reposts = const {},
 }) {
-  final actifs =
-      articles.where((a) => a.statut != StatutArticle.vendu.code).toList();
+  final actifs = articles
+      .where((a) => a.statut != StatutArticle.vendu.code)
+      .toList();
   if (actifs.isEmpty && ventes.isEmpty) {
     return const ScoreSanteStock(
       score: 50,
@@ -257,7 +281,7 @@ ScoreSanteStock scoreSanteStock({
   } else {
     final delaiMoyen =
         ventes.map((v) => v.delaiVenteJours).reduce((a, b) => a + b) /
-            ventes.length;
+        ventes.length;
     // 14 j ou moins = 40, 60 j ou plus = 0, linéaire entre les deux.
     final ratio = ((60 - delaiMoyen) / (60 - 14)).clamp(0.0, 1.0);
     pointsRotation = 40 * ratio;
@@ -273,8 +297,11 @@ ScoreSanteStock scoreSanteStock({
     pointsDormance = 40;
     details.add('Dormance : aucun article actif, rien ne dort (40/40).');
   } else {
-    final dormants =
-        stockDormant(articles, maintenant, reposts: reposts).articles.length;
+    final dormants = stockDormant(
+      articles,
+      maintenant,
+      reposts: reposts,
+    ).articles.length;
     final part = dormants / actifs.length;
     pointsDormance = 40 * (1 - part);
     details.add(
@@ -297,8 +324,9 @@ ScoreSanteStock scoreSanteStock({
     );
   }
 
-  final score =
-      (pointsRotation + pointsDormance + pointsRentabilite).round().clamp(0, 100);
+  final score = (pointsRotation + pointsDormance + pointsRentabilite)
+      .round()
+      .clamp(0, 100);
   final libelle = switch (score) {
     >= 80 => 'Excellent',
     >= 60 => 'Bon',
@@ -319,20 +347,33 @@ String rapportMensuelTexte({
   String nomBoutique = '',
 }) {
   const moisNoms = [
-    'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
-    'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
+    'janvier',
+    'février',
+    'mars',
+    'avril',
+    'mai',
+    'juin',
+    'juillet',
+    'août',
+    'septembre',
+    'octobre',
+    'novembre',
+    'décembre',
   ];
   final ventesMois = ventes
-      .where((v) =>
-          v.vente.dateVente.year == maintenant.year &&
-          v.vente.dateVente.month == maintenant.month)
+      .where(
+        (v) =>
+            v.vente.dateVente.year == maintenant.year &&
+            v.vente.dateVente.month == maintenant.month,
+      )
       .toList();
   final ca = ventesMois.fold<double>(0, (t, v) => t + v.vente.prixReel);
   final benefice = ventesMois.fold<double>(0, (t, v) => t + v.margeReelle);
   final apresCotisations = benefice - ca * tauxCotisations;
   final tendance = tendanceMois(ventes, maintenant);
-  final actifs =
-      articles.where((a) => a.statut != StatutArticle.vendu.code).length;
+  final actifs = articles
+      .where((a) => a.statut != StatutArticle.vendu.code)
+      .length;
   final valeurStock = articles
       .where((a) => a.statut != StatutArticle.vendu.code)
       .fold<double>(0, (t, a) => t + a.prixAchat);
@@ -362,8 +403,11 @@ String rapportMensuelTexte({
 
   final parCategorie = <String, double>{};
   for (final v in ventesMois) {
-    parCategorie.update(v.article.categorie, (t) => t + v.margeReelle,
-        ifAbsent: () => v.margeReelle);
+    parCategorie.update(
+      v.article.categorie,
+      (t) => t + v.margeReelle,
+      ifAbsent: () => v.margeReelle,
+    );
   }
   if (parCategorie.isNotEmpty) {
     final triees = parCategorie.entries.toList()

@@ -51,13 +51,13 @@ class PlateformeInfo {
   }
 
   Map<String, Object?> toJson() => {
-        'nom': nom,
-        'couleur': couleur,
-        'initiales': initiales,
-        'icone': icone,
-        'personnalisee': personnalisee,
-        'active': active,
-      };
+    'nom': nom,
+    'couleur': couleur,
+    'initiales': initiales,
+    'icone': icone,
+    'personnalisee': personnalisee,
+    'active': active,
+  };
 
   /// Lecture tolérante : retourne null si l'entrée est inexploitable.
   static PlateformeInfo? fromJson(Object? json) {
@@ -278,7 +278,10 @@ List<PlateformeInfo> plateformesProposees(
   List<PlateformeInfo> liste, {
   String? valeurCourante,
 }) {
-  final actives = [for (final p in liste) if (p.active) p];
+  final actives = [
+    for (final p in liste)
+      if (p.active) p,
+  ];
   if (valeurCourante != null &&
       valeurCourante.trim().isNotEmpty &&
       !actives.any((p) => p.nom == valeurCourante)) {

@@ -100,12 +100,11 @@ UsageAbonnement usageAbonnement({
   required bool premium,
   required int articlesActifs,
   int plafond = plafondArticlesGratuits,
-}) =>
-    UsageAbonnement(
-      premium: premium,
-      articlesActifs: articlesActifs,
-      plafond: plafond,
-    );
+}) => UsageAbonnement(
+  premium: premium,
+  articlesActifs: articlesActifs,
+  plafond: plafond,
+);
 
 /// Liens officiels de gestion d'abonnement des stores.
 const urlGestionAbonnementApple =
