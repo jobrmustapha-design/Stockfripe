@@ -324,3 +324,35 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   (rotation = vendus/total, tops par bénéfice, meilleur mois),
   section dédiée au bilan sans retirer les sections existantes.
   Version 1.6.0+7, logique pure testée (`test/features/v5/`).
+
+### D23. V6 « annonces qui vendent » : annonce locale, multi-photos sans migration, codes, envoi indicatif (étape 15, 2026-12-12)
+
+- Générateur d'annonce 100 % local et déterministe
+  (`generateur_annonce.dart`) : titre borné par plateforme (table de
+  longueurs indicatives, repli 80), description selon l'état choisi
+  par l'utilisateur avec formulations honnêtes (aucune promesse
+  mensongère, aucun « comme neuf » automatique), hashtags sans
+  accents dédupliqués, tons simple/vendeur/premium qui changent la
+  formulation, jamais les faits. Copier/partager seulement :
+  StockFripe ne publie rien à la place de l'utilisateur (pas de bot,
+  pas de crosslisting, cohérent D21).
+- Multi-photos sans migration Drift : `photoPath` contient une liste
+  JSON de chemins (mobile) ou data URLs (web) quand il y a 2 à 4
+  photos, et reste en valeur brute pour 0/1 photo. L'ancien format,
+  la sauvegarde JSON V3 et la restauration restent donc lisibles
+  sans conversion ; la première photo est la couverture. Limite
+  assumée : sur le web, 4 data URLs alourdissent la base du
+  navigateur et la sauvegarde JSON (photos compressées à la
+  sélection, 1200 px / qualité 70) ; sur mobile, les chemins ne sont
+  restaurables que sur le même appareil (déjà le cas en V3).
+- Codes inventaire dérivés de l'id (`SF-0001`) : aucune donnée à
+  stocker ni à migrer, recherche par code appliquée en Dart sur le
+  flux d'articles (nom/catégorie/lieu insensibles à la casse + code
+  complet/partiel), étiquettes texte prêtes à imprimer.
+- Calculateur d'envoi : grille tarifaire FR en constantes
+  documentées (`calcul_envoi.dart`, ordres de grandeur fin 2026),
+  mention « tarifs indicatifs à vérifier » affichée dans l'UI.
+  Aucun appel réseau : les tarifs réels changent et dépendent des
+  options ; l'estimation sert à remplir les frais d'envoi du calcul,
+  pas à promettre un prix d'expédition. Version 1.7.0+8, logique
+  pure testée (`test/features/v6/`).

@@ -37,8 +37,7 @@ class ReglagesPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final profils =
-        ref.watch(profilsFraisProvider).value ?? profilsFraisDefaut;
+    final profils = ref.watch(profilsFraisProvider).value ?? profilsFraisDefaut;
     final modeTheme = ref.watch(themeModeProvider);
 
     return Scaffold(
@@ -104,8 +103,9 @@ class ReglagesPage extends ConsumerWidget {
                     key: const Key('export_csv'),
                     leading: const Icon(Icons.download_outlined),
                     title: const Text('Exporter les ventes (CSV)'),
-                    subtitle:
-                        const Text('Toutes les ventes, avec marges réelles'),
+                    subtitle: const Text(
+                      'Toutes les ventes, avec marges réelles',
+                    ),
                     onTap: () => _exporterCsv(context, ref),
                   ),
                   ListTile(
@@ -143,27 +143,17 @@ class ReglagesPage extends ConsumerWidget {
                       value: ThemeMode.system,
                       label: Text('Système'),
                     ),
-                    ButtonSegment(
-                      value: ThemeMode.light,
-                      label: Text('Clair'),
-                    ),
-                    ButtonSegment(
-                      value: ThemeMode.dark,
-                      label: Text('Sombre'),
-                    ),
+                    ButtonSegment(value: ThemeMode.light, label: Text('Clair')),
+                    ButtonSegment(value: ThemeMode.dark, label: Text('Sombre')),
                   ],
                   selected: {modeTheme},
-                  onSelectionChanged: (choix) => ref
-                      .read(themeModeProvider.notifier)
-                      .choisir(choix.first),
+                  onSelectionChanged: (choix) =>
+                      ref.read(themeModeProvider.notifier).choisir(choix.first),
                 ),
               ),
             ),
             const SizedBox(height: AppTokens.espaceM),
-            Text(
-              'Mon compte',
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
+            Text('Mon compte', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: AppTokens.espaceS),
             Card(
               child: ListTile(
@@ -183,9 +173,7 @@ class ReglagesPage extends ConsumerWidget {
                       ? 'Ma boutique'
                       : ref.watch(nomBoutiqueProvider),
                 ),
-                subtitle: const Text(
-                  'Profil local, sauvegarde et mes données',
-                ),
+                subtitle: const Text('Profil local, sauvegarde et mes données'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go('/compte'),
               ),
@@ -208,11 +196,8 @@ class ReglagesPage extends ConsumerWidget {
               child: ListTile(
                 key: const Key('tuile_notifications'),
                 leading: Badge(
-                  isLabelVisible:
-                      ref.watch(notificationsNonLuesProvider) > 0,
-                  label: Text(
-                    '${ref.watch(notificationsNonLuesProvider)}',
-                  ),
+                  isLabelVisible: ref.watch(notificationsNonLuesProvider) > 0,
+                  label: Text('${ref.watch(notificationsNonLuesProvider)}'),
                   child: const Icon(Icons.notifications_outlined),
                 ),
                 title: const Text('Notifications'),
@@ -223,11 +208,21 @@ class ReglagesPage extends ConsumerWidget {
                 onTap: () => context.go('/notifications'),
               ),
             ),
-            const SizedBox(height: AppTokens.espaceM),
-            Text(
-              'Abonnement',
-              style: Theme.of(context).textTheme.titleSmall,
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: ListTile(
+                key: const Key('tuile_etiquettes'),
+                leading: const Icon(Icons.qr_code_2_outlined),
+                title: const Text('Étiquettes inventaire'),
+                subtitle: const Text(
+                  'Codes SF-0001 de vos articles, prêts à imprimer',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/etiquettes'),
+              ),
             ),
+            const SizedBox(height: AppTokens.espaceM),
+            Text('Abonnement', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: AppTokens.espaceS),
             Card(
               child: ListTile(
@@ -266,9 +261,7 @@ class ReglagesPage extends ConsumerWidget {
                 key: const Key('tuile_presentation'),
                 leading: const Icon(Icons.slideshow_outlined),
                 title: const Text('Revoir la présentation'),
-                subtitle: const Text(
-                  'Les 3 écrans de bienvenue de StockFripe',
-                ),
+                subtitle: const Text('Les 3 écrans de bienvenue de StockFripe'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go('/presentation'),
               ),
@@ -338,8 +331,9 @@ class ReglagesPage extends ConsumerWidget {
             TextField(
               key: const Key('profil_taux'),
               controller: taux,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: const InputDecoration(
                 labelText: 'Frais en % du prix de vente',
                 suffixText: '%',
@@ -349,8 +343,9 @@ class ReglagesPage extends ConsumerWidget {
             TextField(
               key: const Key('profil_fixe'),
               controller: fixe,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: const InputDecoration(
                 labelText: 'Frais fixes',
                 suffixText: '€',
@@ -560,9 +555,7 @@ class ReglagesPage extends ConsumerWidget {
       );
     }
     if (!context.mounted) return;
-    final rapport = StringBuffer(
-      '${aImporter.length} article(s) importé(s).',
-    );
+    final rapport = StringBuffer('${aImporter.length} article(s) importé(s).');
     if (refusesPlafond > 0) {
       rapport.write(
         '\n$refusesPlafond article(s) non importé(s) : plafond gratuit '
@@ -669,10 +662,7 @@ class _SectionObjectif extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Objectif mensuel',
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
+        Text('Objectif mensuel', style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: AppTokens.espaceS),
         Card(
           child: Padding(
@@ -681,8 +671,9 @@ class _SectionObjectif extends ConsumerWidget {
               cle: const Key('champ_objectif_mensuel'),
               label: 'Objectif de bénéfice par mois',
               suffixe: '€',
-              valeurInitiale:
-                  objectif <= 0 ? '' : _formatPourcent.format(objectif),
+              valeurInitiale: objectif <= 0
+                  ? ''
+                  : _formatPourcent.format(objectif),
               onValider: (v) {
                 ref
                     .read(objectifMensuelProvider.notifier)

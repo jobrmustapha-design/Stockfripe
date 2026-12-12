@@ -11,6 +11,7 @@ import '../../../core/theme/app_tokens.dart';
 import '../../calcul/domain/calcul_marge.dart';
 import '../../plateformes/presentation/badge_plateforme.dart';
 import '../application/photo_stockage.dart';
+import '../domain/photo_article.dart';
 import 'photo_article_widget.dart';
 
 final _formatDate = DateFormat('dd/MM/yyyy', 'fr_FR');
@@ -43,12 +44,11 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
   String? _plateforme;
   bool _charge = false;
 
-  /// Photo courante (chemin local mobile ou data URL web) et photo
-  /// d'origine, pour nettoyer le fichier remplacé/supprimé après
-  /// enregistrement seulement.
-  String? _photoPath;
-  String? _photoInitiale;
-  final _photosAnettoyer = <String>[];
+  /// Photos courantes (jusqu'à 4, première = couverture) et photos
+  /// d'origine, pour nettoyer les fichiers retirés après
+  /// enregistrement seulement (étape 15, V6).
+  List<String> _photos = [];
+  List<String> _photosInitiales = [];
 
   @override
   void initState() {
@@ -71,8 +71,9 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
       _nom.text = article.nom;
       _categorie.text = article.categorie;
       _lieuAchat.text = article.lieuAchat;
-      _prixAchat.text =
-          article.prixAchat.toStringAsFixed(2).replaceAll('.', ',');
+      _prixAchat.text = article.prixAchat
+          .toStringAsFixed(2)
+          .replaceAll('.', ',');
       _prixVenteVise.text = article.prixVenteVise == null
           ? ''
           : article.prixVenteVise!.toStringAsFixed(2).replaceAll('.', ',');
@@ -85,8 +86,8 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
       _dateAchat = article.dateAchat;
       _statut = StatutArticle.depuisCode(article.statut);
       _plateforme = article.plateforme.isEmpty ? null : article.plateforme;
-      _photoPath = article.photoPath;
-      _photoInitiale = article.photoPath;
+      _photos = decoderPhotos(article.photoPath);
+      _photosInitiales = List.of(_photos);
       _charge = true;
     });
   }
@@ -108,6 +109,12 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
   }
 
   Future<void> _choisirPhoto(ImageSource source) async {
+    if (_photos.length >= nombrePhotosMax) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('4 photos maximum par article.')),
+      );
+      return;
+    }
     try {
       final choisie = await ImagePicker().pickImage(
         source: source,
@@ -118,29 +125,17 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
       final octets = await choisie.readAsBytes();
       final stockee = await enregistrerPhotoArticle(octets);
       if (!mounted || stockee == null) return;
-      setState(() {
-        if (_photoPath != null && _photoPath != _photoInitiale) {
-          _photosAnettoyer.add(_photoPath!);
-        }
-        _photoPath = stockee;
-      });
+      setState(() => _photos = ajouterPhoto(_photos, stockee));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Photo indisponible sur cet appareil.'),
-        ),
+        const SnackBar(content: Text('Photo indisponible sur cet appareil.')),
       );
     }
   }
 
-  void _supprimerPhoto() {
-    setState(() {
-      if (_photoPath != null && _photoPath != _photoInitiale) {
-        _photosAnettoyer.add(_photoPath!);
-      }
-      _photoPath = null;
-    });
+  void _supprimerPhoto(int index) {
+    setState(() => _photos = retirerPhoto(_photos, index));
   }
 
   Future<void> _enregistrer() async {
@@ -157,9 +152,9 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
     final base = ref.read(baseDeDonneesProvider);
     final compagnon = ArticlesCompanion(
       nom: Value(nom),
-      categorie: Value(_categorie.text.trim().isEmpty
-          ? 'Divers'
-          : _categorie.text.trim()),
+      categorie: Value(
+        _categorie.text.trim().isEmpty ? 'Divers' : _categorie.text.trim(),
+      ),
       dateAchat: Value(_dateAchat),
       prixAchat: Value(prixAchat),
       lieuAchat: Value(_lieuAchat.text.trim()),
@@ -168,19 +163,20 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
       fraisEnvoiEstime: Value(parseMontant(_fraisEnvoi.text) ?? 0),
       autresFrais: Value(parseMontant(_autresFrais.text) ?? 0),
       plateforme: Value(_plateforme ?? ''),
-      photoPath: Value(_photoPath),
+      photoPath: Value(encoderPhotos(_photos)),
     );
     if (widget.articleId == null) {
       await base.ajouterArticle(compagnon);
     } else {
-      await base.modifierArticle(compagnon.copyWith(id: Value(widget.articleId!)));
+      await base.modifierArticle(
+        compagnon.copyWith(id: Value(widget.articleId!)),
+      );
     }
-    // Nettoyage des fichiers photo remplacés ou supprimés.
-    for (final ancienne in _photosAnettoyer) {
-      await supprimerPhotoArticle(ancienne);
-    }
-    if (_photoInitiale != null && _photoInitiale != _photoPath) {
-      await supprimerPhotoArticle(_photoInitiale);
+    // Nettoyage des fichiers photo retirés (mobile uniquement).
+    for (final ancienne in _photosInitiales) {
+      if (!_photos.contains(ancienne)) {
+        await supprimerPhotoArticle(ancienne);
+      }
     }
     if (mounted) context.go('/stock');
   }
@@ -200,14 +196,88 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
         child: ListView(
           padding: const EdgeInsets.all(AppTokens.espaceM),
           children: [
-            Center(
-              child: PhotoArticle(
-                key: const Key('article_photo_apercu'),
-                photoPath: _photoPath,
-                taille: 96,
-                rayon: AppTokens.rayonL,
-              ),
+            Row(
+              children: [
+                Text('Photos', style: Theme.of(context).textTheme.bodyMedium),
+                const SizedBox(width: AppTokens.espaceS),
+                Text(
+                  '${_photos.length}/$nombrePhotosMax',
+                  key: const Key('article_photos_compteur'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                if (_photos.isNotEmpty)
+                  Text(
+                    ' · la première est la couverture',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+              ],
             ),
+            const SizedBox(height: AppTokens.espaceS),
+            if (_photos.isEmpty)
+              const Center(
+                child: PhotoArticle(
+                  key: Key('article_photo_apercu'),
+                  photoPath: null,
+                  taille: 96,
+                  rayon: AppTokens.rayonL,
+                ),
+              )
+            else
+              Wrap(
+                spacing: AppTokens.espaceS,
+                runSpacing: AppTokens.espaceS,
+                children: [
+                  for (var i = 0; i < _photos.length; i++)
+                    Stack(
+                      children: [
+                        PhotoArticle(
+                          key: Key(
+                            i == 0
+                                ? 'article_photo_apercu'
+                                : 'article_photo_$i',
+                          ),
+                          photoPath: _photos[i],
+                          taille: 84,
+                          rayon: AppTokens.rayonL,
+                        ),
+                        if (i == 0)
+                          Positioned(
+                            left: 4,
+                            bottom: 4,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTokens.foretProfond,
+                                borderRadius: BorderRadius.circular(99),
+                              ),
+                              child: const Text(
+                                'Couverture',
+                                style: TextStyle(
+                                  color: AppTokens.limeAccent,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          child: IconButton.filledTonal(
+                            key: Key('article_photo_supprimer_$i'),
+                            tooltip: 'Retirer cette photo',
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.close, size: 16),
+                            onPressed: () => _supprimerPhoto(i),
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
             const SizedBox(height: AppTokens.espaceS),
             Wrap(
               alignment: WrapAlignment.center,
@@ -215,23 +285,20 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
               children: [
                 OutlinedButton.icon(
                   key: const Key('article_photo_galerie'),
-                  onPressed: () => _choisirPhoto(ImageSource.gallery),
+                  onPressed: _photos.length >= nombrePhotosMax
+                      ? null
+                      : () => _choisirPhoto(ImageSource.gallery),
                   icon: const Icon(Icons.photo_library_outlined),
                   label: const Text('Galerie'),
                 ),
                 OutlinedButton.icon(
                   key: const Key('article_photo_camera'),
-                  onPressed: () => _choisirPhoto(ImageSource.camera),
+                  onPressed: _photos.length >= nombrePhotosMax
+                      ? null
+                      : () => _choisirPhoto(ImageSource.camera),
                   icon: const Icon(Icons.photo_camera_outlined),
                   label: const Text('Appareil photo'),
                 ),
-                if (_photoPath != null)
-                  OutlinedButton.icon(
-                    key: const Key('article_photo_supprimer'),
-                    onPressed: _supprimerPhoto,
-                    icon: const Icon(Icons.delete_outline),
-                    label: const Text('Supprimer la photo'),
-                  ),
               ],
             ),
             const SizedBox(height: AppTokens.espaceM),
@@ -258,8 +325,9 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
                   child: TextField(
                     key: const Key('article_prix_achat'),
                     controller: _prixAchat,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: const InputDecoration(
                       labelText: 'Prix d’achat',
                       suffixText: '€',
@@ -271,8 +339,9 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
                   child: TextField(
                     key: const Key('article_prix_vente'),
                     controller: _prixVenteVise,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: const InputDecoration(
                       labelText: 'Prix de revente visé',
                       suffixText: '€',
@@ -314,8 +383,9 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
                   child: TextField(
                     key: const Key('article_envoi'),
                     controller: _fraisEnvoi,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: const InputDecoration(
                       labelText: 'Frais d’envoi estimés',
                       suffixText: '€',
@@ -327,8 +397,9 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
                   child: TextField(
                     key: const Key('article_autres'),
                     controller: _autresFrais,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: const InputDecoration(
                       labelText: 'Autres frais',
                       suffixText: '€',

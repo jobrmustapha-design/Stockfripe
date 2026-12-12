@@ -14,6 +14,7 @@ import '../../plateformes/presentation/badge_plateforme.dart';
 import '../application/photo_stockage.dart';
 import '../application/reposts_provider.dart';
 import '../application/stock_providers.dart';
+import '../domain/code_inventaire.dart';
 import '../domain/dormants.dart';
 import '../domain/filtres_stock.dart';
 import 'photo_article_widget.dart';
@@ -111,7 +112,7 @@ class _StockPageState extends ConsumerState<StockPage> {
                 key: const Key('champ_recherche'),
                 controller: _controleurRecherche,
                 decoration: const InputDecoration(
-                  hintText: 'Rechercher un article, une catégorie, un lieu…',
+                  hintText: 'Rechercher un article, un code SF-0001, un lieu…',
                   prefixIcon: Icon(Icons.search),
                 ),
                 onChanged: (v) =>
@@ -329,7 +330,7 @@ class _CarteArticle extends ConsumerWidget {
         leading: PhotoArticle(photoPath: article.photoPath, taille: 52),
         title: Text(article.nom),
         subtitle: Text(
-          '${article.categorie} · acheté ${_formatDate.format(article.dateAchat)}'
+          '${codeInventaire(article.id)} · ${article.categorie} · acheté ${_formatDate.format(article.dateAchat)}'
           '${article.lieuAchat.isEmpty ? '' : ' · ${article.lieuAchat}'}'
           '${_mentionDormance(article, repost)}',
         ),
@@ -359,78 +360,94 @@ class _CarteArticle extends ConsumerWidget {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (contextFeuille) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              key: const Key('action_modifier'),
-              leading: const Icon(Icons.edit_outlined),
-              title: const Text('Modifier'),
-              onTap: () {
-                Navigator.pop(contextFeuille);
-                context.go('/stock/${article.id}/modifier');
-              },
-            ),
-            if (dormant && nouveauPrix != null)
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
               ListTile(
-                key: const Key('action_baisser_prix'),
-                leading: const Icon(Icons.trending_down_outlined),
-                title: const Text('Baisser le prix'),
+                key: const Key('action_annonce'),
+                leading: const Icon(Icons.campaign_outlined),
+                title: const Text('Créer l’annonce'),
                 subtitle: Text(
-                  'Prix visé suggéré : ${_formatEuros.format(nouveauPrix)}',
+                  'Titre, description et hashtags prêts à copier '
+                  '(${codeInventaire(article.id)})',
                 ),
                 onTap: () {
                   Navigator.pop(contextFeuille);
-                  _confirmerBaisse(context, ref, nouveauPrix);
+                  context.go('/stock/${article.id}/annonce');
                 },
               ),
-            if (dormant)
               ListTile(
-                key: const Key('action_reposter'),
-                leading: const Icon(Icons.refresh_outlined),
-                title: const Text('Marquer reposté'),
-                subtitle: const Text(
-                  'Relance l’annonce et repousse l’alerte dormance',
-                ),
-                onTap: () async {
+                key: const Key('action_modifier'),
+                leading: const Icon(Icons.edit_outlined),
+                title: const Text('Modifier'),
+                onTap: () {
                   Navigator.pop(contextFeuille);
-                  await ref
-                      .read(repostsProvider.notifier)
-                      .marquerReposte(article.id);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          '« ${article.nom} » marqué comme reposté.',
+                  context.go('/stock/${article.id}/modifier');
+                },
+              ),
+              if (dormant && nouveauPrix != null)
+                ListTile(
+                  key: const Key('action_baisser_prix'),
+                  leading: const Icon(Icons.trending_down_outlined),
+                  title: const Text('Baisser le prix'),
+                  subtitle: Text(
+                    'Prix visé suggéré : ${_formatEuros.format(nouveauPrix)}',
+                  ),
+                  onTap: () {
+                    Navigator.pop(contextFeuille);
+                    _confirmerBaisse(context, ref, nouveauPrix);
+                  },
+                ),
+              if (dormant)
+                ListTile(
+                  key: const Key('action_reposter'),
+                  leading: const Icon(Icons.refresh_outlined),
+                  title: const Text('Marquer reposté'),
+                  subtitle: const Text(
+                    'Relance l’annonce et repousse l’alerte dormance',
+                  ),
+                  onTap: () async {
+                    Navigator.pop(contextFeuille);
+                    await ref
+                        .read(repostsProvider.notifier)
+                        .marquerReposte(article.id);
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            '« ${article.nom} » marqué comme reposté.',
+                          ),
                         ),
-                      ),
-                    );
-                  }
-                },
-              ),
-            if (s != StatutArticle.vendu)
+                      );
+                    }
+                  },
+                ),
+              if (s != StatutArticle.vendu)
+                ListTile(
+                  key: const Key('action_marquer_vendu'),
+                  leading: const Icon(Icons.sell_outlined),
+                  title: const Text('Marquer vendu'),
+                  onTap: () {
+                    Navigator.pop(contextFeuille);
+                    // Le contexte de la fiche (montée) est requis ici : celui
+                    // de la feuille modale est déjà démonté.
+                    _marquerVendu(context, ref);
+                  },
+                ),
               ListTile(
-                key: const Key('action_marquer_vendu'),
-                leading: const Icon(Icons.sell_outlined),
-                title: const Text('Marquer vendu'),
+                key: const Key('action_supprimer'),
+                leading: const Icon(Icons.delete_outline),
+                title: const Text('Supprimer'),
                 onTap: () {
                   Navigator.pop(contextFeuille);
-                  // Le contexte de la fiche (montée) est requis ici : celui
-                  // de la feuille modale est déjà démonté.
-                  _marquerVendu(context, ref);
+                  _confirmerSuppression(context, ref);
                 },
               ),
-            ListTile(
-              key: const Key('action_supprimer'),
-              leading: const Icon(Icons.delete_outline),
-              title: const Text('Supprimer'),
-              onTap: () {
-                Navigator.pop(contextFeuille);
-                _confirmerSuppression(context, ref);
-              },
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

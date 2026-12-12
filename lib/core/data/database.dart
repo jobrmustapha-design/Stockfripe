@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../../features/stock/domain/code_inventaire.dart';
+
 part 'database.g.dart';
 
 /// Statuts possibles d'un article du stock.
@@ -42,8 +44,11 @@ class Articles extends Table {
 /// Ventes réalisées : une vente par article vendu.
 class Ventes extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get articleId =>
-      integer().unique().references(Articles, #id, onDelete: KeyAction.cascade)();
+  IntColumn get articleId => integer().unique().references(
+    Articles,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
   RealColumn get prixReel => real()();
   DateTimeColumn get dateVente => dateTime()();
   RealColumn get fraisReels => real().withDefault(const Constant(0))();
@@ -66,16 +71,16 @@ class ProfilsFraisTable extends Table {
 @DriftDatabase(tables: [Articles, Ventes, ProfilsFraisTable])
 class BaseDeDonnees extends _$BaseDeDonnees {
   BaseDeDonnees([QueryExecutor? executor])
-      : super(
-          executor ??
-              driftDatabase(
-                name: 'stockfripe',
-                web: DriftWebOptions(
-                  sqlite3Wasm: Uri.parse('sqlite3.wasm'),
-                  driftWorker: Uri.parse('drift_worker.js'),
-                ),
+    : super(
+        executor ??
+            driftDatabase(
+              name: 'stockfripe',
+              web: DriftWebOptions(
+                sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+                driftWorker: Uri.parse('drift_worker.js'),
               ),
-        );
+            ),
+      );
 
   /// Base en mémoire pour les tests.
   BaseDeDonnees.pourTests(super.executor);
@@ -85,35 +90,35 @@ class BaseDeDonnees extends _$BaseDeDonnees {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createAll();
-          // Profils de frais par défaut : tous à zéro (aucun tarif
-          // « officiel »), modifiables par l'utilisateur.
-          await batch((b) {
-            b.insertAll(profilsFraisTable, [
-              for (final nom in const [
-                'Vinted',
-                'Leboncoin',
-                'eBay',
-                'Vestiaire Collective',
-                'Depop',
-                'Etsy',
-                'Amazon',
-                'Facebook Marketplace',
-                'Rakuten',
-                'Back Market',
-                'Cdiscount',
-                'Autre / en main propre',
-              ])
-                ProfilsFraisTableCompanion.insert(
-                  plateforme: nom,
-                  pourcentage: 0,
-                  fixe: 0,
-                ),
-            ]);
-          });
-        },
-      );
+    onCreate: (m) async {
+      await m.createAll();
+      // Profils de frais par défaut : tous à zéro (aucun tarif
+      // « officiel »), modifiables par l'utilisateur.
+      await batch((b) {
+        b.insertAll(profilsFraisTable, [
+          for (final nom in const [
+            'Vinted',
+            'Leboncoin',
+            'eBay',
+            'Vestiaire Collective',
+            'Depop',
+            'Etsy',
+            'Amazon',
+            'Facebook Marketplace',
+            'Rakuten',
+            'Back Market',
+            'Cdiscount',
+            'Autre / en main propre',
+          ])
+            ProfilsFraisTableCompanion.insert(
+              plateforme: nom,
+              pourcentage: 0,
+              fixe: 0,
+            ),
+        ]);
+      });
+    },
+  );
 
   // ------------------------------------------------------------------
   // Articles
@@ -129,12 +134,10 @@ class BaseDeDonnees extends _$BaseDeDonnees {
     if (statut != null) {
       requete.where((a) => a.statut.equals(statut.code));
     }
-    if (recherche.trim().isNotEmpty) {
-      final motif = '%${recherche.trim()}%';
-      requete.where(
-        (a) => a.nom.like(motif) | a.categorie.like(motif) | a.lieuAchat.like(motif),
-      );
-    }
+    // Recherche appliquée en Dart sur le flux : nom/catégorie/lieu
+    // (insensible à la casse) + code inventaire SF-0001 (étape 15),
+    // impossible à exprimer proprement en SQL sur l'id.
+    final recherchePropre = recherche.trim().toLowerCase();
     switch (tri) {
       case TriArticles.dateRecente:
         requete.orderBy([(a) => OrderingTerm.desc(a.dateAchat)]);
@@ -152,7 +155,18 @@ class BaseDeDonnees extends _$BaseDeDonnees {
         // la base fournit un ordre de base par date croissante.
         requete.orderBy([(a) => OrderingTerm.asc(a.dateAchat)]);
     }
-    return requete.watch();
+    final flux = requete.watch();
+    if (recherchePropre.isEmpty) return flux;
+    return flux.map(
+      (liste) => [
+        for (final a in liste)
+          if (a.nom.toLowerCase().contains(recherchePropre) ||
+              a.categorie.toLowerCase().contains(recherchePropre) ||
+              a.lieuAchat.toLowerCase().contains(recherchePropre) ||
+              rechercheCorrespondAuCode(recherche, a.id))
+            a,
+      ],
+    );
   }
 
   Future<int> ajouterArticle(ArticlesCompanion article) =>
@@ -200,17 +214,16 @@ class BaseDeDonnees extends _$BaseDeDonnees {
   Stream<List<VenteAvecArticle>> observerVentes() {
     final requete = select(ventes).join([
       innerJoin(articles, articles.id.equalsExp(ventes.articleId)),
-    ])
-      ..orderBy([OrderingTerm.desc(ventes.dateVente)]);
+    ])..orderBy([OrderingTerm.desc(ventes.dateVente)]);
     return requete.watch().map(
-          (lignes) => [
-            for (final ligne in lignes)
-              VenteAvecArticle(
-                vente: ligne.readTable(ventes),
-                article: ligne.readTable(articles),
-              ),
-          ],
-        );
+      (lignes) => [
+        for (final ligne in lignes)
+          VenteAvecArticle(
+            vente: ligne.readTable(ventes),
+            article: ligne.readTable(articles),
+          ),
+      ],
+    );
   }
 
   Future<int> supprimerVente(int id) =>
@@ -284,7 +297,7 @@ class BaseDeDonnees extends _$BaseDeDonnees {
     required List<Article> articlesRestaures,
     required List<Vente> ventesRestaurees,
     required List<({String plateforme, double pourcentage, double fixe})>
-        profilsRestaures,
+    profilsRestaures,
   }) {
     return transaction(() async {
       await delete(ventes).go();
@@ -355,7 +368,8 @@ class VenteAvecArticle {
   final Article article;
 
   /// Marge réelle : prix réel − prix d'achat − frais réels.
-  double get margeReelle => vente.prixReel - article.prixAchat - vente.fraisReels;
+  double get margeReelle =>
+      vente.prixReel - article.prixAchat - vente.fraisReels;
 
   /// Délai de vente en jours.
   int get delaiVenteJours =>

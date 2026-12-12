@@ -12,6 +12,7 @@ import '../../reglages/application/preferences_pro_provider.dart';
 import '../application/profils_frais_provider.dart';
 import '../domain/calcul_marge.dart';
 import '../domain/prix_plancher.dart';
+import 'calculateur_envoi.dart';
 
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 final _formatPourcent = NumberFormat('0.0', 'fr_FR');
@@ -37,7 +38,14 @@ class _CalculPageState extends ConsumerState<CalculPage> {
   @override
   void initState() {
     super.initState();
-    for (final c in [_prixAchat, _prixVente, _fraisEnvoi, _autresFrais, _margeCible, _offreRecue]) {
+    for (final c in [
+      _prixAchat,
+      _prixVente,
+      _fraisEnvoi,
+      _autresFrais,
+      _margeCible,
+      _offreRecue,
+    ]) {
       c.addListener(() => setState(() {}));
     }
   }
@@ -55,8 +63,7 @@ class _CalculPageState extends ConsumerState<CalculPage> {
 
   @override
   Widget build(BuildContext context) {
-    final profils =
-        ref.watch(profilsFraisProvider).value ?? profilsFraisDefaut;
+    final profils = ref.watch(profilsFraisProvider).value ?? profilsFraisDefaut;
     final nomPlateforme = ref.watch(plateformeSelectionneeProvider);
     final profil = profils.firstWhere(
       (p) => p.plateforme == nomPlateforme,
@@ -79,8 +86,8 @@ class _CalculPageState extends ConsumerState<CalculPage> {
     final cible = _cibleEnPourcent
         ? CibleMarge.pourcentage(cibleSaisie / 100)
         : CibleMarge.montant(cibleSaisie);
-    final saisie = _prixVente.text.trim().isNotEmpty ||
-        _prixAchat.text.trim().isNotEmpty;
+    final saisie =
+        _prixVente.text.trim().isNotEmpty || _prixAchat.text.trim().isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(
@@ -95,8 +102,9 @@ class _CalculPageState extends ConsumerState<CalculPage> {
               key: const Key('champ_prix_achat'),
               controller: _prixAchat,
               autofocus: true,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: const InputDecoration(
                 labelText: 'Prix d’achat',
                 suffixText: '€',
@@ -106,8 +114,9 @@ class _CalculPageState extends ConsumerState<CalculPage> {
             TextField(
               key: const Key('champ_prix_vente'),
               controller: _prixVente,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: const InputDecoration(
                 labelText: 'Prix de revente visé',
                 suffixText: '€',
@@ -120,8 +129,9 @@ class _CalculPageState extends ConsumerState<CalculPage> {
                   child: TextField(
                     key: const Key('champ_frais_envoi'),
                     controller: _fraisEnvoi,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: const InputDecoration(
                       labelText: 'Frais d’envoi',
                       suffixText: '€',
@@ -133,8 +143,9 @@ class _CalculPageState extends ConsumerState<CalculPage> {
                   child: TextField(
                     key: const Key('champ_autres_frais'),
                     controller: _autresFrais,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: const InputDecoration(
                       labelText: 'Autres frais',
                       suffixText: '€',
@@ -165,7 +176,10 @@ class _CalculPageState extends ConsumerState<CalculPage> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline, color: AppTokens.ambreAvertissement),
+                    Icon(
+                      Icons.info_outline,
+                      color: AppTokens.ambreAvertissement,
+                    ),
                     SizedBox(width: AppTokens.espaceS),
                     Expanded(
                       child: Text(
@@ -194,9 +208,23 @@ class _CalculPageState extends ConsumerState<CalculPage> {
               controleurCible: _margeCible,
               controleurOffre: _offreRecue,
               cibleEnPourcent: _cibleEnPourcent,
-              onCibleEnPourcent: (v) =>
-                  setState(() => _cibleEnPourcent = v),
+              onCibleEnPourcent: (v) => setState(() => _cibleEnPourcent = v),
             ),
+            const SizedBox(height: AppTokens.espaceM),
+            CalculateurEnvoi(
+              onUtiliser: (prix) {
+                _fraisEnvoi.text = prix.toStringAsFixed(2).replaceAll('.', ',');
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Frais d’envoi remplis avec l’estimation '
+                      'indicative choisie.',
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: AppTokens.espaceM),
             const SizedBox(height: AppTokens.espaceM),
             FilledButton.icon(
               key: const Key('bouton_ajouter_stock'),
@@ -354,9 +382,7 @@ class _Indicateur extends StatelessWidget {
         Text(
           valeur,
           key: cle,
-          style: theme.textTheme.titleSmall?.copyWith(
-            color: AppTokens.creme,
-          ),
+          style: theme.textTheme.titleSmall?.copyWith(color: AppTokens.creme),
         ),
       ],
     );
@@ -395,8 +421,7 @@ class _EditeurProfil extends ConsumerWidget {
         _ChampProfil(
           key: const Key('champ_fixe'),
           label: 'Frais fixes en €',
-          initiale:
-              profil.fixe == 0 ? '' : _formatPourcent.format(profil.fixe),
+          initiale: profil.fixe == 0 ? '' : _formatPourcent.format(profil.fixe),
           onChange: (v) {
             majProfilFrais(ref, profil.copyWith(fixe: parseMontant(v) ?? 0));
           },
@@ -537,8 +562,7 @@ class _OutilsNegociation extends StatelessWidget {
                     ButtonSegment(value: true, label: Text('%')),
                   ],
                   selected: {cibleEnPourcent},
-                  onSelectionChanged: (choix) =>
-                      onCibleEnPourcent(choix.first),
+                  onSelectionChanged: (choix) => onCibleEnPourcent(choix.first),
                 ),
               ],
             ),
@@ -553,15 +577,15 @@ class _OutilsNegociation extends StatelessWidget {
             _LigneNegociation(
               cle: const Key('prix_achat_max'),
               titre: 'Prix d’achat maximum au prix visé',
-              valeur:
-                  achatMax == null ? '—' : _formatEuros.format(achatMax),
+              valeur: achatMax == null ? '—' : _formatEuros.format(achatMax),
             ),
             const SizedBox(height: AppTokens.espaceM),
             TextField(
               key: const Key('champ_offre_recue'),
               controller: controleurOffre,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: const InputDecoration(
                 labelText: 'Offre reçue d’un acheteur',
                 suffixText: '€',
@@ -572,13 +596,13 @@ class _OutilsNegociation extends StatelessWidget {
               Text(
                 resultatOffre.cibleAtteinte
                     ? 'Accepter : marge après cotisations '
-                        '${_formatEuros.format(resultatOffre.margeApresCotisations)}, '
-                        'cible atteinte.'
+                          '${_formatEuros.format(resultatOffre.margeApresCotisations)}, '
+                          'cible atteinte.'
                     : 'Refuser ou contre-proposer'
-                        '${resultatOffre.contreProposition == null ? '' : ' ${_formatEuros.format(resultatOffre.contreProposition)}'}'
-                        ' : marge après cotisations '
-                        '${_formatEuros.format(resultatOffre.margeApresCotisations)}, '
-                        'sous la cible.',
+                          '${resultatOffre.contreProposition == null ? '' : ' ${_formatEuros.format(resultatOffre.contreProposition)}'}'
+                          ' : marge après cotisations '
+                          '${_formatEuros.format(resultatOffre.margeApresCotisations)}, '
+                          'sous la cible.',
                 key: const Key('verdict_offre'),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: resultatOffre.cibleAtteinte

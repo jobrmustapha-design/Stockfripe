@@ -20,13 +20,14 @@ class PhotoArticle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final type = classifierPhoto(photoPath);
+    final couverture = photoCouverture(photoPath);
+    final type = classifierPhoto(couverture);
     ImageProvider? fournisseur;
     if (type == TypePhotoArticle.dataUrl) {
-      final octets = octetsDepuisDataUrl(photoPath);
+      final octets = octetsDepuisDataUrl(couverture);
       if (octets != null) fournisseur = MemoryImage(octets);
     } else if (type == TypePhotoArticle.cheminFichier) {
-      fournisseur = fournisseurImageFichier(photoPath!);
+      fournisseur = fournisseurImageFichier(couverture!);
     }
     final bord = BorderRadius.circular(rayon);
     if (fournisseur == null) {

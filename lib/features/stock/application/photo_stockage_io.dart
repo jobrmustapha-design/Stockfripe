@@ -27,14 +27,18 @@ Future<String?> enregistrerPhotoArticle(Uint8List octets) async {
 /// Supprime le fichier photo local (remplacement/suppression d'article).
 /// Ignore les data URLs et les fichiers déjà absents.
 Future<void> supprimerPhotoArticle(String? photoPath) async {
-  if (classifierPhoto(photoPath) != TypePhotoArticle.cheminFichier) return;
-  try {
-    final fichier = File(photoPath!);
-    if (await fichier.exists()) await fichier.delete();
-  } catch (_) {
-    // Nettoyage best-effort : ne jamais bloquer l'utilisateur.
+  // Multi-photos V6 : chaque fichier local de la liste est nettoyé.
+  for (final photo in decoderPhotos(photoPath)) {
+    if (classifierPhoto(photo) != TypePhotoArticle.cheminFichier) continue;
+    try {
+      final fichier = File(photo);
+      if (await fichier.exists()) await fichier.delete();
+    } catch (_) {
+      // Nettoyage best-effort : ne jamais bloquer l'utilisateur.
+    }
   }
 }
 
 /// Fournisseur d'image depuis un fichier local.
-ImageProvider? fournisseurImageFichier(String chemin) => FileImage(File(chemin));
+ImageProvider? fournisseurImageFichier(String chemin) =>
+    FileImage(File(chemin));

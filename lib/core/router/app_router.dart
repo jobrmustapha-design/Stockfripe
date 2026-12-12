@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../features/abonnement/presentation/gestion_abonnement_page.dart';
 import '../../features/abonnement/presentation/paywall_page.dart';
+import '../../features/annonces/presentation/annonce_page.dart';
 import '../../features/compte/presentation/compte_page.dart';
 import '../../features/brocante/presentation/brocante_page.dart';
 import '../../features/calcul/presentation/calcul_page.dart';
@@ -13,6 +14,7 @@ import '../../features/onboarding/presentation/onboarding_page.dart';
 import '../../features/plateformes/presentation/plateformes_page.dart';
 import '../../features/reglages/presentation/reglages_page.dart';
 import '../../features/stock/presentation/article_form_page.dart';
+import '../../features/stock/presentation/etiquettes_page.dart';
 import '../../features/stock/presentation/lot_form_page.dart';
 import '../../features/stock/presentation/stock_page.dart';
 import '../../features/ventes/presentation/ventes_page.dart';
@@ -43,18 +45,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/plateformes',
         name: 'plateformes',
-        pageBuilder: (context, state) => _pageDouce(
-          state,
-          const PlateformesPage(),
-        ),
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const PlateformesPage()),
       ),
       GoRoute(
         path: '/notifications',
         name: 'notifications',
-        pageBuilder: (context, state) => _pageDouce(
-          state,
-          const NotificationsPage(),
-        ),
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const NotificationsPage()),
       ),
       GoRoute(
         path: '/presentation',
@@ -63,6 +61,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           state,
           OnboardingPage(onTermine: () => context.go('/reglages')),
         ),
+      ),
+      GoRoute(
+        path: '/etiquettes',
+        name: 'etiquettes',
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const EtiquettesPage()),
       ),
       GoRoute(
         path: '/compte',
@@ -92,14 +96,20 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'nouveau',
                     name: 'stock-nouveau',
-                    builder: (context, state) => ArticleFormPage(
-                      prefill: state.uri.queryParameters,
-                    ),
+                    builder: (context, state) =>
+                        ArticleFormPage(prefill: state.uri.queryParameters),
                   ),
                   GoRoute(
                     path: 'lot',
                     name: 'stock-lot',
                     builder: (context, state) => const LotFormPage(),
+                  ),
+                  GoRoute(
+                    path: ':id/annonce',
+                    name: 'stock-annonce',
+                    builder: (context, state) => AnnoncePage(
+                      articleId: int.parse(state.pathParameters['id']!),
+                    ),
                   ),
                   GoRoute(
                     path: ':id/modifier',
@@ -156,13 +166,13 @@ CustomTransitionPage<void> _pageDouce(GoRouterState state, Widget page) {
       return FadeTransition(
         opacity: animation,
         child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 0.03),
-            end: Offset.zero,
-          ).animate(CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          )),
+          position:
+              Tween<Offset>(
+                begin: const Offset(0, 0.03),
+                end: Offset.zero,
+              ).animate(
+                CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+              ),
           child: child,
         ),
       );

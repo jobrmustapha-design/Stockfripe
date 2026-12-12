@@ -66,7 +66,16 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
    statistiques avancées au bilan (rotation, marge moyenne, tops
    catégories/plateformes, meilleur mois).
 
-Les étapes sont livrées jusqu'à l'étape 14 : voir
+11. **V6 annonces qui vendent (étape 15)** : générateur d'annonce
+    local (titre borné par plateforme, description structurée selon
+    l'état, hashtags, tons simple/vendeur/premium, copier/partager —
+    rien n'est publié automatiquement), jusqu'à 4 photos par article
+    (première = couverture, ancien format toujours lisible), codes
+    inventaire SF-0001 (recherche par code, étiquettes à imprimer),
+    calculateur d'envoi indicatif par transporteur FR dans le Calcul
+    rapide (tarifs à vérifier, bouton « Utiliser »).
+
+Les étapes sont livrées jusqu'à l'étape 15 : voir
 [docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
 [docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).

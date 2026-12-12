@@ -1,7 +1,42 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 14, V5 vendre plus
-vite, version 1.6.0+7).
+Dernière mise à jour : 12 décembre 2026 (étape 15, V6 annonces qui
+vendent, version 1.7.0+8).
+
+## Étape 15 — V6 : annonces qui vendent : TERMINÉE (en attente de push)
+
+Fait :
+
+- [x] Générateur d'annonce local (actions article → « Créer
+      l'annonce », route `/stock/:id/annonce`) : titre borné par la
+      longueur maximale de la plateforme active choisie, description
+      structurée selon l'état choisi (neuf/très bon état/bon
+      état/satisfaisant, formulation honnête), prix visé, envoi/main
+      propre, hashtags dédupliqués, tons simple/vendeur/premium
+      déterministes, copier titre/description/tout, partager.
+      Aucune publication automatique.
+- [x] Multi-photos : jusqu'à 4 photos par article (galerie/caméra,
+      suppression individuelle, compteur x/4, première = couverture
+      affichée dans le stock). Stockage sans migration Drift : liste
+      JSON dans `photoPath` au-delà d'une photo, valeur brute pour
+      une seule (ancien format et sauvegarde JSON toujours lisibles),
+      nettoyage des fichiers retirés sur mobile, data URLs sur web.
+- [x] Codes inventaire `SF-0001` dérivés de l'id : affichés sur la
+      carte article et l'écran annonce, recherche stock par code
+      (complet, partiel ou « sf 1 »), écran « Étiquettes inventaire »
+      (Réglages, route `/etiquettes`) listant les articles actifs
+      avec code/nom/prix, copie/partage texte prêt à imprimer.
+- [x] Calculateur d'envoi dans le Calcul rapide (section
+      repliable) : poids g/kg + lettre/colis -> estimations
+      indicatives La Poste, Mondial Relay, Chronopost Shop2Shop,
+      Colissimo, mention « tarifs indicatifs à vérifier », bouton
+      « Utiliser » qui remplit les frais d'envoi du calcul. Grille en
+      constantes documentées (`calcul_envoi.dart`), aucune donnée en
+      ligne.
+- [x] Tests unitaires V6 (`test/features/v6/`) : annonce (longueurs,
+      contenu, tons), encodage multi-photos rétrocompatible, codes
+      inventaire/étiquettes, paliers d'envoi et conversion de poids.
+      Version 1.7.0+8.
 
 ## Étape 14 — V5 : vendre plus vite : TERMINÉE (en attente de push)
 
