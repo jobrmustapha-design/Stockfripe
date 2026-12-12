@@ -278,6 +278,19 @@ class DashboardPage extends ConsumerWidget {
                   onTap: () => context.go('/calendrier'),
                 ),
               ),
+              const SizedBox(height: AppTokens.espaceS),
+              Card(
+                child: ListTile(
+                  key: const Key('tuile_bilan_annuel'),
+                  leading: const Icon(Icons.emoji_events_outlined),
+                  title: const Text('Mon année'),
+                  subtitle: const Text(
+                    'Bilan annuel complet, meilleur mois, partage',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/bilan-annuel'),
+                ),
+              ),
               const SizedBox(height: AppTokens.espaceL),
               _SectionLots(lots: resumerLots(articles, ventes)),
             ],

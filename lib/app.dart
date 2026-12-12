@@ -10,6 +10,8 @@ import 'core/theme/app_theme.dart';
 import 'features/compte/application/sauvegarde_auto_provider.dart';
 import 'features/onboarding/presentation/onboarding_page.dart';
 import 'features/reglages/application/couleur_accent_provider.dart';
+import 'features/reglages/application/taille_texte_provider.dart';
+import 'features/reglages/domain/taille_texte.dart';
 import 'features/reglages/application/theme_prefs_provider.dart';
 
 /// Application racine : thème clair/sombre et navigation par onglets.
@@ -37,6 +39,7 @@ class _StockFripeAppState extends ConsumerState<StockFripeApp> {
     final router = ref.watch(routerProvider);
     final modeTheme = ref.watch(themeModeProvider);
     final nuance = ref.watch(couleurAccentProvider);
+    final tailleTexte = ref.watch(tailleTexteProvider);
 
     return MaterialApp.router(
       title: 'StockFripe',
@@ -45,9 +48,24 @@ class _StockFripeAppState extends ConsumerState<StockFripeApp> {
       darkTheme: AppTheme.sombre(nuance),
       themeMode: modeTheme,
       routerConfig: router,
-      builder: (context, child) => EcranDemarrage(
-        child: OnboardingGate(child: child ?? const SizedBox.shrink()),
-      ),
+      builder: (context, child) {
+        // Accessibilité (V10) : taille du texte choisie, bornée.
+        final media = MediaQuery.of(context);
+        final facteurSysteme = media.textScaler.scale(1);
+        return MediaQuery(
+          data: media.copyWith(
+            textScaler: TextScaler.linear(
+              facteurTexteBorne(
+                facteurSysteme: facteurSysteme,
+                taille: tailleTexte,
+              ),
+            ),
+          ),
+          child: EcranDemarrage(
+            child: OnboardingGate(child: child ?? const SizedBox.shrink()),
+          ),
+        );
+      },
       locale: const Locale('fr', 'FR'),
       supportedLocales: const [Locale('fr', 'FR')],
       localizationsDelegates: const [

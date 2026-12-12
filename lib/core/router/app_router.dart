@@ -20,6 +20,10 @@ import '../../features/stock/presentation/etiquettes_page.dart';
 import '../../features/stock/presentation/lot_form_page.dart';
 import '../../features/stock/presentation/stock_page.dart';
 import '../../features/activite/presentation/activite_page.dart';
+import '../../features/aide/domain/contenu_aide.dart';
+import '../../features/aide/presentation/aide_page.dart';
+import '../../features/aide/presentation/page_legale_page.dart';
+import '../../features/dashboard/presentation/bilan_annuel_page.dart';
 import '../../features/ventes/presentation/recu_page.dart';
 import '../../features/ventes/presentation/ventes_page.dart';
 import 'coquille_navigation.dart';
@@ -89,6 +93,29 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'depenses',
         pageBuilder: (context, state) =>
             _pageDouce(state, const DepensesPage()),
+      ),
+      GoRoute(
+        path: '/aide',
+        name: 'aide',
+        pageBuilder: (context, state) => _pageDouce(state, const AidePage()),
+      ),
+      GoRoute(
+        path: '/cgu',
+        name: 'cgu',
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const PageLegalePage(page: pageCgu)),
+      ),
+      GoRoute(
+        path: '/confidentialite',
+        name: 'confidentialite',
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const PageLegalePage(page: pageConfidentialite)),
+      ),
+      GoRoute(
+        path: '/bilan-annuel',
+        name: 'bilan-annuel',
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const BilanAnnuelPage()),
       ),
       GoRoute(
         path: '/compte',

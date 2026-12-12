@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/design_pro.dart';
@@ -141,12 +140,12 @@ class PaywallPage extends ConsumerWidget {
                   children: [
                     TextButton(
                       key: const Key('lien_cgu'),
-                      onPressed: () => launchUrl(Uri.parse(urlCgu)),
+                      onPressed: () => context.go('/cgu'),
                       child: const Text('Conditions d’utilisation'),
                     ),
                     TextButton(
                       key: const Key('lien_confidentialite'),
-                      onPressed: () => launchUrl(Uri.parse(urlConfidentialite)),
+                      onPressed: () => context.go('/confidentialite'),
                       child: const Text('Politique de confidentialité'),
                     ),
                   ],

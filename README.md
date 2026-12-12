@@ -113,7 +113,15 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
     lieu), prix psychologiques au Calcul rapide (arrondis vendeur
     19,99 / 20 / 24,99 avec marge recalculée, application en 1 tap).
 
-Les étapes sont livrées jusqu'à l'étape 19 : voir
+16. **V10 confiance & aide (étape 20)** : pages légales intégrées
+    (CGU et politique de confidentialité hors ligne, liens internes
+    depuis paywall, compte et réglages), écran « Aide » avec FAQ
+    cherchable et contact support, taille du texte réglable
+    (accessibilité, facteur borné), bilan annuel « Mon année »
+    (CA, bénéfice net réel, meilleur mois/catégorie/plateforme/
+    source, graphique mensuel, partage).
+
+Les étapes sont livrées jusqu'à l'étape 20 : voir
 [docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
 [docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).

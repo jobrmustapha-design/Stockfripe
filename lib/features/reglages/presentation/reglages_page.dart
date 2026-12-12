@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/data/database.dart';
 import '../../../core/data/providers.dart';
@@ -25,6 +24,8 @@ import '../../plateformes/presentation/badge_plateforme.dart';
 import '../../stock/application/stock_providers.dart';
 import '../../../core/theme/couleur_accent.dart';
 import '../application/couleur_accent_provider.dart';
+import '../application/taille_texte_provider.dart';
+import '../domain/taille_texte.dart';
 import '../application/preferences_pro_provider.dart';
 import '../application/theme_prefs_provider.dart';
 import '../domain/export_csv.dart';
@@ -162,6 +163,13 @@ class ReglagesPage extends ConsumerWidget {
             ),
             const SizedBox(height: AppTokens.espaceS),
             const _SectionCouleurAccent(),
+            const SizedBox(height: AppTokens.espaceM),
+            Text(
+              'Taille du texte',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+            const _SectionTailleTexte(),
             const SizedBox(height: AppTokens.espaceM),
             Text('Mon compte', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: AppTokens.espaceS),
@@ -303,6 +311,19 @@ class ReglagesPage extends ConsumerWidget {
                 onTap: () => context.go('/presentation'),
               ),
             ),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: ListTile(
+                key: const Key('tuile_aide'),
+                leading: const Icon(Icons.help_outline),
+                title: const Text('Aide'),
+                subtitle: const Text(
+                  'Questions fréquentes, support, pages légales',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/aide'),
+              ),
+            ),
             const SizedBox(height: AppTokens.espaceM),
             Text('À propos', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: AppTokens.espaceS),
@@ -324,13 +345,12 @@ class ReglagesPage extends ConsumerWidget {
                       children: [
                         TextButton(
                           key: const Key('a_propos_confidentialite'),
-                          onPressed: () =>
-                              launchUrl(Uri.parse(urlConfidentialite)),
+                          onPressed: () => context.go('/confidentialite'),
                           child: const Text('Confidentialité'),
                         ),
                         TextButton(
                           key: const Key('a_propos_cgu'),
-                          onPressed: () => launchUrl(Uri.parse(urlCgu)),
+                          onPressed: () => context.go('/cgu'),
                           child: const Text('Conditions d’utilisation'),
                         ),
                       ],
@@ -841,6 +861,46 @@ class _SectionCouleurAccent extends ConsumerWidget {
                   ),
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Choix de la taille du texte (étape 20, V10) : aperçu immédiat,
+/// l'application entière suit le réglage.
+class _SectionTailleTexte extends ConsumerWidget {
+  const _SectionTailleTexte();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final taille = ref.watch(tailleTexteProvider);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.espaceM),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: AppTokens.espaceS,
+              runSpacing: AppTokens.espaceS,
+              children: [
+                for (final t in TailleTexte.values)
+                  ChoiceChip(
+                    key: Key('choix_taille_texte_${t.name}'),
+                    label: Text(t.libelle),
+                    selected: taille == t,
+                    onSelected: (_) =>
+                        ref.read(tailleTexteProvider.notifier).choisir(t),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+            const Text(
+              'Aperçu : votre marge nette, en un coup d’œil.',
+              key: Key('apercu_taille_texte'),
+            ),
           ],
         ),
       ),

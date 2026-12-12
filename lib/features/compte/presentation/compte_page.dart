@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/data/database.dart';
 import '../../../core/theme/app_tokens.dart';
@@ -25,7 +24,7 @@ import '../domain/sauvegarde_auto.dart';
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 
 /// Version affichée dans Mon compte (alignée sur pubspec.yaml).
-const versionApplication = '2.1.0';
+const versionApplication = '2.2.0';
 
 /// Écran « Mon compte » (étape 12, V3) : profil 100 % local.
 ///
@@ -367,6 +366,19 @@ class ComptePage extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppTokens.espaceM),
+            Card(
+              child: ListTile(
+                key: const Key('compte_aide'),
+                leading: const Icon(Icons.help_outline),
+                title: const Text('Aide'),
+                subtitle: const Text(
+                  'Questions fréquentes et contact support',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/aide'),
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceM),
             Text('Confidentialité', style: theme.textTheme.titleSmall),
             const SizedBox(height: AppTokens.espaceS),
             Card(
@@ -386,12 +398,11 @@ class ComptePage extends ConsumerWidget {
                     Wrap(
                       children: [
                         TextButton(
-                          onPressed: () =>
-                              launchUrl(Uri.parse(urlConfidentialite)),
+                          onPressed: () => context.go('/confidentialite'),
                           child: const Text('Confidentialité'),
                         ),
                         TextButton(
-                          onPressed: () => launchUrl(Uri.parse(urlCgu)),
+                          onPressed: () => context.go('/cgu'),
                           child: const Text('Conditions d’utilisation'),
                         ),
                       ],

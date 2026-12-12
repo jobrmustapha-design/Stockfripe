@@ -265,11 +265,11 @@ class GestionAbonnementPage extends ConsumerWidget {
                   alignment: WrapAlignment.center,
                   children: [
                     TextButton(
-                      onPressed: () => launchUrl(Uri.parse(urlCgu)),
+                      onPressed: () => context.go('/cgu'),
                       child: const Text('Conditions d’utilisation'),
                     ),
                     TextButton(
-                      onPressed: () => launchUrl(Uri.parse(urlConfidentialite)),
+                      onPressed: () => context.go('/confidentialite'),
                       child: const Text('Politique de confidentialité'),
                     ),
                   ],

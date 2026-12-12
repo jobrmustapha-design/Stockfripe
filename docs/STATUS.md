@@ -1,7 +1,37 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 19, V9
-rentabilité réelle, version 2.1.0+12).
+Dernière mise à jour : 12 décembre 2026 (étape 20, V10
+confiance & aide, version 2.2.0+13).
+
+## Étape 20 — V10 : confiance & aide : TERMINÉE
+
+Fait :
+
+- [x] Pages légales intégrées : écrans CGU (`/cgu`) et politique
+      de confidentialité (`/confidentialite`) hors ligne, textes
+      honnêtes (données 100 % locales, aucun compte, aucune
+      collecte, publicité maison/Premium, abonnements via stores,
+      tarifs indicatifs, application indépendante non affiliée),
+      date de mise à jour affichée ; liens du paywall, de la
+      gestion d'abonnement, du compte et des réglages pointent
+      vers ces écrans (clés de test conservées). Textes à faire
+      relire avant publication stores.
+- [x] Écran « Aide » (`/aide`, tuiles Réglages et Mon compte) :
+      FAQ accordéon cherchable (insensible aux accents), accès
+      aux pages légales, bouton « Contacter le support » (mailto
+      pré-rempli avec la version, repli copie de l'adresse).
+      Adresse `support@stockfripe.app` en constante clairement
+      marquée à personnaliser.
+- [x] Taille du texte (Réglages) : Compacte / Standard / Grande /
+      Très grande, persistée, appliquée via un TextScaler borné
+      (0,8–1,6) dans toute l'application, aperçu immédiat.
+- [x] Bilan annuel « Mon année » (`/bilan-annuel`, tuile au
+      tableau de bord) : navigation par année, CA, bénéfice,
+      bénéfice net réel (dépenses déduites), articles vendus,
+      meilleure catégorie/plateforme/source, meilleur mois,
+      graphique mensuel, partage du bilan en texte.
+- [x] Logique pure testée (`test/features/v10/`).
+      Version 2.2.0+13.
 
 ## Étape 19 — V9 : rentabilité réelle : TERMINÉE
 

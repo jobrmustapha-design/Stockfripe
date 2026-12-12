@@ -457,3 +457,25 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   suggestions arrondi − 0,01 / arrondi / palier suivant − 0,01,
   strictement positives, marge recalculée avec les mêmes frais.
   Aucun tarif de plateforme n'est présenté comme officiel.
+
+### D28. V10 confiance & aide : légal intégré, FAQ, taille de texte, bilan annuel (étape 20, 2026-12-12)
+
+- Pages légales intégrées à l'application (routes `/cgu` et
+  `/confidentialite`, contenu structuré en données testables)
+  plutôt que liens externes : lisibles hors ligne, date de mise à
+  jour affichée. Textes honnêtes (local, aucun compte, aucune
+  collecte, tarifs indicatifs, non-affiliation) à faire relire
+  avant publication stores ; les URL hébergées restent définies
+  pour les fiches stores.
+- Aide : FAQ en données pures, filtrage insensible aux accents
+  (tous les mots doivent correspondre). Support par mailto
+  pré-rempli (version incluse), repli copie presse-papiers ;
+  adresse `support@stockfripe.app` en constante marquée
+  « à personnaliser », aucune adresse personnelle codée.
+- Taille du texte : 4 réglages persistés appliqués via un
+  TextScaler borné (facteur final 0,8–1,6) multipliant le réglage
+  système, pour ne casser aucune mise en page clé.
+- Bilan annuel : agrégations par année civile sur les données
+  réelles (ventes + dépenses), meilleur mois parmi les mois avec
+  ventes, égalités départagées par nom (déterministe), texte
+  partageable. Aucun tarif de plateforme présenté comme officiel.
