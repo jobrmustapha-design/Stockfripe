@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_tokens.dart';
 import '../../abonnement/application/abonnement_providers.dart';
@@ -146,15 +147,36 @@ class ReglagesPage extends ConsumerWidget {
             const SizedBox(height: AppTokens.espaceM),
             Text('À propos', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: AppTokens.espaceS),
-            const Card(
+            Card(
               child: Padding(
-                padding: EdgeInsets.all(AppTokens.espaceM),
-                child: Text(
-                  'StockFripe — calculateur de marge et suivi de stock pour '
-                  'revendeurs d’occasion. Application indépendante, non '
-                  'affiliée à Vinted, Leboncoin, Vestiaire Collective, eBay '
-                  'ou toute autre plateforme citée. Les données restent sur '
-                  'votre appareil.',
+                padding: const EdgeInsets.all(AppTokens.espaceM),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'StockFripe — calculateur de marge et suivi de stock '
+                      'pour revendeurs d’occasion. Application '
+                      'indépendante, non affiliée à Vinted, Leboncoin, '
+                      'Vestiaire Collective, eBay ou toute autre plateforme '
+                      'citée. Les données restent sur votre appareil.',
+                    ),
+                    const SizedBox(height: AppTokens.espaceS),
+                    Wrap(
+                      children: [
+                        TextButton(
+                          key: const Key('a_propos_confidentialite'),
+                          onPressed: () =>
+                              launchUrl(Uri.parse(urlConfidentialite)),
+                          child: const Text('Confidentialité'),
+                        ),
+                        TextButton(
+                          key: const Key('a_propos_cgu'),
+                          onPressed: () => launchUrl(Uri.parse(urlCgu)),
+                          child: const Text('Conditions d’utilisation'),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),
