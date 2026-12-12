@@ -158,3 +158,54 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
 - `image_picker` retiré : la photo était repoussée (D12), garder le plugin
   inutilisé aurait exigé des textes de justification photo à la révision
   App Store pour rien.
+
+### D17. Identité « version pro » et durcissement (étape 9, 2026-12-12)
+
+- Logo original : étiquette de prix crème inclinée, monogramme S vert
+  forêt, flèche de marge montante lime, sur dégradé forêt profond
+  `#042C22` → émeraude `#0A6948`. Master vectoriel
+  `assets/icon/app_icon.svg`, PNG générés en supersampling (PIL) :
+  iOS toutes tailles, Android mipmap + icône adaptative
+  (foreground/background), web maskable + favicon. Lisible en 48 px.
+- Palette : primaire clair `#065F46` (contraste blanc 7,7 ; pastille
+  `#DFF3E4` 6,6), primaire sombre `#34D399` (encre `#04241B` 8,6 ;
+  pastille `#0B3D2E` 6,4), texte/fond 15,9 (clair) et 16,8 (sombre) —
+  tous au-dessus des seuils testés (4,5 / 7 / 4,5).
+- Style : thème centralisé dans `app_tokens.dart` / `app_theme.dart`
+  (aucune nouvelle dépendance, logo en asset PNG), cartes héros en
+  dégradé de marque, paywall doré `#D9B45B`. Textes et clés de test
+  inchangés.
+- Durcissement (audit d'accès du 2026-12-12) : `.gitignore` étendu
+  (`*.p8`, `*.p12`, `*.mobileprovision`, `*.pem`, `*.key`, JSON de
+  service account, keystores), CI en `permissions: contents: read`.
+- Version 1.1.0+2. Validation Flutter déléguée à la CI au push
+  (Flutter absent de la machine de préparation).
+
+
+### D18. Enrichissements V1 concurrents FR (étape 10, 2026-12-12)
+
+- Analyse : `docs/CONCURRENTS_FR.md`. Positionnement retenu : app
+  mobile 100 % locale, sans compte, sans bot, multi-plateforme,
+  brocante-first. Aucune automatisation contraire aux CGU des
+  plateformes (pas de crosslisting ni de négociation automatique :
+  les outils de négociation sont des calculateurs manuels).
+- Cotisations : estimation = taux × prix de vente (CA), défaut
+  micro-BIC vente 12,3 %, statut et taux éditables et persistés
+  (shared_preferences). Libellés « indicatif, pas un conseil fiscal »
+  dans le Calcul, le Bilan et les Réglages.
+- DAC7 : compteurs par plateforme sur l'année civile, seuils
+  30 ventes et 2 000 €, avertissement à 80 % d'un seuil.
+- Prix plancher : résolution algébrique incluant frais de plateforme
+  (% + fixe) et cotisations, cible en € ou en % du prix de vente ;
+  prix d'achat maximum et simulateur d'offre en découlent.
+- Stock dormant : âge depuis la date d'achat (pas de date de mise en
+  ligne en base), paliers 30/60/90 j, baisse indicative
+  −10/−15/−20 % bornée par le prix plancher à marge cible 0.
+- Objectif mensuel de bénéfice persisté, projection linéaire.
+  Bilan par plateforme ; pas de champ marque (pas de migration Drift
+  dans cette étape), catégories conservées.
+- Import CSV par collage (pas de nouvelle dépendance file_picker) :
+  format documenté dans l'UI, erreurs ligne par ligne, ajout seul
+  (jamais d'écrasement), plafond gratuit respecté. Export livre des
+  recettes via le partage existant.
+- Version 1.2.0+3. Logique pure testée dans `test/features/pro/`.

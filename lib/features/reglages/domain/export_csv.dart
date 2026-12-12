@@ -45,3 +45,37 @@ String genererCsvVentes(List<VenteAvecArticle> ventes) {
   }
   return lignes.toString();
 }
+
+/// En-tête du livre des recettes simplifié (étape 10, V1-5).
+const enteteCsvLivreRecettes =
+    'Date de vente;Article;Catégorie;Plateforme;Recette (prix de vente);'
+    'Frais réels;Prix d\'achat;Marge réelle';
+
+/// Génère le livre des recettes des ventes, trié par date croissante
+/// (fonction pure, testée). Estimation indicative, pas un document
+/// comptable officiel.
+String genererCsvLivreRecettes(List<VenteAvecArticle> ventes) {
+  final triees = [...ventes]
+    ..sort((a, b) => a.vente.dateVente.compareTo(b.vente.dateVente));
+  final lignes = StringBuffer(enteteCsvLivreRecettes);
+  for (final v in triees) {
+    lignes
+      ..write('\n')
+      ..write(_date(v.vente.dateVente))
+      ..write(';')
+      ..write(_csv(v.article.nom))
+      ..write(';')
+      ..write(_csv(v.article.categorie))
+      ..write(';')
+      ..write(_csv(v.vente.plateforme))
+      ..write(';')
+      ..write(_montant(v.vente.prixReel))
+      ..write(';')
+      ..write(_montant(v.vente.fraisReels))
+      ..write(';')
+      ..write(_montant(v.article.prixAchat))
+      ..write(';')
+      ..write(_montant(v.margeReelle));
+  }
+  return lignes.toString();
+}

@@ -61,3 +61,22 @@ final ventesProvider = StreamProvider<List<VenteAvecArticle>>((ref) {
   final base = ref.watch(baseDeDonneesProvider);
   return base.observerVentes();
 });
+
+/// Tous les articles, sans filtre (bilan, stock dormant, import CSV).
+final tousArticlesProvider = StreamProvider<List<Article>>((ref) {
+  final base = ref.watch(baseDeDonneesProvider);
+  return base.observerArticles();
+});
+
+/// Filtre « stock dormant » (actifs depuis 30 jours et plus, étape 10).
+class FiltreDormantsNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void choisir(bool valeur) => state = valeur;
+}
+
+final filtreDormantsProvider =
+    NotifierProvider<FiltreDormantsNotifier, bool>(
+  FiltreDormantsNotifier.new,
+);

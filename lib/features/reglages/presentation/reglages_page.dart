@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,14 +9,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/data/database.dart';
+import '../../../core/data/providers.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/logo_marque.dart';
 import '../../abonnement/application/abonnement_providers.dart';
 import '../../abonnement/domain/abonnement.dart';
 import '../../calcul/application/profils_frais_provider.dart';
 import '../../calcul/domain/calcul_marge.dart';
+import '../../calcul/domain/prix_plancher.dart';
 import '../../stock/application/stock_providers.dart';
+import '../application/preferences_pro_provider.dart';
 import '../application/theme_prefs_provider.dart';
 import '../domain/export_csv.dart';
+import '../domain/import_csv.dart';
 
 final _formatPourcent = NumberFormat('0.0', 'fr_FR');
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
@@ -32,7 +39,7 @@ class ReglagesPage extends ConsumerWidget {
     final modeTheme = ref.watch(themeModeProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Réglages')),
+      appBar: AppBar(title: const TitreMarque('Réglages')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(AppTokens.espaceM),
@@ -80,15 +87,43 @@ class ReglagesPage extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppTokens.espaceM),
+            const _SectionCotisations(),
+            const SizedBox(height: AppTokens.espaceM),
+            const _SectionObjectif(),
+            const SizedBox(height: AppTokens.espaceM),
             Text('Export', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: AppTokens.espaceS),
             Card(
-              child: ListTile(
-                key: const Key('export_csv'),
-                leading: const Icon(Icons.download_outlined),
-                title: const Text('Exporter les ventes (CSV)'),
-                subtitle: const Text('Toutes les ventes, avec marges réelles'),
-                onTap: () => _exporterCsv(context, ref),
+              child: Column(
+                children: [
+                  ListTile(
+                    key: const Key('export_csv'),
+                    leading: const Icon(Icons.download_outlined),
+                    title: const Text('Exporter les ventes (CSV)'),
+                    subtitle:
+                        const Text('Toutes les ventes, avec marges réelles'),
+                    onTap: () => _exporterCsv(context, ref),
+                  ),
+                  ListTile(
+                    key: const Key('export_livre_recettes'),
+                    leading: const Icon(Icons.menu_book_outlined),
+                    title: const Text('Exporter le livre des recettes (CSV)'),
+                    subtitle: const Text(
+                      'Ventes triées par date : recette, frais, marge',
+                    ),
+                    onTap: () => _exporterLivreRecettes(context, ref),
+                  ),
+                  ListTile(
+                    key: const Key('import_csv'),
+                    leading: const Icon(Icons.upload_outlined),
+                    title: const Text('Importer des articles (CSV)'),
+                    subtitle: const Text(
+                      'Coller un CSV : les articles sont ajoutés, '
+                      'rien n’est écrasé',
+                    ),
+                    onTap: () => _importerCsv(context, ref),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: AppTokens.espaceM),
@@ -294,5 +329,326 @@ class ReglagesPage extends ConsumerWidget {
         );
       }
     }
+  }
+
+  Future<void> _exporterLivreRecettes(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final ventes = ref.read(ventesProvider).value ?? [];
+    await _partagerCsv(
+      context,
+      genererCsvLivreRecettes(ventes),
+      'livre_recettes_stockfripe.csv',
+      'Livre des recettes StockFripe',
+    );
+  }
+
+  Future<void> _partagerCsv(
+    BuildContext context,
+    String csv,
+    String nomFichier,
+    String sujet,
+  ) async {
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile.fromData(
+              utf8.encode(csv),
+              name: nomFichier,
+              mimeType: 'text/csv',
+            ),
+          ],
+          subject: sujet,
+        ),
+      );
+    } catch (_) {
+      if (context.mounted) {
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Export CSV'),
+            content: SingleChildScrollView(child: SelectableText(csv)),
+            actions: [
+              TextButton(
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: csv));
+                  if (context.mounted) Navigator.pop(context);
+                },
+                child: const Text('Copier'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Fermer'),
+              ),
+            ],
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _importerCsv(BuildContext context, WidgetRef ref) async {
+    final controleur = TextEditingController();
+    final confirme = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Importer des articles (CSV)'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Une ligne par article, séparateur « ; » ou « , » :\n'
+                'nom;categorie;prix_achat;date_achat;prix_vente_vise;'
+                'plateforme;lieu_achat\n'
+                'Seuls nom et prix_achat sont obligatoires. Montants au '
+                'format 12,50, dates 12/12/2026. En-tête optionnel. '
+                'Les articles existants ne sont jamais écrasés.',
+              ),
+              const SizedBox(height: AppTokens.espaceM),
+              TextField(
+                key: const Key('import_csv_texte'),
+                controller: controleur,
+                minLines: 5,
+                maxLines: 10,
+                decoration: const InputDecoration(
+                  labelText: 'Collez votre CSV ici',
+                  alignLabelWithHint: true,
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            key: const Key('import_csv_confirmer'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Importer'),
+          ),
+        ],
+      ),
+    );
+    if (!(confirme ?? false) || !context.mounted) return;
+
+    final resultat = analyserCsvArticles(controleur.text, DateTime.now());
+    final premium = ref.read(premiumProvider).value ?? false;
+    final actifs = (ref.read(tousArticlesProvider).value ?? const [])
+        .where((a) => a.statut != StatutArticle.vendu.code)
+        .length;
+    var aImporter = resultat.articles;
+    var refusesPlafond = 0;
+    if (!premium) {
+      final places = plafondArticlesGratuits - actifs;
+      if (places < aImporter.length) {
+        refusesPlafond = aImporter.length - (places < 0 ? 0 : places);
+        aImporter = aImporter.take(places < 0 ? 0 : places).toList();
+      }
+    }
+    final base = ref.read(baseDeDonneesProvider);
+    for (final a in aImporter) {
+      await base.ajouterArticle(
+        ArticlesCompanion(
+          nom: Value(a.nom),
+          categorie: Value(a.categorie),
+          dateAchat: Value(a.dateAchat),
+          prixAchat: Value(a.prixAchat),
+          lieuAchat: Value(a.lieuAchat),
+          prixVenteVise: Value(a.prixVenteVise),
+          plateforme: Value(a.plateforme),
+        ),
+      );
+    }
+    if (!context.mounted) return;
+    final rapport = StringBuffer(
+      '${aImporter.length} article(s) importé(s).',
+    );
+    if (refusesPlafond > 0) {
+      rapport.write(
+        '\n$refusesPlafond article(s) non importé(s) : plafond gratuit '
+        'de $plafondArticlesGratuits articles actifs atteint '
+        '(Premium lève le plafond).',
+      );
+    }
+    if (resultat.erreurs.isNotEmpty) {
+      rapport.write('\n\n${resultat.erreurs.join('\n')}');
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Import CSV terminé'),
+        content: SingleChildScrollView(
+          child: Text(rapport.toString(), key: const Key('import_rapport')),
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Fermer'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Réglage des cotisations estimées (étape 10) : statut et taux.
+class _SectionCotisations extends ConsumerWidget {
+  const _SectionCotisations();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final reglage = ref.watch(cotisationsProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Cotisations estimées',
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        const SizedBox(height: AppTokens.espaceS),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(AppTokens.espaceM),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DropdownMenu<StatutCotisations>(
+                  key: ValueKey('statut_${reglage.statut.name}'),
+                  label: const Text('Statut'),
+                  initialSelection: reglage.statut,
+                  expandedInsets: EdgeInsets.zero,
+                  dropdownMenuEntries: [
+                    for (final s in StatutCotisations.values)
+                      DropdownMenuEntry(value: s, label: s.libelle),
+                  ],
+                  onSelected: (s) {
+                    if (s != null) {
+                      ref.read(cotisationsProvider.notifier).choisirStatut(s);
+                    }
+                  },
+                ),
+                const SizedBox(height: AppTokens.espaceM),
+                _ChampReglage(
+                  key: ValueKey('taux_${reglage.statut.name}'),
+                  cle: const Key('champ_taux_cotisations'),
+                  label: 'Taux de cotisations (% du CA)',
+                  suffixe: '%',
+                  valeurInitiale: _formatPourcent.format(reglage.taux * 100),
+                  onValider: (v) {
+                    final taux = parseMontant(v);
+                    if (taux != null && taux >= 0) {
+                      ref
+                          .read(cotisationsProvider.notifier)
+                          .choisirTauxPourcent(taux);
+                    }
+                  },
+                ),
+                const SizedBox(height: AppTokens.espaceS),
+                Text(
+                  'Estimation indicative appliquée au prix de vente '
+                  '(défaut micro-BIC vente : 12,3 %). Pas un conseil '
+                  'fiscal : vérifiez votre situation.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Objectif de bénéfice mensuel (étape 10).
+class _SectionObjectif extends ConsumerWidget {
+  const _SectionObjectif();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final objectif = ref.watch(objectifMensuelProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Objectif mensuel',
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        const SizedBox(height: AppTokens.espaceS),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(AppTokens.espaceM),
+            child: _ChampReglage(
+              cle: const Key('champ_objectif_mensuel'),
+              label: 'Objectif de bénéfice par mois',
+              suffixe: '€',
+              valeurInitiale:
+                  objectif <= 0 ? '' : _formatPourcent.format(objectif),
+              onValider: (v) {
+                ref
+                    .read(objectifMensuelProvider.notifier)
+                    .choisir(parseMontant(v) ?? 0);
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Champ de réglage validé à la perte de focus / au clavier.
+class _ChampReglage extends StatefulWidget {
+  const _ChampReglage({
+    super.key,
+    required this.cle,
+    required this.label,
+    required this.suffixe,
+    required this.valeurInitiale,
+    required this.onValider,
+  });
+
+  final Key cle;
+  final String label;
+  final String suffixe;
+  final String valeurInitiale;
+  final ValueChanged<String> onValider;
+
+  @override
+  State<_ChampReglage> createState() => _ChampReglageState();
+}
+
+class _ChampReglageState extends State<_ChampReglage> {
+  late final TextEditingController _controleur;
+
+  @override
+  void initState() {
+    super.initState();
+    _controleur = TextEditingController(text: widget.valeurInitiale);
+  }
+
+  @override
+  void dispose() {
+    _controleur.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      key: widget.cle,
+      controller: _controleur,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      decoration: InputDecoration(
+        labelText: widget.label,
+        suffixText: widget.suffixe,
+      ),
+      onChanged: widget.onValider,
+    );
   }
 }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/logo_marque.dart';
 import '../application/abonnement_providers.dart';
 import '../domain/abonnement.dart';
 
@@ -17,7 +18,7 @@ class PaywallPage extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Premium')),
+      appBar: AppBar(title: const TitreMarque('Premium')),
       body: SafeArea(
         child: FutureBuilder<List<ProduitAbonnement>>(
           future: ref.read(serviceAbonnementProvider).produits(),
@@ -29,10 +30,35 @@ class PaywallPage extends ConsumerWidget {
             return ListView(
               padding: const EdgeInsets.all(AppTokens.espaceM),
               children: [
-                Icon(
-                  Icons.workspace_premium_outlined,
-                  size: 64,
-                  color: theme.colorScheme.primary,
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: AppTokens.degradeMarque,
+                    borderRadius: BorderRadius.circular(AppTokens.rayonXl),
+                    boxShadow: [
+                      BoxShadow(
+                        color:
+                            AppTokens.foretProfond.withValues(alpha: 0.28),
+                        blurRadius: 24,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppTokens.espaceL,
+                    vertical: AppTokens.espaceL,
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      LogoMarque(taille: 72),
+                      SizedBox(width: AppTokens.espaceM),
+                      Icon(
+                        Icons.workspace_premium_outlined,
+                        size: 56,
+                        color: AppTokens.dorePremium,
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: AppTokens.espaceM),
                 Text(
@@ -52,6 +78,14 @@ class PaywallPage extends ConsumerWidget {
                 for (final p in produits) ...[
                   Card(
                     key: Key('produit_${p.id}'),
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(AppTokens.rayonL),
+                      side: const BorderSide(
+                        color: AppTokens.dorePremium,
+                        width: 1.4,
+                      ),
+                    ),
                     child: ListTile(
                       title: Text(p.titre),
                       subtitle: Text(

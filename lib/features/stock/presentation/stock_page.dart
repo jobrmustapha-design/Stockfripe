@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/data/database.dart';
 import '../../../core/data/providers.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/logo_marque.dart';
 import '../../abonnement/application/gating.dart';
 import '../../calcul/domain/calcul_marge.dart';
+import '../../dashboard/domain/bilan_pro.dart';
 import '../application/stock_providers.dart';
 
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
@@ -22,10 +24,11 @@ class StockPage extends ConsumerWidget {
     final articles = ref.watch(articlesProvider);
     final filtre = ref.watch(filtreStatutProvider);
     final tri = ref.watch(triProvider);
+    final dormantsSeuls = ref.watch(filtreDormantsProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Stock'),
+        title: const TitreMarque('Stock'),
         actions: [
           PopupMenuButton<TriArticles>(
             key: const Key('menu_tri'),
@@ -105,6 +108,22 @@ class StockPage extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppTokens.espaceS),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.espaceM,
+              ),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FilterChip(
+                  key: const Key('filtre_dormants'),
+                  label: const Text('Dormants (30 j et +)'),
+                  selected: dormantsSeuls,
+                  onSelected: (v) =>
+                      ref.read(filtreDormantsProvider.notifier).choisir(v),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceS),
             Expanded(
               child: articles.when(
                 loading: () =>
@@ -112,14 +131,31 @@ class StockPage extends ConsumerWidget {
                 error: (erreur, _) => Center(
                   child: Text('Erreur de lecture : $erreur'),
                 ),
-                data: (liste) => liste.isEmpty
-                    ? const _StockVide()
-                    : ListView.builder(
-                        padding: const EdgeInsets.only(bottom: 96),
-                        itemCount: liste.length,
-                        itemBuilder: (context, i) =>
-                            _CarteArticle(article: liste[i]),
-                      ),
+                data: (listeBrute) {
+                  final maintenant = DateTime.now();
+                  final liste = dormantsSeuls
+                      ? listeBrute
+                          .where(
+                            (a) =>
+                                a.statut != StatutArticle.vendu.code &&
+                                palierDormance(
+                                      maintenant
+                                          .difference(a.dateAchat)
+                                          .inDays,
+                                    ) !=
+                                    null,
+                          )
+                          .toList()
+                      : listeBrute;
+                  return liste.isEmpty
+                      ? const _StockVide()
+                      : ListView.builder(
+                          padding: const EdgeInsets.only(bottom: 96),
+                          itemCount: liste.length,
+                          itemBuilder: (context, i) =>
+                              _CarteArticle(article: liste[i]),
+                        );
+                },
               ),
             ),
           ],
@@ -140,11 +176,7 @@ class _StockVide extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.inventory_2_outlined,
-              size: 64,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+            const IconeEtatVide(Icons.inventory_2_outlined),
             const SizedBox(height: AppTokens.espaceM),
             Text(
               'Aucun article',
@@ -188,7 +220,8 @@ class _CarteArticle extends ConsumerWidget {
         title: Text(article.nom),
         subtitle: Text(
           '${article.categorie} · acheté ${_formatDate.format(article.dateAchat)}'
-          '${article.lieuAchat.isEmpty ? '' : ' · ${article.lieuAchat}'}',
+          '${article.lieuAchat.isEmpty ? '' : ' · ${article.lieuAchat}'}'
+          '${_mentionDormance(article)}',
         ),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -401,4 +434,14 @@ class _BadgeStatut extends StatelessWidget {
           ?.copyWith(color: couleur, fontWeight: FontWeight.w600),
     );
   }
+}
+
+
+/// Mention « dormant » dans la carte article (étape 10).
+String _mentionDormance(Article article) {
+  if (article.statut == StatutArticle.vendu.code) return '';
+  final age = DateTime.now().difference(article.dateAchat).inDays;
+  final palier = palierDormance(age);
+  if (palier == null) return '';
+  return ' · dormant $age j (palier $palier j)';
 }

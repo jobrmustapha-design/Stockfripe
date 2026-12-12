@@ -5,6 +5,10 @@ on:
     branches: [main, "feature/**"]
   pull_request:
 
+# Moindre privilège : la CI ne fait que lire le dépôt.
+permissions:
+  contents: read
+
 jobs:
   verifier:
     name: Analyse, tests et build web

@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/logo_marque.dart';
 import '../../stock/application/stock_providers.dart';
 
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
@@ -17,7 +18,7 @@ class VentesPage extends ConsumerWidget {
     final ventes = ref.watch(ventesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Ventes')),
+      appBar: AppBar(title: const TitreMarque('Ventes')),
       body: SafeArea(
         child: ventes.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -29,11 +30,7 @@ class VentesPage extends ConsumerWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.sell_outlined,
-                          size: 64,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
+                        const IconeEtatVide(Icons.sell_outlined),
                         const SizedBox(height: AppTokens.espaceM),
                         Text(
                           'Aucune vente',

@@ -23,8 +23,16 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
 5. **Réglages et abonnement** : frais par plateforme, export CSV, thème,
    abonnement (gratuit jusqu'à 20 articles actifs, paywall au-delà avec
    faux fournisseur en attendant RevenueCat).
+6. **Outils pro (étape 10)** : marge après cotisations estimées
+   (statut/taux réglables, défaut micro-BIC 12,3 %), compteur DAC7 par
+   plateforme, prix plancher, prix d'achat maximum, simulateur d'offre,
+   stock dormant 30/60/90 jours avec baisse suggérée, objectif mensuel,
+   bilan par plateforme, import CSV d'articles et export « livre des
+   recettes ». Estimations indicatives, pas un conseil fiscal.
 
-Les 8 étapes du plan sont livrées : voir [docs/STATUS.md](docs/STATUS.md)
+Les étapes sont livrées jusqu'à l'étape 10 : voir
+[docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
+[docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).
 
 ## Stack technique
@@ -71,8 +79,11 @@ docs/                      # STATUS, DECISIONS, MANUAL_STEPS, captures
 Le nom « StockFripe » est **provisoire** (voir
 [docs/DECISIONS.md](docs/DECISIONS.md)). Trois propositions sans marque
 protégée : **StockFripe** (recommandé), **MargeStock**, **FripeMarge**.
-L'icône provisoire : [`assets/icon/app_icon.svg`](assets/icon/app_icon.svg)
-(étiquette de prix « € » sur fond vert).
+L'icône pro (étape 9, version 1.1.0) : [`assets/icon/app_icon.svg`](assets/icon/app_icon.svg)
+— étiquette de prix crème inclinée, monogramme S vert forêt, flèche de
+marge montante lime, sur dégradé forêt profond `#042C22` → émeraude
+`#0A6948` (accent lime `#A3E635`, doré Premium `#D9B45B`). Déclinaisons
+iOS, Android (dont icône adaptative) et web régénérées depuis ce master.
 
 ## Secrets
 

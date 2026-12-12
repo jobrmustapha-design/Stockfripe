@@ -1,6 +1,59 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 8).
+Dernière mise à jour : 12 décembre 2026 (étape 10, enrichissements V1, version 1.2.0+3).
+
+## Étape 10 — Enrichissements V1 (concurrents FR) : TERMINÉE (en attente de push)
+
+Issus de [CONCURRENTS_FR.md](CONCURRENTS_FR.md) (Margeo, Suivi Vinted…),
+100 % local, sans backend ni compte, aucune automatisation contraire
+aux CGU des plateformes.
+
+Fait :
+
+- [x] Cotisations estimées : statut (particulier / micro-BIC 12,3 % /
+      personnalisé) et taux réglables et persistés (Réglages) ; marge
+      après cotisations au Calcul et bénéfice après cotisations au Bilan.
+- [x] Compteur DAC7 par plateforme (année en cours, seuils 30 ventes /
+      2 000 €, jauges, avertissement à l'approche) au Bilan.
+- [x] Négociation au Calcul : marge cible (€ ou %), prix de vente
+      minimum (plancher), prix d'achat maximum, simulateur d'offre
+      reçue avec verdict et contre-proposition.
+- [x] Stock dormant 30/60/90 jours : section Bilan (capital immobilisé,
+      baisse suggérée bornée par le prix plancher), filtre et badges
+      d'âge dans Stock.
+- [x] Objectif de bénéfice mensuel (Réglages, persisté) avec
+      progression et projection au Bilan ; bilan par plateforme
+      (bénéfice, CA, ventes). Pas de champ « marque » en base :
+      les meilleures catégories restent l'axe produit.
+- [x] Import CSV d'articles par collage (Réglages, séparateur ; ou ,,
+      montants FR, erreurs ligne par ligne, rien n'est écrasé, plafond
+      gratuit respecté) et export CSV « livre des recettes ».
+- [x] Tests unitaires de la logique pure ajoutés
+      (test/features/pro/ : prix plancher, bilan pro, import CSV).
+- [x] Version 1.2.0+3.
+- [ ] Validation `flutter analyze` + `flutter test` : à lancer par la CI
+      au push (Flutter non installé sur la machine de préparation).
+
+## Étape 9 — Version pro (style + logo) : TERMINÉE (en attente de push)
+
+Fait :
+
+- [x] Nouvelle identité : forêt profond `#042C22`, émeraude `#065F46`,
+      accent lime `#A3E635`, doré Premium `#D9B45B`, crème `#F8FAF4`.
+- [x] Logo pro original (étiquette de prix, monogramme S, flèche de
+      marge montante) : master SVG + PNG 1024, déclinaisons iOS,
+      Android mipmap + adaptative, web (icônes, favicon, manifest).
+- [x] Style pro : thème refondu (cartes bordées, champs remplis,
+      boutons 52 dp, chips, navigation, dialogues, snackbar),
+      en-tête de marque sur les écrans, cartes héros dégradé
+      (résultat du Calcul, Bilan), paywall Premium, états vides.
+- [x] Contrastes WCAG revérifiés par calcul (primaire/encre, texte/fond,
+      icône active/pastille, clair et sombre) — voir DECISIONS D17.
+- [x] Durcissement issu de l'audit d'accès : `.gitignore` étendu
+      (signature/stores), `permissions: contents: read` en CI.
+- [x] Version 1.1.0+2. Aucune fonctionnalité ni texte d'écran modifié.
+- [ ] Validation `flutter analyze` + `flutter test` : à lancer par la CI
+      au push (Flutter non installé sur la machine de préparation).
 
 ## Étape 8 — Relecture finale : TERMINÉE
 
