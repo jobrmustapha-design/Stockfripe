@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -19,9 +20,13 @@ import '../../stock/application/stock_providers.dart';
 import '../../stock/domain/lots.dart';
 import '../application/stats_providers.dart';
 import '../domain/bilan_pro.dart';
+import '../domain/defis_hebdo.dart';
+import '../domain/prevision_tresorerie.dart';
 import '../domain/insights.dart';
 import '../domain/stats_avancees.dart';
 import 'graphique_benefices.dart';
+import 'section_defis.dart';
+import 'section_prevision.dart';
 import 'section_statistiques.dart';
 import 'widgets_animes.dart';
 
@@ -39,8 +44,7 @@ class DashboardPage extends ConsumerWidget {
     final articles = ref.watch(tousArticlesProvider).value ?? const [];
     final tauxCotisations = ref.watch(cotisationsProvider).taux;
     final objectif = ref.watch(objectifMensuelProvider);
-    final profils =
-        ref.watch(profilsFraisProvider).value ?? profilsFraisDefaut;
+    final profils = ref.watch(profilsFraisProvider).value ?? profilsFraisDefaut;
     final maintenant = DateTime.now();
     final reposts = ref.watch(repostsProvider);
 
@@ -73,15 +77,15 @@ class DashboardPage extends ConsumerWidget {
                   beneficeMois: s.beneficeMois,
                   beneficeAnnee: s.beneficeAnnee,
                   tendance: tendanceMois(ventes, maintenant),
-                  beneficeMoisApresCotisations: s.beneficeMois -
+                  beneficeMoisApresCotisations:
+                      s.beneficeMois -
                       ventes
-                              .where((v) =>
-                                  v.vente.dateVente.year ==
-                                      maintenant.year &&
-                                  v.vente.dateVente.month ==
-                                      maintenant.month)
-                              .fold<double>(
-                                  0, (t, v) => t + v.vente.prixReel) *
+                              .where(
+                                (v) =>
+                                    v.vente.dateVente.year == maintenant.year &&
+                                    v.vente.dateVente.month == maintenant.month,
+                              )
+                              .fold<double>(0, (t, v) => t + v.vente.prixReel) *
                           tauxCotisations,
                 ),
               ),
@@ -221,6 +225,38 @@ class DashboardPage extends ConsumerWidget {
               const SizedBox(height: AppTokens.espaceL),
               SectionStatistiques(
                 stats: calculerStatsAvancees(ventes, articles),
+              ),
+              const SizedBox(height: AppTokens.espaceL),
+              SectionDefis(
+                defis: genererDefisSemaine(
+                  ventes: ventes,
+                  articles: articles,
+                  maintenant: maintenant,
+                  reposts: reposts,
+                ),
+              ),
+              const SizedBox(height: AppTokens.espaceL),
+              SectionPrevision(
+                prevision: calculerPrevisionTresorerie(
+                  articles: articles,
+                  ventes: ventes,
+                  profils: profils,
+                  tauxCotisations: tauxCotisations,
+                  maintenant: maintenant,
+                ),
+              ),
+              const SizedBox(height: AppTokens.espaceL),
+              Card(
+                child: ListTile(
+                  key: const Key('tuile_calendrier'),
+                  leading: const Icon(Icons.calendar_month_outlined),
+                  title: const Text('Calendrier des ventes'),
+                  subtitle: const Text(
+                    'Vos ventes jour par jour, bénéfice quotidien',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/calendrier'),
+                ),
               ),
               const SizedBox(height: AppTokens.espaceL),
               _SectionLots(lots: resumerLots(articles, ventes)),
@@ -375,21 +411,20 @@ class _CarteHeros extends StatelessWidget {
                 icone: hausse
                     ? Icons.trending_up
                     : baisse
-                        ? Icons.trending_down
-                        : Icons.trending_flat,
+                    ? Icons.trending_down
+                    : Icons.trending_flat,
                 texte: tendance.stable
                     ? 'Stable vs mois précédent'
                     : '${hausse ? '↑' : '↓'} '
-                        '${_formatEuros.format(tendance.ecartEuros.abs())} '
-                        'vs mois précédent'
-                        '${tendance.ecartPourcent == null ? '' : ' (${tendance.ecartPourcent! >= 0 ? '+' : ''}${(tendance.ecartPourcent! * 100).round()} %)'}',
-                couleur: baisse
-                    ? AppTokens.rougeClair
-                    : AppTokens.limeAccent,
+                          '${_formatEuros.format(tendance.ecartEuros.abs())} '
+                          'vs mois précédent'
+                          '${tendance.ecartPourcent == null ? '' : ' (${tendance.ecartPourcent! >= 0 ? '+' : ''}${(tendance.ecartPourcent! * 100).round()} %)'}',
+                couleur: baisse ? AppTokens.rougeClair : AppTokens.limeAccent,
               ),
               _PastilleHeros(
                 icone: Icons.account_balance_wallet_outlined,
-                texte: 'Après cotisations estimées : '
+                texte:
+                    'Après cotisations estimées : '
                     '${_formatEuros.format(beneficeMoisApresCotisations)}',
                 couleur: AppTokens.creme,
               ),
@@ -432,10 +467,8 @@ class _PastilleHeros extends StatelessWidget {
           Flexible(
             child: Text(
               texte,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: couleur,
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: couleur, fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -548,8 +581,8 @@ class _SectionObjectif extends StatelessWidget {
                         progression.atteint
                             ? 'Objectif atteint, bravo !'
                             : 'Reste ${_formatEuros.format(progression.reste)}'
-                                ' · projection fin de mois : '
-                                '${_formatEuros.format(progression.projectionFinDeMois)}',
+                                  ' · projection fin de mois : '
+                                  '${_formatEuros.format(progression.projectionFinDeMois)}',
                       ),
                     ],
                   ),
@@ -675,8 +708,7 @@ class _SectionParPlateforme extends StatelessWidget {
                     for (final l in lignes)
                       ListTile(
                         key: Key('plateforme_${l.plateforme}'),
-                        leading:
-                            BadgePlateformeParNom(nom: l.plateforme),
+                        leading: BadgePlateformeParNom(nom: l.plateforme),
                         title: Text(l.plateforme),
                         subtitle: Text(
                           '${l.nombreVentes} ventes · CA '
@@ -851,10 +883,7 @@ class _SectionInsights extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
-                'Vos insights',
-                style: theme.textTheme.titleSmall,
-              ),
+              child: Text('Vos insights', style: theme.textTheme.titleSmall),
             ),
             TextButton.icon(
               key: const Key('rapport_mensuel'),
@@ -921,8 +950,7 @@ class _SectionInsights extends StatelessWidget {
                     },
                     color: switch (insights[i].type) {
                       TypeInsight.positif => AppTokens.vertSucces,
-                      TypeInsight.attention =>
-                        AppTokens.ambreAvertissement,
+                      TypeInsight.attention => AppTokens.ambreAvertissement,
                       TypeInsight.info => theme.colorScheme.primary,
                     },
                   ),

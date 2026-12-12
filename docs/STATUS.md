@@ -1,7 +1,38 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 15, V6 annonces qui
-vendent, version 1.7.0+8).
+Dernière mise à jour : 12 décembre 2026 (étape 16, V7 pilote ton
+business, version 1.8.0+9).
+
+## Étape 16 — V7 : pilote ton business : TERMINÉE (en attente de push)
+
+Fait :
+
+- [x] Calendrier des ventes (tuile au bilan, route `/calendrier`) :
+      grille du mois commençant le lundi, navigation mois par mois
+      sans dépasser le mois courant, pastille + bénéfice du jour,
+      tap sur un jour = ventes du jour (badge plateforme, bénéfice),
+      résumé du mois (ventes, CA, bénéfice, meilleur jour).
+- [x] Prévision de trésorerie (section Bilan) : revente potentielle
+      du stock actif (prix visés, estimation 1,4 × prix d'achat si
+      absent), capital immobilisé, bénéfice attendu après frais de
+      plateforme, envoi et cotisations selon les réglages, rythme
+      de vente sur 4 semaines et écoulement estimé en semaines,
+      jauge animée capital/bénéfice, mention « estimation
+      indicative ».
+- [x] Défis hebdomadaires (section Bilan) : 3 défis déterministes
+      selon la semaine ISO (ventes, repost de dormants, ajouts,
+      bénéfice), cibles adaptées au rythme récent, progression
+      animée dérivée des données de la semaine, badge « Réussi ✓ »,
+      renouvelés chaque lundi sans rien stocker.
+- [x] Couleur d'accent (Réglages) : 4 nuances de bleu (royal par
+      défaut, cyan électrique, bleu nuit, indigo) persistées,
+      appliquées au primaire et aux pastilles des deux thèmes,
+      contrastes ≥ 4,5 vérifiés par test pour chaque nuance.
+- [x] Tests unitaires V7 (`test/features/v7/`) : calendrier
+      (regroupement, grille lundi, navigation), prévision (frais,
+      estimation, rythme), défis (semaine ISO, déterminisme,
+      progression), nuances (lecture tolérante, contrastes).
+      Version 1.8.0+9.
 
 ## Étape 15 — V6 : annonces qui vendent : TERMINÉE (en attente de push)
 

@@ -8,6 +8,7 @@ import '../../features/annonces/presentation/annonce_page.dart';
 import '../../features/compte/presentation/compte_page.dart';
 import '../../features/brocante/presentation/brocante_page.dart';
 import '../../features/calcul/presentation/calcul_page.dart';
+import '../../features/dashboard/presentation/calendrier_page.dart';
 import '../../features/dashboard/presentation/dashboard_page.dart';
 import '../../features/notifications/presentation/notifications_page.dart';
 import '../../features/onboarding/presentation/onboarding_page.dart';
@@ -67,6 +68,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'etiquettes',
         pageBuilder: (context, state) =>
             _pageDouce(state, const EtiquettesPage()),
+      ),
+      GoRoute(
+        path: '/calendrier',
+        name: 'calendrier',
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const CalendrierPage()),
       ),
       GoRoute(
         path: '/compte',

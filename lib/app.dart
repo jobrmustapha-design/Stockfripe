@@ -8,6 +8,7 @@ import 'core/router/app_router.dart';
 import 'core/widgets/ecran_demarrage.dart';
 import 'core/theme/app_theme.dart';
 import 'features/onboarding/presentation/onboarding_page.dart';
+import 'features/reglages/application/couleur_accent_provider.dart';
 import 'features/reglages/application/theme_prefs_provider.dart';
 
 /// Application racine : thème clair/sombre et navigation par onglets.
@@ -18,12 +19,13 @@ class StockFripeApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     final modeTheme = ref.watch(themeModeProvider);
+    final nuance = ref.watch(couleurAccentProvider);
 
     return MaterialApp.router(
       title: 'StockFripe',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.clair(),
-      darkTheme: AppTheme.sombre(),
+      theme: AppTheme.clair(nuance),
+      darkTheme: AppTheme.sombre(nuance),
       themeMode: modeTheme,
       routerConfig: router,
       builder: (context, child) => EcranDemarrage(

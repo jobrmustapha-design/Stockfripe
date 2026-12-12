@@ -356,3 +356,33 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   options ; l'estimation sert à remplir les frais d'envoi du calcul,
   pas à promettre un prix d'expédition. Version 1.7.0+8, logique
   pure testée (`test/features/v6/`).
+
+### D24. V7 « pilote ton business » : calendrier, prévision, défis, nuances de bleu (étape 16, 2026-12-12)
+
+- Calendrier des ventes en logique pure (`calendrier_ventes.dart`) :
+  regroupement par jour/mois, grille commençant le lundi, meilleur
+  jour déterministe (égalité = jour le plus tôt), navigation bornée
+  au mois courant (pas de futur dans un calendrier de ventes
+  réalisées).
+- Prévision de trésorerie indicative (`prevision_tresorerie.dart`) :
+  prix visés, repli documenté à 1,4 × prix d'achat sans prix visé,
+  bénéfice attendu après frais de plateforme (profils utilisateur),
+  envoi, autres frais et cotisations selon les réglages ; rythme
+  calculé sur 28 jours, écoulement inconnu (null) sans vente
+  récente plutôt qu'un chiffre inventé. Mention « estimation
+  indicative » affichée dans l'UI.
+- Défis hebdomadaires sans stockage (`defis_hebdo.dart`) : sélection
+  déterministe par rotation selon le numéro de semaine ISO, cibles
+  adaptées au rythme des 4 dernières semaines, progression dérivée
+  des données de la semaine (lundi-dimanche) — impossible à cocher
+  à la main. Le défi dormants n'est proposé que s'il existe des
+  dormants, et sa progression compte les reposts réels de la
+  semaine.
+- Couleur d'accent : 4 nuances de bleu (`couleur_accent.dart`)
+  appliquées via `AppTheme.clair/sombre(nuance)` au primaire et aux
+  pastilles (navigation, chips) sans refactor des tokens statiques,
+  qui restent la base (dégradés héros, logo). Chaque nuance est
+  testée en contraste WCAG ≥ 4,5 (primaire/encre et icône/pastille,
+  clair et sombre) ; lecture persistée tolérante, défaut bleu
+  royal = identité historique. Version 1.8.0+9, logique pure testée
+  (`test/features/v7/`).

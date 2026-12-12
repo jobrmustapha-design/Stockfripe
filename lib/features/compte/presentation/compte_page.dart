@@ -23,7 +23,7 @@ import '../domain/sauvegarde.dart';
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 
 /// Version affichée dans Mon compte (alignée sur pubspec.yaml).
-const versionApplication = '1.7.0';
+const versionApplication = '1.8.0';
 
 /// Écran « Mon compte » (étape 12, V3) : profil 100 % local.
 ///

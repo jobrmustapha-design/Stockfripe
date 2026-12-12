@@ -22,6 +22,8 @@ import '../../compte/application/compte_providers.dart';
 import '../../notifications/application/notifications_provider.dart';
 import '../../plateformes/presentation/badge_plateforme.dart';
 import '../../stock/application/stock_providers.dart';
+import '../../../core/theme/couleur_accent.dart';
+import '../application/couleur_accent_provider.dart';
 import '../application/preferences_pro_provider.dart';
 import '../application/theme_prefs_provider.dart';
 import '../domain/export_csv.dart';
@@ -152,6 +154,13 @@ class ReglagesPage extends ConsumerWidget {
                 ),
               ),
             ),
+            const SizedBox(height: AppTokens.espaceM),
+            Text(
+              'Couleur d’accent',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+            const _SectionCouleurAccent(),
             const SizedBox(height: AppTokens.espaceM),
             Text('Mon compte', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: AppTokens.espaceS),
@@ -734,6 +743,78 @@ class _ChampReglageState extends State<_ChampReglage> {
         suffixText: widget.suffixe,
       ),
       onChanged: widget.onValider,
+    );
+  }
+}
+
+/// Choix de la nuance de bleu (étape 16, V7) : 4 pastilles
+/// sélectionnables, aperçu immédiat dans tout le thème.
+class _SectionCouleurAccent extends ConsumerWidget {
+  const _SectionCouleurAccent();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final sombre = theme.brightness == Brightness.dark;
+    final choisie = ref.watch(couleurAccentProvider);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.espaceM),
+        child: Row(
+          children: [
+            for (final nuance in NuanceBleue.values)
+              Expanded(
+                child: InkWell(
+                  key: Key('choix_accent_${nuance.name}'),
+                  borderRadius: BorderRadius.circular(AppTokens.rayonM),
+                  onTap: () =>
+                      ref.read(couleurAccentProvider.notifier).choisir(nuance),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppTokens.espaceS,
+                    ),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: nuance.primaire(sombre),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: nuance == choisie
+                                  ? theme.colorScheme.onSurface
+                                  : Colors.transparent,
+                              width: 2.5,
+                            ),
+                          ),
+                          child: nuance == choisie
+                              ? Icon(
+                                  Icons.check,
+                                  color: sombre
+                                      ? AppTokens.encreSurMarqueSombre
+                                      : Colors.white,
+                                )
+                              : null,
+                        ),
+                        const SizedBox(height: AppTokens.espaceXs),
+                        Text(
+                          nuance.libelle,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontWeight: nuance == choisie
+                                ? FontWeight.w800
+                                : FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

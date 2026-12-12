@@ -75,7 +75,17 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
     calculateur d'envoi indicatif par transporteur FR dans le Calcul
     rapide (tarifs à vérifier, bouton « Utiliser »).
 
-Les étapes sont livrées jusqu'à l'étape 15 : voir
+12. **V7 pilote ton business (étape 16)** : calendrier des ventes
+    (grille du mois, bénéfice par jour, détail au tap, jamais
+    au-delà du mois courant), prévision de trésorerie au bilan
+    (revente potentielle, capital immobilisé, bénéfice attendu
+    après frais et cotisations, rythme d'écoulement estimé —
+    estimation indicative), défis hebdomadaires déterministes
+    calculés sur les données réelles de la semaine, couleur
+    d'accent personnalisable parmi 4 nuances de bleu (contrastes
+    vérifiés par test).
+
+Les étapes sont livrées jusqu'à l'étape 16 : voir
 [docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
 [docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).

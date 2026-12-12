@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_tokens.dart';
+import 'couleur_accent.dart';
 
 /// Construit les thèmes clair et sombre de StockFripe à partir des tokens.
 /// Style « version pro » : cartes bordées à ombre douce, champs remplis
@@ -8,34 +9,36 @@ import 'app_tokens.dart';
 abstract final class AppTheme {
   AppTheme._();
 
-  /// Thème clair.
-  static ThemeData clair() => _construire(Brightness.light);
+  /// Thème clair, dans la nuance de bleu choisie (étape 16).
+  static ThemeData clair([NuanceBleue nuance = NuanceBleue.royal]) =>
+      _construire(Brightness.light, nuance);
 
-  /// Thème sombre.
-  static ThemeData sombre() => _construire(Brightness.dark);
+  /// Thème sombre, dans la nuance de bleu choisie (étape 16).
+  static ThemeData sombre([NuanceBleue nuance = NuanceBleue.royal]) =>
+      _construire(Brightness.dark, nuance);
 
-  static ThemeData _construire(Brightness luminosite) {
+  static ThemeData _construire(Brightness luminosite, NuanceBleue nuance) {
     final sombre = luminosite == Brightness.dark;
 
     final scheme = ColorScheme(
       brightness: luminosite,
-      primary: sombre ? AppTokens.vertMarqueClair : AppTokens.vertMarque,
+      primary: nuance.primaire(sombre),
       onPrimary: sombre ? AppTokens.encreSurMarqueSombre : Colors.white,
       secondary: sombre ? AppTokens.limeAccent : AppTokens.emeraude,
-      onSecondary:
-          sombre ? AppTokens.encreSurMarqueSombre : Colors.white,
+      onSecondary: sombre ? AppTokens.encreSurMarqueSombre : Colors.white,
       tertiary: AppTokens.dorePremium,
       onTertiary: AppTokens.foretProfond,
       error: sombre ? AppTokens.rougeClair : AppTokens.rougeErreur,
       onError: sombre ? AppTokens.encreSurMarqueSombre : Colors.white,
       surface: sombre ? AppTokens.surfaceSombre : Colors.white,
       onSurface: sombre ? AppTokens.encreSombre : AppTokens.encreClaire,
-      surfaceContainerHighest:
-          sombre ? const Color(0xFF16302A) : const Color(0xFFEAF1EA),
-      outline:
-          sombre ? const Color(0xFF2A4A3E) : const Color(0xFFD7E2D7),
-      outlineVariant:
-          sombre ? const Color(0xFF1E3A30) : const Color(0xFFE3ECE3),
+      surfaceContainerHighest: sombre
+          ? const Color(0xFF16302A)
+          : const Color(0xFFEAF1EA),
+      outline: sombre ? const Color(0xFF2A4A3E) : const Color(0xFFD7E2D7),
+      outlineVariant: sombre
+          ? const Color(0xFF1E3A30)
+          : const Color(0xFFE3ECE3),
     );
 
     final texteBase = TextTheme(
@@ -44,14 +47,8 @@ abstract final class AppTheme {
         height: 1.45,
         letterSpacing: 0.2,
       ),
-      bodyMedium: const TextStyle(
-        fontSize: AppTokens.texteM,
-        height: 1.45,
-      ),
-      bodyLarge: const TextStyle(
-        fontSize: AppTokens.texteL,
-        height: 1.5,
-      ),
+      bodyMedium: const TextStyle(fontSize: AppTokens.texteM, height: 1.45),
+      bodyLarge: const TextStyle(fontSize: AppTokens.texteL, height: 1.5),
       labelLarge: const TextStyle(
         fontSize: AppTokens.texteL,
         fontWeight: FontWeight.w600,
@@ -93,15 +90,15 @@ abstract final class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor:
-          sombre ? AppTokens.fondSombre : AppTokens.fondClair,
+      scaffoldBackgroundColor: sombre
+          ? AppTokens.fondSombre
+          : AppTokens.fondClair,
       textTheme: texteBase,
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor:
-            sombre ? AppTokens.fondSombre : AppTokens.fondClair,
+        backgroundColor: sombre ? AppTokens.fondSombre : AppTokens.fondClair,
         foregroundColor: scheme.onSurface,
         titleTextStyle: TextStyle(
           fontSize: AppTokens.titreM,
@@ -181,9 +178,7 @@ abstract final class AppTheme {
           side: BorderSide(color: scheme.outlineVariant),
         ),
         backgroundColor: scheme.surface,
-        selectedColor: sombre
-            ? AppTokens.pastilleOngletActifSombre
-            : AppTokens.pastilleOngletActifClair,
+        selectedColor: nuance.pastille(sombre),
         checkmarkColor: scheme.primary,
         labelStyle: TextStyle(
           fontSize: AppTokens.texteM,
@@ -242,9 +237,7 @@ abstract final class AppTheme {
         ),
       ),
       dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1),
-      progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: scheme.primary,
-      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: scheme.primary),
       navigationBarTheme: NavigationBarThemeData(
         height: 76,
         elevation: 0,
@@ -253,9 +246,7 @@ abstract final class AppTheme {
         shadowColor: AppTokens.foretProfond.withValues(alpha: 0.12),
         // Pastille et icône de l'onglet actif : contraste ≥ 4,5 dans les
         // deux thèmes (vérifié par test).
-        indicatorColor: sombre
-            ? AppTokens.pastilleOngletActifSombre
-            : AppTokens.pastilleOngletActifClair,
+        indicatorColor: nuance.pastille(sombre),
         indicatorShape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppTokens.rayonXl),
         ),
