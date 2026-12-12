@@ -28,6 +28,7 @@ class PaywallPage extends ConsumerWidget {
               return const Center(child: CircularProgressIndicator());
             }
             return ListView(
+              scrollCacheExtent: const ScrollCacheExtent.pixels(3000),
               padding: const EdgeInsets.all(AppTokens.espaceM),
               children: [
                 Container(
@@ -45,16 +46,16 @@ class PaywallPage extends ConsumerWidget {
                   ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppTokens.espaceL,
-                    vertical: AppTokens.espaceL,
+                    vertical: AppTokens.espaceM,
                   ),
                   child: const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      LogoMarque(taille: 72),
+                      LogoMarque(taille: 48),
                       SizedBox(width: AppTokens.espaceM),
                       Icon(
                         Icons.workspace_premium_outlined,
-                        size: 56,
+                        size: 40,
                         color: AppTokens.dorePremium,
                       ),
                     ],
@@ -70,11 +71,11 @@ class PaywallPage extends ConsumerWidget {
                 Text(
                   'La version gratuite gère jusqu’à '
                   '$plafondArticlesGratuits articles actifs. Premium lève '
-                  'ce plafond.',
+                  'ce plafond et supprime la publicité.',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyLarge,
                 ),
-                const SizedBox(height: AppTokens.espaceL),
+                const SizedBox(height: AppTokens.espaceM),
                 for (final p in produits) ...[
                   Card(
                     key: Key('produit_${p.id}'),
@@ -103,6 +104,25 @@ class PaywallPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppTokens.espaceS),
                 ],
+                const Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: AppTokens.espaceS,
+                  runSpacing: AppTokens.espaceS,
+                  children: [
+                    Chip(
+                      avatar: Icon(Icons.all_inclusive, size: 18),
+                      label: Text('Articles illimités'),
+                    ),
+                    Chip(
+                      avatar: Icon(Icons.block_outlined, size: 18),
+                      label: Text('Sans publicité'),
+                    ),
+                    Chip(
+                      avatar: Icon(Icons.lock_outline, size: 18),
+                      label: Text('Données 100 % locales'),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: AppTokens.espaceM),
                 TextButton(
                   key: const Key('restaurer_achats'),

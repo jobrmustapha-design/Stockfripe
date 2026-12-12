@@ -32,9 +32,9 @@ void main() {
   }
 
   group('profils de frais', () {
-    test('5 profils à zéro sont créés au premier démarrage', () async {
+    test('12 profils à zéro sont créés au premier démarrage', () async {
       final profils = await base.observerProfils().first;
-      expect(profils.length, 5);
+      expect(profils.length, 12);
       expect(profils.every((p) => p.pourcentage == 0 && p.fixe == 0), isTrue);
     });
 
@@ -49,7 +49,7 @@ void main() {
       profils = await base.observerProfils().first;
       vinted = profils.firstWhere((p) => p.plateforme == 'Vinted');
       expect(vinted.pourcentage, 0.08);
-      expect(profils.length, 5, reason: 'pas de doublon après mise à jour');
+      expect(profils.length, 12, reason: 'pas de doublon après mise à jour');
     });
   });
 

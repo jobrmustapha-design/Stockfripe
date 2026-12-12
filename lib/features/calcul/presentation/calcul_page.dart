@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../abonnement/application/gating.dart';
+import '../../notifications/presentation/notifications_page.dart';
+import '../../plateformes/presentation/badge_plateforme.dart';
 import '../../reglages/application/preferences_pro_provider.dart';
 import '../application/profils_frais_provider.dart';
 import '../domain/calcul_marge.dart';
@@ -58,7 +60,10 @@ class _CalculPageState extends ConsumerState<CalculPage> {
     final nomPlateforme = ref.watch(plateformeSelectionneeProvider);
     final profil = profils.firstWhere(
       (p) => p.plateforme == nomPlateforme,
-      orElse: () => profils.first,
+      // Plateforme personnalisée/nouvelle sans profil en base : frais 0
+      // jusqu'à réglage dans Mes plateformes.
+      orElse: () =>
+          ProfilFrais(plateforme: nomPlateforme, pourcentage: 0, fixe: 0),
     );
 
     final entree = EntreeCalcul(
@@ -78,7 +83,10 @@ class _CalculPageState extends ConsumerState<CalculPage> {
         _prixAchat.text.trim().isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: const TitreMarque('Calcul rapide')),
+      appBar: AppBar(
+        title: const TitreMarque('Calcul rapide'),
+        actions: const [ClocheNotifications()],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(AppTokens.espaceM),
@@ -136,15 +144,9 @@ class _CalculPageState extends ConsumerState<CalculPage> {
               ],
             ),
             const SizedBox(height: AppTokens.espaceM),
-            DropdownMenu<String>(
+            SelecteurPlateforme(
               key: const Key('choix_plateforme'),
-              label: const Text('Plateforme'),
-              initialSelection: profil.plateforme,
-              expandedInsets: EdgeInsets.zero,
-              dropdownMenuEntries: [
-                for (final p in profils)
-                  DropdownMenuEntry(value: p.plateforme, label: p.plateforme),
-              ],
+              valeur: profil.plateforme,
               onSelected: (valeur) {
                 if (valeur != null) {
                   ref

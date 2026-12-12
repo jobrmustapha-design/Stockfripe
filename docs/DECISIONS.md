@@ -236,3 +236,65 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   Plafond gratuit vérifié à chaque ajout, session conservée si
   blocage. Aucune automatisation contraire aux CGU des plateformes.
 - Version 1.3.0+4. Logique pure testée dans `test/features/v2/`.
+
+### D20. V3 pilotage : dashboard animé, abonnement, compte local (étape 12, 2026-12-12)
+
+- Valeur ajoutée d'après la vérification concurrents du 12/12/2026
+  (Suivi Vinted : objectif recalculé + jauge, stats par
+  catégorie/marque ; Vestock : dashboard filtrable, projection,
+  rotation/capital ; Margeo : exports CSV/JSON, hors ligne ;
+  Revendly : CRM + automatisation). Retenu en 100 % local :
+  insights par règles transparentes (pas d'IA externe, pas d'envoi
+  de données), score de santé du stock 0-100 expliqué
+  (rotation/dormance/rentabilité), rapport mensuel texte,
+  sauvegarde/restauration JSON appartenant à l'utilisateur.
+  Exclus : bot/crosslisting (CGU), import e-mail automatique
+  (backend + données personnelles), compte en ligne imposé.
+- Dashboard animé en animations implicites uniquement
+  (TweenAnimationBuilder) : aucun contrôleur à disposer, aucun
+  rebuild en boucle, état final direct si
+  `MediaQuery.disableAnimations`. Textes et clés de test inchangés,
+  les compteurs aboutissent aux mêmes valeurs formatées FR.
+- Abonnement : interface `ServiceAbonnement` inchangée pour les
+  écrans existants, méthode `details()` à implémentation par défaut
+  (null) pour exposer plan/dates/essai quand le fournisseur les
+  connaît ; le faux fournisseur persiste produit et dates.
+  Annulation uniquement via les liens officiels des stores.
+- Mon compte = profil local (nom de boutique en
+  shared_preferences), jamais un compte en ligne. Sauvegarde JSON
+  versionnée (v1), validation stricte (vente orpheline et doublons
+  rejetés), restauration transactionnelle après confirmation
+  explicite, effacement en double confirmation. Les photos en
+  chemin local mobile ne sont restaurables que sur le même appareil
+  (limite documentée ; les data URL web voyagent dans le JSON).
+- Version 1.4.0+5. Logique pure testée dans `test/features/v3/`.
+
+
+### D21. V4 : badges plateformes, notifications locales, pub maison (étape 13)
+
+- Plateformes : catalogue pré-inséré de 12 plateformes connues avec
+  badges ORIGINAUX (couleur + initiales + icône Material). Aucun logo
+  officiel n'est reproduit (marques des plateformes, risque stores) ;
+  la mention « application indépendante, non affiliée » est conservée.
+  Le nom reste la clé en base Drift (articles, ventes, profils de
+  frais) ; les métadonnées visuelles et l'activation vivent en
+  SharedPreferences JSON (`plateformes_v1`), fusionnées au catalogue
+  à chaque lecture pour que les nouveautés d'une mise à jour
+  apparaissent sans écraser les choix utilisateur. Renommage réservé
+  aux plateformes personnalisées (compatibilité des données).
+- Notifications : centre in-app d'abord, génération 100 % locale
+  (dormants, objectif, DAC7, bilan hebdo), déduplication par clé de
+  période, lues/réglages persistés. Les notifications système
+  (flutter_local_notifications) sont derrière l'abstraction
+  `ServiceNotificationsSysteme` : à brancher à la publication stores
+  avec demande de permission en contexte et repli web, plutôt
+  qu'ajouter un plugin natif non testable ici.
+- Publicité : bannière maison (promotion Premium) en version
+  gratuite, onglets uniquement, fermable pour la session, supprimée
+  immédiatement par Premium. Aucun SDK pub pour le moment : widget
+  isolé prêt pour AdMob, identifiants futurs en `.env` local jamais
+  commité (voir MANUAL_STEPS). Aucun prix codé dans la bannière.
+- Démarrage : splash animé ~1,2 s (paramétrable, animations finies
+  pour pumpAndSettle, disableAnimations respecté) + fond natif forêt
+  Android/iOS. Version 1.5.0+6, logique pure testée
+  (`test/features/v4/`).

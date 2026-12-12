@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/router/app_router.dart';
+import 'core/widgets/ecran_demarrage.dart';
 import 'core/theme/app_theme.dart';
 import 'features/reglages/application/theme_prefs_provider.dart';
 
@@ -24,6 +25,8 @@ class StockFripeApp extends ConsumerWidget {
       darkTheme: AppTheme.sombre(),
       themeMode: modeTheme,
       routerConfig: router,
+      builder: (context, child) =>
+          EcranDemarrage(child: child ?? const SizedBox.shrink()),
       locale: const Locale('fr', 'FR'),
       supportedLocales: const [Locale('fr', 'FR')],
       localizationsDelegates: const [

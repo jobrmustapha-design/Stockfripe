@@ -8,8 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/data/database.dart';
 import '../../../core/data/providers.dart';
 import '../../../core/theme/app_tokens.dart';
-import '../../calcul/application/profils_frais_provider.dart';
 import '../../calcul/domain/calcul_marge.dart';
+import '../../plateformes/presentation/badge_plateforme.dart';
 import '../application/photo_stockage.dart';
 import 'photo_article_widget.dart';
 
@@ -190,9 +190,6 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
     if (widget.articleId != null && !_charge) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    final profils =
-        ref.watch(profilsFraisProvider).value ?? profilsFraisDefaut;
-
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -207,7 +204,7 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
               child: PhotoArticle(
                 key: const Key('article_photo_apercu'),
                 photoPath: _photoPath,
-                taille: 160,
+                taille: 96,
                 rayon: AppTokens.rayonL,
               ),
             ),
@@ -341,15 +338,10 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
               ],
             ),
             const SizedBox(height: AppTokens.espaceM),
-            DropdownMenu<String>(
+            SelecteurPlateforme(
               key: const Key('article_plateforme'),
-              label: const Text('Plateforme de vente'),
-              initialSelection: _plateforme,
-              expandedInsets: EdgeInsets.zero,
-              dropdownMenuEntries: [
-                for (final p in profils)
-                  DropdownMenuEntry(value: p.plateforme, label: p.plateforme),
-              ],
+              label: 'Plateforme de vente',
+              valeur: _plateforme,
               onSelected: (v) => setState(() => _plateforme = v),
             ),
             const SizedBox(height: AppTokens.espaceL),

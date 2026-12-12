@@ -137,3 +137,45 @@ Effort : S = ≤1 j, M = 2–5 j, L = >1 sem. (dev solo, tests inclus). Risque c
 5. **Import CSV (stock/ventes) + export livre des recettes** (V1-5) — supprime la friction d'adoption face aux tableurs et aux SaaS.
 
 Ces cinq chantiers sont 100 % locaux, sans compte, sans backend, sans risque CGU, et suffisent à passer StockFripe de « calculateur + stock basique » à un produit FR crédible face à Margeo et Suivi Vinted, avec un positionnement que ni les bots ni les SaaS web ne peuvent copier facilement : **local, privé, mobile, multi-plateforme**.
+
+## V3 : valeur ajoutée retenue (12 décembre 2026)
+
+*Ajout du 12 décembre 2026, à l'occasion de StockFripe v1.3.0. La V3 ajoute : un dashboard animé avec insights automatiques et score de santé du stock, une gestion d'abonnement claire, une page « Mon compte » 100 % locale, une sauvegarde/restauration JSON, et un rapport mensuel partageable. Bot et crosslisting restent exclus (CGU). Faits et prix ci-dessous : pages publiques des éditeurs consultées le 12 décembre 2026.*
+
+### 1) Ce que font les concurrents : dashboard/insights, abonnement, compte
+
+**Suivi Vinted** — Dashboard bénéfice / encaissé / investi, objectif du mois recalculé chaque jour avec jauge, stock dormant « à reposter » à 30 jours, statistiques par catégorie, état et marque avec top 5, compteur DAC7. Abonnement : Essentiel 5,99 €/mois, Pro 12,99 €/mois (fonctions IA), essai 7 jours avec carte demandée, annulable en 3 clics. Compte requis, avec import des ventes via Gmail.
+
+**Vestock** — Dashboard filtrable par période et par profil : chiffre d'affaires et marge au jour / semaine / mois avec courbe, panier moyen, taux de marge, ventes par marque, profil et transporteur, objectif mensuel CA + marge avec projection de fin de mois, rotation et capital investi, top articles. Import des ventes par e-mails transférés. Gratuit jusqu'à 50 ventes/mois ; compte requis.
+
+**Margeo** — Marge nette calculée avant achat, statistiques par canal de vente, comptabilité micro-entreprise, exports CSV/JSON, rapports PDF réservés à l'offre Business, fonctionnement hors ligne. Gratuit jusqu'à 50 articles, Pro 7,99 €/mois. Compte requis malgré le mode hors ligne.
+
+**Revendly** — CRM stock / marges / statistiques doublé d'automatisation : republication, négociation et relances via extension Chrome connectée à la session Vinted de l'utilisateur, export CSV. C'est le modèle « vendre plus en travaillant moins », mais il suppose de confier sa session à un outil tiers : **exclu chez StockFripe** pour conformité aux CGU des plateformes et respect de la vie privée.
+
+**Lecture commune :** les concurrents « sans bot » ont fait du dashboard de pilotage (objectif + jauge, marge par période, stock dormant, tops) et de la clarté d'abonnement (essai, annulation simple, palier gratuit) des attendus de base — mais tous passent par un compte en ligne, et souvent par l'accès à la boîte e-mail (Gmail) pour importer les ventes. C'est précisément l'écart que la V3 comble **sans** renoncer au 100 % local.
+
+### 2) Valeur ajoutée retenue en V3
+
+| Différenciant StockFripe V3 | Inspiration concurrente | Pourquoi c'est faisable en 100 % local |
+|---|---|---|
+| **Dashboard animé + insights automatiques** : bénéfice, objectif du mois avec jauge et recalcul quotidien du rythme nécessaire, alertes stock dormant, tops catégorie/marque, panier moyen et taux de marge | Suivi Vinted (objectif recalculé chaque jour, « à reposter » 30 j, top 5) ; Vestock (CA/marge jour-semaine-mois, projection fin de mois, rotation) | Toutes les données (stock, ventes, dates, prix) sont déjà dans la base locale : les insights sont de simples agrégations et règles (seuils 30/60/90 j, rythme = reste à faire / jours restants), calculées sur l'appareil, sans serveur ni IA externe |
+| **Score de santé du stock** : indicateur synthétique (rotation, part de stock dormant, capital immobilisé, marge moyenne) qui rend l'état du stock lisible en un coup d'œil | Vestock (rotation & capital investi) ; Suivi Vinted (stock dormant) — aucun ne le condense en un score unique | Formule déterministe appliquée aux données locales ; transparente et explicable à l'utilisateur, sans données de marché externes |
+| **Gestion d'abonnement claire** : état de l'offre, essai, renouvellement et résiliation expliqués dans l'app, sans piège | Suivi Vinted (essai 7 j, annulable en 3 clics) — mais carte demandée dès l'essai ; Vestock (gratuit 50 ventes/mois) ; Margeo (gratuit 50 articles, Pro 7,99 €) | L'abonnement passe par les stores (Apple/Google) et RevenueCat : l'app affiche l'état renvoyé par la plateforme, la résiliation se fait dans les réglages du store. Aucun compte StockFripe n'est nécessaire pour gérer l'offre |
+| **Page « Mon compte » locale** : profil, préférences, fiscalité, abonnement et données regroupés, sans inscription | Tous les concurrents cités exigent un compte en ligne (et Suivi Vinted/Vestock, l'accès e-mail) | Le « compte » n'est qu'un écran de réglages sur des données stockées sur le téléphone : même clarté d'usage, zéro donnée personnelle transmise, zéro mot de passe à protéger |
+| **Sauvegarde / restauration JSON** : export complet et réimport du stock et des ventes dans un fichier que l'utilisateur garde | Margeo (exports CSV/JSON) ; Revendly (export CSV) | Sérialisation locale de la base vers un fichier, partage via les mécanismes du système : répond à la peur n°1 du « sans compte » (perdre ses données en changeant de téléphone) et prouve l'anti-verrouillage |
+| **Rapport mensuel partageable** : bilan du mois (CA, marge, objectif, tops, stock dormant) prêt à partager ou archiver | Margeo (rapports PDF, mais réservés au Business) ; Vestock (objectif CA + marge, projection) | Génération locale à partir des agrégations du dashboard ; aucun envoi automatique, l'utilisateur choisit de partager. Là où Margeo réserve le rapport au palier supérieur, StockFripe en fait un argument du palier standard |
+
+### 3) Ce qui reste volontairement exclu, et pourquoi
+
+- **Bot / automatisation de compte** (republication, négociation, relances automatiques via extension et session Vinted, modèle Revendly) : risque de blocage du compte vendeur au regard des CGU des plateformes, et exposition de la session à un tiers. StockFripe suggère, l'utilisateur agit.
+- **Crosslisting** (publication automatique multi-plateformes) : même risque CGU, plus une maintenance permanente des connecteurs ; incompatible avec la promesse « sans risque pour ton compte ».
+- **Import automatique des ventes par e-mail** (Gmail chez Suivi Vinted, e-mails transférés chez Vestock) : suppose un backend et l'accès à des données personnelles (boîte mail) ; remplacé en V3 par la sauvegarde/restauration JSON et l'import de fichiers fournis par l'utilisateur, qui gardent la main sur ses données.
+- **Compte en ligne et sync cloud imposés** : casseraient le positionnement « 100 % local, sans compte » ; la page « Mon compte » V3 donne la clarté d'un compte sans en créer un. Une sync optionnelle resterait un chantier ultérieur, seulement si la traction le justifie.
+- **IA externe** (annonces/prix, Pro IA de Suivi Vinted à 12,99 €) : coût par utilisateur, envoi de photos/données à un tiers, qualité variable ; les insights V3 sont des règles locales transparentes, pas une boîte noire.
+
+### 4) Sources (consultées le 12 décembre 2026)
+
+- Suivi Vinted : https://www.suivivinted.fr/
+- Vestock : https://vestock.fr/
+- Margeo : https://friptadium.com/blogs/actualites/margeo-avis-prix-calcul-marge-vinted et https://margeoapp.com/en/blog/best-reseller-profit-tracker-apps-2026/
+- Revendly : https://revendly.app/

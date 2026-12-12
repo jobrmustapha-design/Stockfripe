@@ -10,6 +10,7 @@ import '../../../core/widgets/logo_marque.dart';
 import '../../abonnement/application/gating.dart';
 import '../../calcul/domain/calcul_marge.dart';
 import '../../dashboard/domain/bilan_pro.dart';
+import '../../plateformes/presentation/badge_plateforme.dart';
 import '../application/photo_stockage.dart';
 import '../application/stock_providers.dart';
 import 'photo_article_widget.dart';
@@ -199,7 +200,7 @@ class _StockVide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.all(AppTokens.espaceL),
         child: Column(
@@ -389,15 +390,9 @@ class _CarteArticle extends ConsumerWidget {
                   if (choisie != null) setState(() => date = choisie);
                 },
               ),
-              DropdownMenu<String>(
+              SelecteurPlateforme(
                 key: const Key('vente_plateforme'),
-                label: const Text('Plateforme'),
-                initialSelection: plateforme,
-                expandedInsets: EdgeInsets.zero,
-                dropdownMenuEntries: [
-                  for (final p in profilsFraisDefautNoms)
-                    DropdownMenuEntry(value: p, label: p),
-                ],
+                valeur: plateforme,
                 onSelected: (v) => plateforme = v ?? plateforme,
               ),
             ],
@@ -430,15 +425,6 @@ class _CarteArticle extends ConsumerWidget {
     }
   }
 }
-
-/// Noms de plateformes proposés dans le dialogue de vente.
-const profilsFraisDefautNoms = [
-  'Vinted',
-  'Leboncoin',
-  'Vestiaire Collective',
-  'eBay',
-  'Autre / en main propre',
-];
 
 class _BadgeStatut extends StatelessWidget {
   const _BadgeStatut({required this.statut});

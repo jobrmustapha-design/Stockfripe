@@ -37,7 +37,27 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
    saisie ultra-rapide, marge potentielle en direct, session reprise
    après redémarrage).
 
-Les étapes sont livrées jusqu'à l'étape 11 : voir
+8. **V3 pilotage (étape 12)** : tableau de bord animé (compteurs,
+   graphique 6 mois interactif, anneaux objectif/score, jauges DAC7,
+   respect des animations réduites), insights automatiques locaux
+   (tendance vs mois précédent, meilleure catégorie/plateforme,
+   rotation, alertes dormants, projection), score de santé du stock
+   0-100 expliqué, rapport mensuel partageable, gestion d'abonnement
+   claire (plan, usage du plafond, restauration, annulation via les
+   stores) et page « Mon compte » 100 % locale (nom de boutique,
+   activité, sauvegarde/restauration JSON, effacement des données) —
+   sans compte en ligne ni mot de passe.
+
+9. **V4 plateformes et alertes (étape 13)** : page de démarrage animée
+   au logo, plateformes connues pré-insérées avec badges originaux
+   (Vinted, Leboncoin, eBay, Vestiaire Collective, Depop, Etsy, Amazon,
+   Facebook Marketplace, Rakuten, Back Market, Cdiscount…) et ajout de
+   plateformes personnalisées (nom, couleur, icône, initiales, frais),
+   centre de notifications local (stock dormant, objectif, seuils DAC7,
+   bilan hebdomadaire, réglages par type), bannière publicitaire maison
+   en version gratuite, supprimée avec Premium.
+
+Les étapes sont livrées jusqu'à l'étape 13 : voir
 [docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
 [docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).

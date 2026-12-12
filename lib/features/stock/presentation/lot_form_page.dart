@@ -31,7 +31,7 @@ class _LigneLot {
 /// Achat en lot (étape 11) : un prix total réparti entre les articles
 /// (égalitaire ou proportionnel au prix visé), créés en une fois dans
 /// le stock. Regroupement sans migration via `lieuAchat`
-/// « Lot : <nom> » (voir domain/lots.dart).
+/// « Lot : nom » (voir domain/lots.dart).
 class LotFormPage extends ConsumerStatefulWidget {
   const LotFormPage({super.key});
 

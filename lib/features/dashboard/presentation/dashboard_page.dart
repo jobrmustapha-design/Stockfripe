@@ -1,18 +1,26 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
+import '../../../core/data/database.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../calcul/application/profils_frais_provider.dart';
 import '../../calcul/domain/calcul_marge.dart';
+import '../../compte/application/compte_providers.dart';
+import '../../notifications/presentation/notifications_page.dart';
+import '../../plateformes/presentation/badge_plateforme.dart';
 import '../../calcul/domain/prix_plancher.dart';
 import '../../reglages/application/preferences_pro_provider.dart';
 import '../../stock/application/stock_providers.dart';
 import '../../stock/domain/lots.dart';
 import '../application/stats_providers.dart';
 import '../domain/bilan_pro.dart';
+import '../domain/insights.dart';
 import 'graphique_benefices.dart';
+import 'widgets_animes.dart';
 
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 
@@ -33,7 +41,10 @@ class DashboardPage extends ConsumerWidget {
     final maintenant = DateTime.now();
 
     return Scaffold(
-      appBar: AppBar(title: const TitreMarque('Tableau de bord')),
+      appBar: AppBar(
+        title: const TitreMarque('Tableau de bord'),
+        actions: const [ClocheNotifications()],
+      ),
       body: SafeArea(
         child: stats.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -52,9 +63,23 @@ class DashboardPage extends ConsumerWidget {
                     ),
                   ),
                 ),
-              _CarteHeros(
-                beneficeMois: _formatEuros.format(s.beneficeMois),
-                beneficeAnnee: _formatEuros.format(s.beneficeAnnee),
+              ApparitionEchelonnee(
+                index: 0,
+                child: _CarteHeros(
+                  beneficeMois: s.beneficeMois,
+                  beneficeAnnee: s.beneficeAnnee,
+                  tendance: tendanceMois(ventes, maintenant),
+                  beneficeMoisApresCotisations: s.beneficeMois -
+                      ventes
+                              .where((v) =>
+                                  v.vente.dateVente.year ==
+                                      maintenant.year &&
+                                  v.vente.dateVente.month ==
+                                      maintenant.month)
+                              .fold<double>(
+                                  0, (t, v) => t + v.vente.prixReel) *
+                          tauxCotisations,
+                ),
               ),
               const SizedBox(height: AppTokens.espaceM),
               Row(
@@ -63,7 +88,7 @@ class DashboardPage extends ConsumerWidget {
                     child: _CarteIndicateur(
                       cle: const Key('ind_ca'),
                       titre: 'CA de l’année',
-                      valeur: _formatEuros.format(s.chiffreAffairesAnnee),
+                      valeurEuros: s.chiffreAffairesAnnee,
                     ),
                   ),
                   const SizedBox(width: AppTokens.espaceM),
@@ -71,7 +96,7 @@ class DashboardPage extends ConsumerWidget {
                     child: _CarteIndicateur(
                       cle: const Key('ind_vendus'),
                       titre: 'Articles vendus',
-                      valeur: '${s.nombreVendus}',
+                      valeurEntier: s.nombreVendus,
                     ),
                   ),
                 ],
@@ -83,9 +108,9 @@ class DashboardPage extends ConsumerWidget {
                     child: _CarteIndicateur(
                       cle: const Key('ind_delai'),
                       titre: 'Délai moyen de vente',
-                      valeur: s.delaiMoyenJours == null
-                          ? '—'
-                          : '${s.delaiMoyenJours!.round()} j',
+                      valeur: s.delaiMoyenJours == null ? '—' : null,
+                      valeurEntier: s.delaiMoyenJours?.round(),
+                      suffixeEntier: ' j',
                     ),
                   ),
                   const SizedBox(width: AppTokens.espaceM),
@@ -93,7 +118,7 @@ class DashboardPage extends ConsumerWidget {
                     child: _CarteIndicateur(
                       cle: const Key('ind_valeur_stock'),
                       titre: 'Valeur du stock',
-                      valeur: _formatEuros.format(s.valeurStock),
+                      valeurEuros: s.valeurStock,
                     ),
                   ),
                 ],
@@ -110,6 +135,32 @@ class DashboardPage extends ConsumerWidget {
                   child: GraphiqueBenefices(
                     key: const Key('graphique_benefices'),
                     donnees: s.beneficesParMois,
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppTokens.espaceL),
+              ApparitionEchelonnee(
+                index: 2,
+                child: _SectionInsights(
+                  insights: genererInsights(
+                    ventes: ventes,
+                    articles: articles,
+                    maintenant: maintenant,
+                    objectifMensuel: objectif,
+                  ),
+                  score: scoreSanteStock(
+                    ventes: ventes,
+                    articles: articles,
+                    maintenant: maintenant,
+                  ),
+                  onRapport: () => _partagerRapport(
+                    context,
+                    ref,
+                    ventes: ventes,
+                    articles: articles,
+                    maintenant: maintenant,
+                    tauxCotisations: tauxCotisations,
+                    objectifMensuel: objectif,
                   ),
                 ),
               ),
@@ -204,18 +255,76 @@ class DashboardPage extends ConsumerWidget {
   }
 }
 
+extension _RapportMensuel on DashboardPage {
+  Future<void> _partagerRapport(
+    BuildContext context,
+    WidgetRef ref, {
+    required List<VenteAvecArticle> ventes,
+    required List<Article> articles,
+    required DateTime maintenant,
+    required double tauxCotisations,
+    required double objectifMensuel,
+  }) async {
+    final rapport = rapportMensuelTexte(
+      ventes: ventes,
+      articles: articles,
+      maintenant: maintenant,
+      tauxCotisations: tauxCotisations,
+      objectifMensuel: objectifMensuel,
+      nomBoutique: ref.read(nomBoutiqueProvider),
+    );
+    try {
+      await SharePlus.instance.share(
+        ShareParams(text: rapport, subject: 'Rapport mensuel StockFripe'),
+      );
+    } catch (_) {
+      if (context.mounted) {
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Rapport mensuel'),
+            content: SingleChildScrollView(child: SelectableText(rapport)),
+            actions: [
+              TextButton(
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: rapport));
+                  if (context.mounted) Navigator.pop(context);
+                },
+                child: const Text('Copier'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Fermer'),
+              ),
+            ],
+          ),
+        );
+      }
+    }
+  }
+}
+
 /// Carte héros du Bilan : bénéfice du mois en très grand sur le dégradé
 /// de marque, bénéfice de l'année en regard. Mêmes clés et textes
 /// qu'avant la refonte (tests).
 class _CarteHeros extends StatelessWidget {
-  const _CarteHeros({required this.beneficeMois, required this.beneficeAnnee});
+  const _CarteHeros({
+    required this.beneficeMois,
+    required this.beneficeAnnee,
+    required this.tendance,
+    required this.beneficeMoisApresCotisations,
+  });
 
-  final String beneficeMois;
-  final String beneficeAnnee;
+  final double beneficeMois;
+  final double beneficeAnnee;
+  final TendanceMois tendance;
+  final double beneficeMoisApresCotisations;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final hausse = tendance.enHausse;
+    final baisse = tendance.enBaisse;
     return Container(
       decoration: BoxDecoration(
         gradient: AppTokens.degradeMarque,
@@ -229,51 +338,128 @@ class _CarteHeros extends StatelessWidget {
         ],
       ),
       padding: const EdgeInsets.all(AppTokens.espaceL),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Bénéfice du mois',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppTokens.creme.withValues(alpha: 0.85),
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.4,
-                  ),
-                ),
-                const SizedBox(height: AppTokens.espaceXs),
-                Text(
-                  beneficeMois,
-                  key: const Key('ind_benefice_mois'),
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    color: AppTokens.limeAccent,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppTokens.espaceM),
-          Column(
+          Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                'Bénéfice de l’année',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppTokens.creme.withValues(alpha: 0.8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Bénéfice du mois',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: AppTokens.creme.withValues(alpha: 0.85),
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                    const SizedBox(height: AppTokens.espaceXs),
+                    CompteurEurosAnime(
+                      valeur: beneficeMois,
+                      cleTexte: const Key('ind_benefice_mois'),
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: AppTokens.limeAccent,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: AppTokens.espaceXs),
-              Text(
-                beneficeAnnee,
-                key: const Key('ind_benefice_annee'),
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: AppTokens.creme,
-                ),
+              const SizedBox(width: AppTokens.espaceM),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    'Bénéfice de l’année',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppTokens.creme.withValues(alpha: 0.8),
+                    ),
+                  ),
+                  const SizedBox(height: AppTokens.espaceXs),
+                  CompteurEurosAnime(
+                    valeur: beneficeAnnee,
+                    cleTexte: const Key('ind_benefice_annee'),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: AppTokens.creme,
+                    ),
+                  ),
+                ],
               ),
             ],
+          ),
+          const SizedBox(height: AppTokens.espaceM),
+          Wrap(
+            spacing: AppTokens.espaceS,
+            runSpacing: AppTokens.espaceS,
+            children: [
+              _PastilleHeros(
+                icone: hausse
+                    ? Icons.trending_up
+                    : baisse
+                        ? Icons.trending_down
+                        : Icons.trending_flat,
+                texte: tendance.stable
+                    ? 'Stable vs mois précédent'
+                    : '${hausse ? '↑' : '↓'} '
+                        '${_formatEuros.format(tendance.ecartEuros.abs())} '
+                        'vs mois précédent'
+                        '${tendance.ecartPourcent == null ? '' : ' (${tendance.ecartPourcent! >= 0 ? '+' : ''}${(tendance.ecartPourcent! * 100).round()} %)'}',
+                couleur: baisse
+                    ? AppTokens.rougeClair
+                    : AppTokens.limeAccent,
+              ),
+              _PastilleHeros(
+                icone: Icons.account_balance_wallet_outlined,
+                texte: 'Après cotisations estimées : '
+                    '${_formatEuros.format(beneficeMoisApresCotisations)}',
+                couleur: AppTokens.creme,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PastilleHeros extends StatelessWidget {
+  const _PastilleHeros({
+    required this.icone,
+    required this.texte,
+    required this.couleur,
+  });
+
+  final IconData icone;
+  final String texte;
+  final Color couleur;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTokens.espaceM,
+        vertical: AppTokens.espaceS,
+      ),
+      decoration: BoxDecoration(
+        color: AppTokens.creme.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppTokens.creme.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icone, size: 18, color: couleur),
+          const SizedBox(width: AppTokens.espaceS),
+          Flexible(
+            child: Text(
+              texte,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: couleur,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
           ),
         ],
       ),
@@ -285,16 +471,23 @@ class _CarteIndicateur extends StatelessWidget {
   const _CarteIndicateur({
     required this.cle,
     required this.titre,
-    required this.valeur,
+    this.valeur,
+    this.valeurEuros,
+    this.valeurEntier,
+    this.suffixeEntier = '',
   });
 
   final Key cle;
   final String titre;
-  final String valeur;
+  final String? valeur;
+  final double? valeurEuros;
+  final int? valeurEntier;
+  final String suffixeEntier;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final style = theme.textTheme.titleSmall;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppTokens.espaceM),
@@ -303,7 +496,21 @@ class _CarteIndicateur extends StatelessWidget {
           children: [
             Text(titre, style: theme.textTheme.bodySmall),
             const SizedBox(height: AppTokens.espaceXs),
-            Text(valeur, key: cle, style: theme.textTheme.titleSmall),
+            if (valeurEuros != null)
+              CompteurEurosAnime(
+                valeur: valeurEuros!,
+                cleTexte: cle,
+                style: style,
+              )
+            else if (valeurEntier != null)
+              CompteurEntierAnime(
+                valeur: valeurEntier!,
+                cleTexte: cle,
+                suffixe: suffixeEntier,
+                style: style,
+              )
+            else
+              Text(valeur ?? '—', key: cle, style: style),
           ],
         ),
       ),
@@ -343,11 +550,21 @@ class _SectionObjectif extends StatelessWidget {
                         style: theme.textTheme.titleSmall,
                       ),
                       const SizedBox(height: AppTokens.espaceS),
-                      LinearProgressIndicator(
-                        value: progression.progression.clamp(0, 1).toDouble(),
-                        minHeight: 10,
-                        borderRadius:
-                            BorderRadius.circular(AppTokens.rayonS),
+                      Row(
+                        children: [
+                          AnneauAnime(
+                            progression: progression.progression,
+                            texteCentre:
+                                '${(progression.progression.clamp(0, 1) * 100).round()} %',
+                            taille: 76,
+                          ),
+                          const SizedBox(width: AppTokens.espaceM),
+                          Expanded(
+                            child: JaugeAnimee(
+                              progression: progression.progression,
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: AppTokens.espaceS),
                       Text(
@@ -406,19 +623,26 @@ class _SectionCotisationsDac7 extends StatelessWidget {
                   const Text('Aucune vente cette année.')
                 else
                   for (final c in compteurs) ...[
-                    Text(
-                      '${c.plateforme} : ${c.nombreVentes} ventes / '
-                      '$seuilDac7Ventes · '
-                      '${_formatEuros.format(c.chiffreAffaires)} / '
-                      '${_formatEuros.format(seuilDac7Ca)}',
-                      key: Key('dac7_${c.plateforme}'),
+                    Row(
+                      children: [
+                        BadgePlateformeParNom(nom: c.plateforme, taille: 28),
+                        const SizedBox(width: AppTokens.espaceS),
+                        Expanded(
+                          child: Text(
+                            '${c.plateforme} : ${c.nombreVentes} ventes / '
+                            '$seuilDac7Ventes · '
+                            '${_formatEuros.format(c.chiffreAffaires)} / '
+                            '${_formatEuros.format(seuilDac7Ca)}',
+                            key: Key('dac7_${c.plateforme}'),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: AppTokens.espaceXs),
-                    LinearProgressIndicator(
-                      value: c.progressionMax.clamp(0, 1).toDouble(),
-                      minHeight: 8,
-                      borderRadius: BorderRadius.circular(AppTokens.rayonS),
-                      color: c.seuilsDepasses || c.approche
+                    JaugeAnimee(
+                      progression: c.progressionMax,
+                      hauteur: 8,
+                      couleur: c.seuilsDepasses || c.approche
                           ? AppTokens.ambreAvertissement
                           : null,
                     ),
@@ -474,6 +698,8 @@ class _SectionParPlateforme extends StatelessWidget {
                     for (final l in lignes)
                       ListTile(
                         key: Key('plateforme_${l.plateforme}'),
+                        leading:
+                            BadgePlateformeParNom(nom: l.plateforme),
                         title: Text(l.plateforme),
                         subtitle: Text(
                           '${l.nombreVentes} ventes · CA '
@@ -614,6 +840,122 @@ class _SectionLots extends StatelessWidget {
                 ),
               ),
             ),
+      ],
+    );
+  }
+}
+
+/// Insights automatiques et score de santé du stock (étape 12, V3) :
+/// conseils calculés localement, règles transparentes, rapport mensuel
+/// partageable.
+class _SectionInsights extends StatelessWidget {
+  const _SectionInsights({
+    required this.insights,
+    required this.score,
+    required this.onRapport,
+  });
+
+  final List<Insight> insights;
+  final ScoreSanteStock score;
+  final VoidCallback onRapport;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final couleurScore = switch (score.score) {
+      >= 80 => AppTokens.vertSucces,
+      >= 60 => AppTokens.vertMarque,
+      >= 40 => AppTokens.ambreAvertissement,
+      _ => AppTokens.rougeErreur,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Vos insights',
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
+            TextButton.icon(
+              key: const Key('rapport_mensuel'),
+              onPressed: onRapport,
+              icon: const Icon(Icons.share_outlined),
+              label: const Text('Rapport du mois'),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppTokens.espaceS),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(AppTokens.espaceM),
+            child: Row(
+              children: [
+                AnneauAnime(
+                  progression: score.score / 100,
+                  texteCentre: '${score.score}',
+                  couleur: couleurScore,
+                ),
+                const SizedBox(width: AppTokens.espaceM),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Score de santé du stock : ${score.libelle}',
+                        key: const Key('score_sante_stock'),
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: AppTokens.espaceXs),
+                      for (final detail in score.details)
+                        Text(detail, style: theme.textTheme.bodySmall),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: AppTokens.espaceS),
+        if (insights.isEmpty)
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(AppTokens.espaceM),
+              child: Text(
+                'Vos premiers conseils apparaîtront dès vos premières '
+                'ventes : tendance, catégories qui rapportent, rotation '
+                'et alertes de stock dormant.',
+              ),
+            ),
+          )
+        else
+          for (var i = 0; i < insights.length; i++) ...[
+            ApparitionEchelonnee(
+              index: i + 1,
+              child: Card(
+                child: ListTile(
+                  leading: Icon(
+                    switch (insights[i].type) {
+                      TypeInsight.positif => Icons.trending_up,
+                      TypeInsight.attention => Icons.warning_amber_outlined,
+                      TypeInsight.info => Icons.lightbulb_outline,
+                    },
+                    color: switch (insights[i].type) {
+                      TypeInsight.positif => AppTokens.vertSucces,
+                      TypeInsight.attention =>
+                        AppTokens.ambreAvertissement,
+                      TypeInsight.info => theme.colorScheme.primary,
+                    },
+                  ),
+                  title: Text(insights[i].titre),
+                  subtitle: Text(insights[i].detail),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+          ],
       ],
     );
   }

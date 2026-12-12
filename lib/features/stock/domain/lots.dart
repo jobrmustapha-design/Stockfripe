@@ -4,8 +4,8 @@ import '../../../core/data/database.dart';
 /// articles et suivi de rentabilité par lot. Logique pure testée.
 ///
 /// Sans migration Drift : l'appartenance à un lot est codée dans
-/// `lieuAchat` sous la forme « Lot : <nom> » (suivi éventuellement de
-/// « — <lieu> »). La recherche du Stock retrouve donc les lots par
+/// `lieuAchat` sous la forme « Lot : nom » (suivi éventuellement de
+/// « — lieu »). La recherche du Stock retrouve donc les lots par
 /// leur nom, et le regroupement ci-dessous les reconstruit.
 
 /// Préfixe de `lieuAchat` marquant un article acheté en lot.

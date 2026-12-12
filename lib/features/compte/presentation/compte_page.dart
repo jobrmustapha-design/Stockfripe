@@ -1,0 +1,599 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../core/data/database.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/logo_marque.dart';
+import '../../abonnement/application/abonnement_providers.dart';
+import '../../abonnement/domain/abonnement.dart';
+import '../../dashboard/application/stats_providers.dart';
+import '../../reglages/application/preferences_pro_provider.dart';
+import '../../reglages/domain/export_csv.dart';
+import '../../stock/application/stock_providers.dart';
+import '../application/compte_providers.dart';
+import '../domain/sauvegarde.dart';
+
+final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
+
+/// Version affichée dans Mon compte (alignée sur pubspec.yaml).
+const versionApplication = '1.5.0';
+
+/// Écran « Mon compte » (étape 12, V3) : profil 100 % local.
+///
+/// Positionnement assumé : pas de compte en ligne, pas de mot de passe,
+/// aucune donnée envoyée. Le « compte » est votre boutique, sur votre
+/// appareil, avec sauvegarde JSON à vous.
+class ComptePage extends ConsumerWidget {
+  const ComptePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final nom = ref.watch(nomBoutiqueProvider);
+    final articles = ref.watch(tousArticlesProvider).value ?? const [];
+    final ventes = ref.watch(ventesProvider).value ?? const [];
+    final stats = ref.watch(statistiquesProvider).value;
+    final premium = ref.watch(premiumProvider).value ?? false;
+    final cotisations = ref.watch(cotisationsProvider);
+    final objectif = ref.watch(objectifMensuelProvider);
+    final actifs =
+        articles.where((a) => a.statut != StatutArticle.vendu.code).length;
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/reglages'),
+        ),
+        title: const TitreMarque('Mon compte'),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(AppTokens.espaceM),
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                gradient: AppTokens.degradeMarque,
+                borderRadius: BorderRadius.circular(AppTokens.rayonL),
+              ),
+              padding: const EdgeInsets.all(AppTokens.espaceL),
+              child: Row(
+                children: [
+                  Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppTokens.limeAccent,
+                      border: Border.all(
+                        color: AppTokens.creme,
+                        width: 3,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      initialesBoutique(nom),
+                      key: const Key('compte_initiales'),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: AppTokens.foretProfond,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppTokens.espaceM),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          nom.trim().isEmpty ? 'Ma boutique' : nom,
+                          key: const Key('compte_nom_affiche'),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: AppTokens.creme,
+                          ),
+                        ),
+                        const SizedBox(height: AppTokens.espaceXs),
+                        Text(
+                          'Compte local · aucune donnée envoyée, '
+                          'pas de mot de passe',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppTokens.creme.withValues(alpha: 0.85),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('compte_modifier_nom'),
+                    icon: const Icon(Icons.edit_outlined,
+                        color: AppTokens.creme),
+                    tooltip: 'Nom de la boutique',
+                    onPressed: () => _modifierNom(context, ref, nom),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            Text('Mon activité', style: theme.textTheme.titleSmall),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.inventory_2_outlined),
+                    title: const Text('Articles'),
+                    trailing: Text(
+                      '${articles.length} au total · $actifs actif(s)',
+                      key: const Key('compte_articles'),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.sell_outlined),
+                    title: const Text('Ventes'),
+                    trailing: Text('${ventes.length}'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.trending_up),
+                    title: const Text('Bénéfice de l’année'),
+                    trailing: Text(
+                      _formatEuros.format(stats?.beneficeAnnee ?? 0),
+                      key: const Key('compte_benefice_annee'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            Text('Mon profil de revendeur', style: theme.textTheme.titleSmall),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: Column(
+                children: [
+                  ListTile(
+                    key: const Key('compte_statut_fiscal'),
+                    leading: const Icon(Icons.account_balance_outlined),
+                    title: const Text('Statut et cotisations'),
+                    subtitle: Text(
+                      '${cotisations.statut.libelle} · '
+                      '${(cotisations.taux * 100).toStringAsFixed(1).replaceAll('.', ',')} % du CA',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go('/reglages'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    key: const Key('compte_objectif'),
+                    leading: const Icon(Icons.flag_outlined),
+                    title: const Text('Objectif mensuel'),
+                    subtitle: Text(
+                      objectif > 0
+                          ? '${_formatEuros.format(objectif)} de bénéfice '
+                              'par mois'
+                          : 'Aucun objectif défini',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go('/reglages'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    key: const Key('compte_abonnement'),
+                    leading: Icon(
+                      Icons.workspace_premium_outlined,
+                      color: premium ? AppTokens.dorePremium : null,
+                    ),
+                    title: Text(premium ? 'Premium actif' : 'Version gratuite'),
+                    subtitle: Text(
+                      premium
+                          ? 'Articles illimités'
+                          : '$actifs / $plafondArticlesGratuits articles '
+                              'actifs',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go('/abonnement/gerer'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    key: const Key('compte_plateformes'),
+                    leading: const Icon(Icons.storefront_outlined),
+                    title: const Text('Mes plateformes'),
+                    subtitle: const Text(
+                      'Badges, frais et plateformes personnalisées',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go('/plateformes'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    key: const Key('compte_notifications'),
+                    leading: const Icon(Icons.notifications_outlined),
+                    title: const Text('Notifications'),
+                    subtitle: const Text(
+                      'Alertes locales et réglages par type',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go('/notifications'),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            Text('Mes données', style: theme.textTheme.titleSmall),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: Column(
+                children: [
+                  ListTile(
+                    key: const Key('compte_sauvegarde'),
+                    leading: const Icon(Icons.backup_outlined),
+                    title: const Text('Sauvegarder (JSON)'),
+                    subtitle: const Text(
+                      'Articles, ventes, frais et préférences dans un '
+                      'fichier à vous',
+                    ),
+                    onTap: () => _sauvegarder(context, ref),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    key: const Key('compte_restauration'),
+                    leading: const Icon(Icons.settings_backup_restore),
+                    title: const Text('Restaurer une sauvegarde'),
+                    subtitle: const Text(
+                      'Coller le JSON : confirmation demandée avant '
+                      'tout remplacement',
+                    ),
+                    onTap: () => _restaurer(context, ref),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    key: const Key('compte_export_csv'),
+                    leading: const Icon(Icons.download_outlined),
+                    title: const Text('Exporter les ventes (CSV)'),
+                    subtitle: const Text('Toutes les ventes, marges réelles'),
+                    onTap: () => _exporterCsv(context, ref),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    key: const Key('compte_effacer'),
+                    leading: Icon(
+                      Icons.delete_forever_outlined,
+                      color: theme.colorScheme.error,
+                    ),
+                    title: Text(
+                      'Effacer toutes mes données',
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
+                    subtitle: const Text(
+                      'Articles, ventes et profil local, définitivement',
+                    ),
+                    onTap: () => _effacer(context, ref),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            Text('Confidentialité', style: theme.textTheme.titleSmall),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppTokens.espaceM),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Vos données restent sur cet appareil : pas de '
+                      'serveur, pas de compte en ligne, pas de mot de '
+                      'passe à retenir ou à perdre. La sauvegarde JSON '
+                      'ci-dessus est votre filet de sécurité si vous '
+                      'changez de téléphone.',
+                    ),
+                    const SizedBox(height: AppTokens.espaceS),
+                    Wrap(
+                      children: [
+                        TextButton(
+                          onPressed: () =>
+                              launchUrl(Uri.parse(urlConfidentialite)),
+                          child: const Text('Confidentialité'),
+                        ),
+                        TextButton(
+                          onPressed: () => launchUrl(Uri.parse(urlCgu)),
+                          child: const Text('Conditions d’utilisation'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            Center(
+              child: Text(
+                'StockFripe version $versionApplication',
+                key: const Key('compte_version'),
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _modifierNom(
+    BuildContext context,
+    WidgetRef ref,
+    String actuel,
+  ) async {
+    final controleur = TextEditingController(text: actuel);
+    final confirme = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Nom de la boutique'),
+        content: TextField(
+          key: const Key('compte_champ_nom'),
+          controller: controleur,
+          decoration: const InputDecoration(
+            labelText: 'Nom de boutique ou pseudo',
+            hintText: 'Ex. Fripe de Léa',
+          ),
+          textCapitalization: TextCapitalization.words,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            key: const Key('compte_enregistrer_nom'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Enregistrer'),
+          ),
+        ],
+      ),
+    );
+    if (confirme ?? false) {
+      await ref.read(nomBoutiqueProvider.notifier).choisir(controleur.text);
+    }
+  }
+
+  Future<void> _partagerTexte(
+    BuildContext context, {
+    required String contenu,
+    required String nomFichier,
+    required String sujet,
+    required String titreRepli,
+  }) async {
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile.fromData(
+              utf8.encode(contenu),
+              name: nomFichier,
+              mimeType: nomFichier.endsWith('.json')
+                  ? 'application/json'
+                  : 'text/csv',
+            ),
+          ],
+          subject: sujet,
+        ),
+      );
+    } catch (_) {
+      if (context.mounted) {
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(titreRepli),
+            content: SingleChildScrollView(child: SelectableText(contenu)),
+            actions: [
+              TextButton(
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: contenu));
+                  if (context.mounted) Navigator.pop(context);
+                },
+                child: const Text('Copier'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Fermer'),
+              ),
+            ],
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _sauvegarder(BuildContext context, WidgetRef ref) async {
+    final json = await construireSauvegarde(ref);
+    if (!context.mounted) return;
+    await _partagerTexte(
+      context,
+      contenu: json,
+      nomFichier: 'sauvegarde_stockfripe.json',
+      sujet: 'Sauvegarde StockFripe',
+      titreRepli: 'Sauvegarde JSON',
+    );
+  }
+
+  Future<void> _exporterCsv(BuildContext context, WidgetRef ref) async {
+    final ventes = ref.read(ventesProvider).value ?? const [];
+    await _partagerTexte(
+      context,
+      contenu: genererCsvVentes(ventes),
+      nomFichier: 'ventes_stockfripe.csv',
+      sujet: 'Export des ventes StockFripe',
+      titreRepli: 'Export CSV',
+    );
+  }
+
+  Future<void> _restaurer(BuildContext context, WidgetRef ref) async {
+    final controleur = TextEditingController();
+    final confirme = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Restaurer une sauvegarde'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Collez le contenu de votre sauvegarde JSON. Elle sera '
+                'vérifiée avant tout remplacement.',
+              ),
+              const SizedBox(height: AppTokens.espaceM),
+              TextField(
+                key: const Key('compte_restauration_texte'),
+                controller: controleur,
+                minLines: 5,
+                maxLines: 10,
+                decoration: const InputDecoration(
+                  labelText: 'Collez votre sauvegarde JSON ici',
+                  alignLabelWithHint: true,
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            key: const Key('compte_restauration_verifier'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Vérifier'),
+          ),
+        ],
+      ),
+    );
+    if (!(confirme ?? false) || !context.mounted) return;
+
+    Sauvegarde sauvegarde;
+    try {
+      sauvegarde = decoderSauvegarde(controleur.text);
+    } on FormatException catch (e) {
+      if (context.mounted) {
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Sauvegarde invalide'),
+            content: Text(e.message),
+            actions: [
+              FilledButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Fermer'),
+              ),
+            ],
+          ),
+        );
+      }
+      return;
+    }
+    if (!context.mounted) return;
+
+    final remplace = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remplacer vos données ?'),
+        content: Text(
+          'Sauvegarde du '
+          '${DateFormat('d MMMM yyyy', 'fr_FR').format(sauvegarde.exporteLe)} : '
+          '${sauvegarde.resume}.\n\n'
+          'Vos données actuelles seront remplacées par celles de la '
+          'sauvegarde. Pensez à sauvegarder l’état actuel avant si '
+          'vous hésitez.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            key: const Key('compte_restauration_confirmer'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Remplacer'),
+          ),
+        ],
+      ),
+    );
+    if (!(remplace ?? false) || !context.mounted) return;
+
+    final resume = await restaurerSauvegarde(ref, sauvegarde);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Sauvegarde restaurée : $resume.')),
+      );
+    }
+  }
+
+  Future<void> _effacer(BuildContext context, WidgetRef ref) async {
+    final premier = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Effacer toutes vos données ?'),
+        content: const Text(
+          'Articles, ventes, profils de frais et nom de boutique '
+          'seront supprimés de cet appareil. Cette action est '
+          'définitive : pensez à faire une sauvegarde JSON avant.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            key: const Key('compte_effacer_premier'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Continuer'),
+          ),
+        ],
+      ),
+    );
+    if (!(premier ?? false) || !context.mounted) return;
+
+    final second = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Vraiment tout effacer ?'),
+        content: const Text(
+          'Dernière confirmation : il n’y aura aucun moyen de '
+          'récupérer ces données sans sauvegarde.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Non, garder mes données'),
+          ),
+          FilledButton(
+            key: const Key('compte_effacer_confirmer'),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Oui, tout effacer'),
+          ),
+        ],
+      ),
+    );
+    if (!(second ?? false) || !context.mounted) return;
+
+    await effacerToutesDonnees(ref);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Toutes vos données ont été effacées.')),
+      );
+    }
+  }
+}

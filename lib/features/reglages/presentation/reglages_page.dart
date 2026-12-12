@@ -18,6 +18,9 @@ import '../../abonnement/domain/abonnement.dart';
 import '../../calcul/application/profils_frais_provider.dart';
 import '../../calcul/domain/calcul_marge.dart';
 import '../../calcul/domain/prix_plancher.dart';
+import '../../compte/application/compte_providers.dart';
+import '../../notifications/application/notifications_provider.dart';
+import '../../plateformes/presentation/badge_plateforme.dart';
 import '../../stock/application/stock_providers.dart';
 import '../application/preferences_pro_provider.dart';
 import '../application/theme_prefs_provider.dart';
@@ -55,6 +58,7 @@ class ReglagesPage extends ConsumerWidget {
                   for (final p in profils)
                     ListTile(
                       key: Key('profil_${p.plateforme}'),
+                      leading: BadgePlateformeParNom(nom: p.plateforme),
                       title: Text(p.plateforme),
                       subtitle: Text(
                         '${_formatPourcent.format(p.pourcentage * 100)} % '
@@ -157,6 +161,70 @@ class ReglagesPage extends ConsumerWidget {
             ),
             const SizedBox(height: AppTokens.espaceM),
             Text(
+              'Mon compte',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: ListTile(
+                key: const Key('tuile_compte'),
+                leading: CircleAvatar(
+                  backgroundColor: AppTokens.limeAccent,
+                  child: Text(
+                    initialesBoutique(ref.watch(nomBoutiqueProvider)),
+                    style: const TextStyle(
+                      color: AppTokens.foretProfond,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+                title: Text(
+                  ref.watch(nomBoutiqueProvider).trim().isEmpty
+                      ? 'Ma boutique'
+                      : ref.watch(nomBoutiqueProvider),
+                ),
+                subtitle: const Text(
+                  'Profil local, sauvegarde et mes données',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/compte'),
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: ListTile(
+                key: const Key('tuile_plateformes'),
+                leading: const Icon(Icons.storefront_outlined),
+                title: const Text('Mes plateformes'),
+                subtitle: const Text(
+                  'Badges, activation, frais et plateformes personnalisées',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/plateformes'),
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: ListTile(
+                key: const Key('tuile_notifications'),
+                leading: Badge(
+                  isLabelVisible:
+                      ref.watch(notificationsNonLuesProvider) > 0,
+                  label: Text(
+                    '${ref.watch(notificationsNonLuesProvider)}',
+                  ),
+                  child: const Icon(Icons.notifications_outlined),
+                ),
+                title: const Text('Notifications'),
+                subtitle: const Text(
+                  'Stock dormant, objectif, DAC7, bilan hebdomadaire',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/notifications'),
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            Text(
               'Abonnement',
               style: Theme.of(context).textTheme.titleSmall,
             ),
@@ -177,6 +245,19 @@ class ReglagesPage extends ConsumerWidget {
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go('/abonnement'),
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: ListTile(
+                key: const Key('tuile_gerer_abonnement'),
+                leading: const Icon(Icons.manage_accounts_outlined),
+                title: const Text('Gérer mon abonnement'),
+                subtitle: const Text(
+                  'Plan, usage, restauration, annulation via le store',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/abonnement/gerer'),
               ),
             ),
             const SizedBox(height: AppTokens.espaceM),

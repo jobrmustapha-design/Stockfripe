@@ -7,8 +7,15 @@ import '../domain/calcul_marge.dart';
 const profilsFraisDefaut = <ProfilFrais>[
   ProfilFrais(plateforme: 'Vinted', pourcentage: 0, fixe: 0),
   ProfilFrais(plateforme: 'Leboncoin', pourcentage: 0, fixe: 0),
-  ProfilFrais(plateforme: 'Vestiaire Collective', pourcentage: 0, fixe: 0),
   ProfilFrais(plateforme: 'eBay', pourcentage: 0, fixe: 0),
+  ProfilFrais(plateforme: 'Vestiaire Collective', pourcentage: 0, fixe: 0),
+  ProfilFrais(plateforme: 'Depop', pourcentage: 0, fixe: 0),
+  ProfilFrais(plateforme: 'Etsy', pourcentage: 0, fixe: 0),
+  ProfilFrais(plateforme: 'Amazon', pourcentage: 0, fixe: 0),
+  ProfilFrais(plateforme: 'Facebook Marketplace', pourcentage: 0, fixe: 0),
+  ProfilFrais(plateforme: 'Rakuten', pourcentage: 0, fixe: 0),
+  ProfilFrais(plateforme: 'Back Market', pourcentage: 0, fixe: 0),
+  ProfilFrais(plateforme: 'Cdiscount', pourcentage: 0, fixe: 0),
   ProfilFrais(plateforme: 'Autre / en main propre', pourcentage: 0, fixe: 0),
 ];
 

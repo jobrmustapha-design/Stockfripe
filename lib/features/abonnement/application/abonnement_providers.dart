@@ -21,3 +21,11 @@ final premiumProvider = StreamProvider<bool>((ref) {
 bool peutAjouterArticle(bool premium, int articlesActifs) {
   return premium || articlesActifs < plafondArticlesGratuits;
 }
+
+/// Détails de l'abonnement en cours (plan, dates), si connus.
+/// Recalculé à chaque changement d'état premium.
+final detailsAbonnementProvider =
+    FutureProvider<DetailsAbonnement?>((ref) async {
+  ref.watch(premiumProvider);
+  return ref.read(serviceAbonnementProvider).details();
+});

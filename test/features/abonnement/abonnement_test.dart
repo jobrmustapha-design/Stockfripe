@@ -82,8 +82,21 @@ void main() {
     expect(find.text('Premium mensuel'), findsOneWidget);
     expect(find.textContaining('4,99 €'), findsOneWidget);
     expect(find.textContaining('39,99 €'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Restaurer mes achats'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Restaurer mes achats'), findsOneWidget);
-
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('acheter_premium_annuel')),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(
+      find.byKey(const Key('acheter_premium_annuel')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('acheter_premium_annuel')));
     await tester.pumpAndSettle();
 
