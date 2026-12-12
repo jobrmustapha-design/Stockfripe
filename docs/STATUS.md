@@ -1,6 +1,19 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 6).
+Dernière mise à jour : 12 décembre 2026 (étape 7).
+
+## Étape 7 — Préparation des stores : TERMINÉE
+
+Fait :
+
+- [x] Politique de confidentialité et CGU en français, hébergées sur
+      GitHub Pages (web/legal/, déployées avec la démo) — modèles à faire
+      relire, champs [à compléter] marqués.
+- [x] Textes de fiche FR (titre, sous-titre, mots-clés, description avec
+      mention non-affiliation) dans docs/STORES.md.
+- [x] Réponses App Privacy et Data safety rédigées.
+- [x] Checklist de publication complète (docs/STORES.md §checklist).
+- [x] Liens Confidentialité/CGU dans Réglages → À propos.
 
 ## Étape 6 — Abonnement et paywall : TERMINÉE (faux fournisseur)
 
@@ -102,5 +115,4 @@ sur le dépôt (résolu le 12/12 par activation, sans changer aucun réglage).
 
 ## Prochaine étape
 
-Étape 7 : préparation des stores (textes FR, pages Confidentialité/CGU
-hébergées sur Pages, checklist de publication).
+Étape 8 : relecture finale (bugs, performances, conformité, docs).
