@@ -105,3 +105,15 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   les stores si souhaité.
 - Les tests de widgets ne ferment pas la base en mémoire : les flux Drift
   peuvent émettre pendant la fermeture et bloquer l'exécution de test.
+
+### D13. Statistiques et graphique sans dépendance (étape 4)
+
+- Les statistiques sont calculées en Dart pur à partir des flux Drift
+  (`calculerStatistiques`, fonction testée) plutôt qu'en SQL : volumes
+  modestes chez un revendeur, logique plus simple à tester.
+- « Bénéfice » = somme des marges réelles ; CA = somme des prix de vente ;
+  les deux sur l'année civile en cours, avec un focus mois en cours.
+- Valeur du stock = somme des prix d'achat des articles non vendus.
+- Le graphique des 6 derniers mois est un histogramme maison (widgets +
+  Container), sans bibliothèque de graphiques (brief : pas de dépendance
+  inutile).

@@ -1,6 +1,17 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 3).
+Dernière mise à jour : 12 décembre 2026 (étape 4).
+
+## Étape 4 — Tableau de bord : TERMINÉE
+
+Fait :
+
+- [x] Indicateurs : bénéfice du mois et de l'année, CA de l'année,
+      nombre d'articles vendus, délai moyen de vente, valeur du stock.
+- [x] Graphique des bénéfices des 6 derniers mois (sans dépendance).
+- [x] Meilleures catégories (bénéfice décroissant, top 3).
+- [x] État vide explicite avant la première vente.
+- [x] 4 nouveaux tests (37 au total).
 
 ## Étape 3 — Base de données, Stock et Ventes : TERMINÉE
 
@@ -66,5 +77,5 @@ sur le dépôt (résolu le 12/12 par activation, sans changer aucun réglage).
 
 ## Prochaine étape
 
-Étape 4 : tableau de bord (bénéfices, chiffre d'affaires, meilleures
-catégories, délai moyen de vente, valeur du stock, graphiques simples).
+Étape 5 : réglages (édition des profils de frais, export CSV des ventes,
+thème persistant, accessibilité).
