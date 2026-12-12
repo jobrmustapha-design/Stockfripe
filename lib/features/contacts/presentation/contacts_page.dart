@@ -1,12 +1,17 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/design_pro.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../compte/application/compte_providers.dart' show initialesBoutique;
+import '../../reglages/domain/export_csv.dart';
 import '../../stock/application/stock_providers.dart';
 import '../application/contacts_provider.dart';
 import '../domain/contacts.dart';
@@ -58,6 +63,16 @@ class _ContactsPageState extends ConsumerState<ContactsPage> {
               context.canPop() ? context.pop() : context.go('/reglages'),
         ),
         title: const TitreMarque('Contacts'),
+        actions: [
+          IconButton(
+            key: const Key('contacts_export_csv'),
+            tooltip: 'Exporter les contacts (CSV)',
+            icon: const Icon(Icons.ios_share_outlined),
+            onPressed: contacts.isEmpty
+                ? null
+                : () => _exporterCsv(context, contacts),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('bouton_ajouter_contact'),
@@ -211,6 +226,37 @@ class _ContactsPageState extends ConsumerState<ContactsPage> {
       }
     }
     return morceaux.join(' · ');
+  }
+
+  /// Export CSV du carnet (V18) : partage fichier, repli copie.
+  Future<void> _exporterCsv(
+    BuildContext context,
+    List<Contact> contacts,
+  ) async {
+    final contenu = genererCsvContacts(contacts);
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile.fromData(
+              utf8.encode(contenu),
+              name: 'contacts_stockfripe.csv',
+              mimeType: 'text/csv',
+            ),
+          ],
+          subject: 'Export des contacts StockFripe',
+        ),
+      );
+    } catch (_) {
+      await Clipboard.setData(ClipboardData(text: contenu));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Contacts copiés (CSV) dans le presse-papiers.'),
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _confirmerSuppression(

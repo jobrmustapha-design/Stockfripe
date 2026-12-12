@@ -35,6 +35,8 @@ import '../../features/stock/presentation/plan_baisses_page.dart';
 import '../../features/caisse/presentation/caisse_page.dart';
 import '../../features/contacts/presentation/contacts_page.dart';
 import '../../features/promotions/presentation/campagnes_page.dart';
+import '../../features/accomplissements/presentation/nouveautes_page.dart';
+import '../../features/accomplissements/presentation/trophees_page.dart';
 import 'coquille_navigation.dart';
 
 /// Routeur de l'application : une coquille à 5 onglets, un par écran
@@ -186,6 +188,18 @@ final routerProvider = Provider<GoRouter>((ref) {
             },
           ),
         ),
+      ),
+      GoRoute(
+        path: '/trophees',
+        name: 'trophees',
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const TropheesPage()),
+      ),
+      GoRoute(
+        path: '/nouveautes',
+        name: 'nouveautes',
+        pageBuilder: (context, state) =>
+            _pageDouce(state, const NouveautesPage()),
       ),
       GoRoute(
         path: '/compte',

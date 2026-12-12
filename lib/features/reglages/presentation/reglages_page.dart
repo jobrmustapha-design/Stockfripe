@@ -13,6 +13,7 @@ import '../../../core/data/providers.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../abonnement/application/abonnement_providers.dart';
+import '../../accomplissements/application/accomplissements_providers.dart';
 import '../../abonnement/domain/abonnement.dart';
 import '../../calcul/application/profils_frais_provider.dart';
 import '../../calcul/domain/calcul_marge.dart';
@@ -289,6 +290,21 @@ class ReglagesPage extends ConsumerWidget {
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go('/soldes'),
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: ListTile(
+                key: const Key('tuile_nouveautes'),
+                leading: Badge(
+                  key: const Key('tuile_nouveautes_badge'),
+                  isLabelVisible: ref.watch(badgeNouveautesProvider),
+                  child: const Icon(Icons.new_releases_outlined),
+                ),
+                title: const Text('Nouveautés'),
+                subtitle: const Text('Ce qui a changé, de la 2.0 à la 3.0'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/nouveautes'),
               ),
             ),
             const SizedBox(height: AppTokens.espaceS),

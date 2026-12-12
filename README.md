@@ -229,7 +229,25 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
     campagne active). Campagnes et objectifs inclus dans la
     sauvegarde complète (format v2 inchangé).
 
-Les étapes sont livrées jusqu'à l'étape 27 : voir
+24. **V18 version 3.0 — accomplissements (étape 28)** : le cap
+    majeur **3.0.0**. Écran « Mes trophées » (`/trophees`, tuiles
+    tableau de bord et Mon compte) : médailles signature débloquées
+    par les jalons réels (première vente, 10/50/100 ventes,
+    100/500/1 000 € de bénéfice cumulé, premier lot, première
+    brocante, objectif mensuel atteint, 30 jours d'activité,
+    première campagne soldes, inventaire sans écart), progression
+    vers le prochain trophée, aucun faux déblocage (calculé depuis
+    les données, rien de stocké). Écran « Nouveautés »
+    (`/nouveautes`, Réglages et Mon compte) : résumé des versions
+    2.0 à 3.0, badge discret jusqu'à la première consultation.
+    Soldes complètes : notifications in-app de début et de fin de
+    campagne (type réglable, dédupliquées), prix promo pré-rempli
+    en caisse avec badge sur la ligne du panier, plan de baisses
+    excluant les articles en campagne active (pas de double
+    remise). Export du carnet de contacts en CSV et récap de la
+    semaine partageable enrichi des trophées débloqués.
+
+Les étapes sont livrées jusqu'à l'étape 28 : voir
 [docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
 [docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).

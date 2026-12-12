@@ -4,6 +4,7 @@
 // système (voir application/) pourra les pousser sur le téléphone.
 
 import '../../compte/domain/sauvegarde_auto.dart';
+import '../../promotions/domain/campagnes_soldes.dart';
 import '../../stock/domain/rappels_repost.dart';
 
 /// Types de notifications, réglables un par un.
@@ -19,7 +20,8 @@ enum TypeNotification {
   repostPlanifie(
     'Reposts planifiés',
     'Rappel quand un repost planifié arrive à échéance',
-  );
+  ),
+  campagneSoldes('Campagnes soldes', 'Début et fin de vos campagnes de soldes');
 
   const TypeNotification(this.libelle, this.description);
 
@@ -134,6 +136,10 @@ List<NotificationLocale> genererNotifications({
   /// Rappels de repost planifiés (V15) : un rappel échu par article
   /// encore en stock génère une notification.
   List<RappelRepost> rappelsRepost = const [],
+
+  /// Campagnes soldes (V18) : début (première semaine) et fin
+  /// (3 jours avant, puis semaine suivant la fin).
+  List<CampagneSoldes> campagnes = const [],
 }) {
   final notifications = <NotificationLocale>[];
   bool actif(TypeNotification t) => reglages[t] ?? true;
@@ -329,6 +335,71 @@ List<NotificationLocale> genererNotifications({
           route: '/stock',
         ),
       );
+    }
+  }
+
+  // --- Campagnes soldes : début et fin (V18) ---
+  if (actif(TypeNotification.campagneSoldes)) {
+    final jour = jourSeul(maintenant);
+    String dateFr(DateTime d) =>
+        '${d.day.toString().padLeft(2, '0')}/'
+        '${d.month.toString().padLeft(2, '0')}/${d.year}';
+    for (final campagne in campagnes) {
+      final debut = jourSeul(campagne.dateDebut);
+      final fin = jourSeul(campagne.dateFin);
+      final statut = statutCampagne(campagne, maintenant);
+      // Début : pendant la première semaine de la campagne active.
+      if (statut == StatutCampagne.active &&
+          jour.difference(debut).inDays <= 6) {
+        notifications.add(
+          NotificationLocale(
+            cle: 'campagne_debut_${campagne.id}',
+            type: TypeNotification.campagneSoldes,
+            titre: 'Soldes « ${campagne.nom} » en cours',
+            corps:
+                '-${campagne.pourcentage} % sur '
+                '${campagne.articleIds.length} article(s) jusqu’au '
+                '${dateFr(fin)}. Pensez à reposter vos annonces !',
+            date: maintenant,
+            route: '/soldes',
+          ),
+        );
+      }
+      // Fin proche : 3 derniers jours (jour de fin inclus).
+      if (statut == StatutCampagne.active && fin.difference(jour).inDays <= 3) {
+        final restants = fin.difference(jour).inDays;
+        notifications.add(
+          NotificationLocale(
+            cle: 'campagne_fin_proche_${campagne.id}_${_jour(fin)}',
+            type: TypeNotification.campagneSoldes,
+            titre: 'Soldes « ${campagne.nom} » bientôt terminées',
+            corps: restants == 0
+                ? 'Dernier jour aujourd’hui pour profiter de '
+                      '-${campagne.pourcentage} %.'
+                : 'Plus que $restants jour(s) de '
+                      '-${campagne.pourcentage} % (jusqu’au '
+                      '${dateFr(fin)}).',
+            date: maintenant,
+            route: '/soldes',
+          ),
+        );
+      }
+      // Terminée : pendant la semaine qui suit la fin.
+      if (statut == StatutCampagne.terminee &&
+          jour.difference(fin).inDays <= 7) {
+        notifications.add(
+          NotificationLocale(
+            cle: 'campagne_terminee_${campagne.id}_${_jour(fin)}',
+            type: TypeNotification.campagneSoldes,
+            titre: 'Soldes « ${campagne.nom} » terminées',
+            corps:
+                'La campagne s’est achevée le ${dateFr(fin)} : les '
+                'prix promo ont été retirés automatiquement.',
+            date: maintenant,
+            route: '/soldes',
+          ),
+        );
+      }
     }
   }
 

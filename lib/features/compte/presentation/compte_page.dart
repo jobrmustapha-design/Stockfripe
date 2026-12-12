@@ -11,6 +11,7 @@ import '../../../core/data/database.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../abonnement/application/abonnement_providers.dart';
+import '../../accomplissements/application/accomplissements_providers.dart';
 import '../../abonnement/domain/abonnement.dart';
 import '../../calcul/domain/calcul_marge.dart' show parseMontant;
 import '../../dashboard/application/stats_providers.dart';
@@ -33,7 +34,7 @@ import '../domain/sauvegarde_auto.dart';
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 
 /// Version affichée dans Mon compte (alignée sur pubspec.yaml).
-const versionApplication = '2.9.0';
+const versionApplication = '3.0.0';
 
 /// Écran « Mon compte » (étape 12, V3) : profil 100 % local.
 ///
@@ -400,6 +401,30 @@ class ComptePage extends ConsumerWidget {
                     ),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.go('/soldes'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    key: const Key('compte_trophees'),
+                    leading: const Icon(Icons.emoji_events_outlined),
+                    title: const Text('Mes trophées'),
+                    subtitle: const Text(
+                      'Badges débloqués par vos jalons réels',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go('/trophees'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    key: const Key('compte_nouveautes'),
+                    leading: Badge(
+                      key: const Key('compte_nouveautes_badge'),
+                      isLabelVisible: ref.watch(badgeNouveautesProvider),
+                      child: const Icon(Icons.new_releases_outlined),
+                    ),
+                    title: const Text('Nouveautés'),
+                    subtitle: const Text('Ce qui a changé, de la 2.0 à la 3.0'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go('/nouveautes'),
                   ),
                 ],
               ),

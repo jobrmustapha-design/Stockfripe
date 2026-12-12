@@ -10,6 +10,7 @@ import '../../../core/widgets/design_pro.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../calcul/application/profils_frais_provider.dart';
 import '../../partage/application/partage_providers.dart';
+import '../../promotions/application/promotions_providers.dart';
 import '../../partage/domain/journal_article.dart';
 import '../../terrain/application/terrain_providers.dart';
 import '../../terrain/domain/historique_prix.dart';
@@ -44,6 +45,7 @@ class _PlanBaissesPageState extends ConsumerState<PlanBaissesPage> {
       reposts: ref.watch(repostsProvider),
       historiquePrix: ref.watch(historiquePrixProvider),
       profilsFrais: ref.watch(profilsFraisProvider).value ?? profilsFraisDefaut,
+      campagnes: ref.watch(campagnesSoldesProvider),
     );
     final selection = _selection ?? {for (final l in lignes) l.article.id};
     final choisies = [

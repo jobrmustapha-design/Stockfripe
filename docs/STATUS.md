@@ -1,7 +1,42 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 27, V17
-promotions & objectifs, version 2.9.0+20).
+Dernière mise à jour : 12 décembre 2026 (étape 28, V18
+version 3.0 — accomplissements, version 3.0.0+21).
+
+## Étape 28 — V18 : version 3.0 — accomplissements : TERMINÉE
+
+Fait :
+
+- [x] Mes trophées (`/trophees`, tuiles tableau de bord et Mon
+      compte) : médailles CustomPaint signature (dorées débloquées,
+      grisées sinon), jalons réels calculés depuis les données —
+      premier article, première vente, 10/50/100 ventes,
+      100/500/1 000 € de bénéfice cumulé, premier lot, première
+      brocante (lieu d'achat ou session brocante), objectif
+      mensuel atteint (un mois donné), 30 jours d'activité
+      distincts, première campagne soldes, inventaire terminé sans
+      écart. Progression par trophée et prochain objectif (le plus
+      proche). Aucun état stocké, aucun faux déblocage.
+- [x] Nouveautés in-app (`/nouveautes`, tuiles Réglages et Mon
+      compte) : résumé FR des versions 2.0 à 3.0 en données
+      testables, badge discret tant que la 3.0 n'a pas été
+      consultée (flag SharedPreferences, jamais bloquant,
+      disparaît à l'ouverture de l'écran).
+- [x] Soldes complètes : notifications in-app début de campagne
+      (première semaine), fin proche (3 derniers jours) et
+      campagne terminée (semaine suivante), nouveau type réglable
+      « Campagnes soldes », clés dédupliquées ; prix promo
+      pré-rempli en caisse (ligne du panier badgée « Soldes -X % »,
+      prix promo aussi dans la liste des articles disponibles,
+      prix négocié toujours modifiable) ; plan de baisses excluant
+      les articles en campagne active (pas de double remise,
+      retour automatique après la fin).
+- [x] Export du carnet de contacts en CSV (bouton dans Contacts,
+      partage fichier, repli copie) et récap de la semaine
+      partageable depuis Mes trophées (7 derniers jours, CA,
+      bénéfice, trophées débloqués).
+- [x] Logique pure testée (`test/features/v18/`).
+      Version 3.0.0+21.
 
 ## Étape 27 — V17 : promotions & objectifs : TERMINÉE
 

@@ -1,4 +1,5 @@
 import '../../../core/data/database.dart';
+import '../../contacts/domain/contacts.dart';
 import '../../depenses/domain/depense.dart';
 import '../../stock/domain/code_inventaire.dart';
 
@@ -166,6 +167,29 @@ String genererCsvStock(List<Article> articles, List<Vente> ventes) {
       ..write(vente == null ? '' : _montant(vente.prixReel))
       ..write(';')
       ..write(vente == null ? '' : _montant(vente.fraisReels));
+  }
+  return lignes.toString();
+}
+
+/// En-tête de l'export CSV du carnet de contacts (étape 28, V18).
+const enteteCsvContacts = 'Nom;Type;Coordonnées;Note';
+
+/// Génère l'export CSV des contacts (acheteurs et fournisseurs),
+/// séparateur « ; », valeurs texte protégées. Fonction pure, testée.
+/// Les coordonnées sont celles saisies par l'utilisateur : le fichier
+/// ne quitte l'appareil que par son partage explicite.
+String genererCsvContacts(List<Contact> contacts) {
+  final lignes = StringBuffer(enteteCsvContacts);
+  for (final c in contacts) {
+    lignes
+      ..write('\n')
+      ..write(_csv(c.nom))
+      ..write(';')
+      ..write(_csv(c.type.libelle))
+      ..write(';')
+      ..write(_csv(c.coordonnees))
+      ..write(';')
+      ..write(_csv(c.note));
   }
   return lignes.toString();
 }

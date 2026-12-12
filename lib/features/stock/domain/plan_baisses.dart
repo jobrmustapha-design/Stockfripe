@@ -1,6 +1,7 @@
 import '../../../core/data/database.dart';
 import '../../calcul/domain/calcul_marge.dart';
 import '../../dashboard/domain/bilan_pro.dart';
+import '../../promotions/domain/campagnes_soldes.dart';
 import '../../terrain/domain/historique_prix.dart';
 import 'dormants.dart';
 
@@ -58,18 +59,23 @@ DateTime? derniereBaisse(List<ChangementPrix>? historique) {
 
 /// Construit le plan : dormants 30 j+ avec prix visé, baisse
 /// suggérée strictement inférieure au prix actuel, dernière baisse
-/// d'au moins [joursEntreBaisses] jours. Triés du plus ancien au
-/// plus récent.
+/// d'au moins [joursEntreBaisses] jours. Depuis la V18, un article
+/// en campagne soldes active est exclu (déjà remisé : pas de double
+/// baisse). Triés du plus ancien au plus récent.
 List<LignePlanBaisse> construirePlanBaisses({
   required List<Article> articles,
   required DateTime maintenant,
   Map<int, DateTime> reposts = const {},
   HistoriquePrix historiquePrix = const {},
   List<ProfilFrais> profilsFrais = const [],
+  List<CampagneSoldes> campagnes = const [],
 }) {
   final lignes = <LignePlanBaisse>[];
   for (final a in articles) {
     if (a.statut == StatutArticle.vendu.code) continue;
+    if (campagnePourArticle(campagnes, a.id, maintenant) != null) {
+      continue;
+    }
     final prixActuel = a.prixVenteVise;
     if (prixActuel == null || prixActuel <= 0) continue;
     final age = ageDormance(a, maintenant, reposts[a.id]);

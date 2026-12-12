@@ -1,4 +1,5 @@
 import '../../../core/data/database.dart';
+import '../../promotions/domain/campagnes_soldes.dart';
 import '../../stock/domain/anti_doublon.dart';
 import '../../stock/domain/code_inventaire.dart';
 import '../../ventes/domain/recu_vente.dart';
@@ -35,6 +36,7 @@ class LignePanier {
     required this.nom,
     required this.prixInitial,
     required this.prixNegocie,
+    this.promoPourcentage,
   });
 
   final int articleId;
@@ -43,8 +45,15 @@ class LignePanier {
   /// Prix de départ (visé, sinon achat), pour montrer la négociation.
   final double prixInitial;
 
-  /// Prix négocié à la caisse (≥ 0, au centime).
+  /// Prix négocié à la caisse (≥ 0, au centime). En campagne soldes
+  /// active (V18), il démarre au prix promo.
   final double prixNegocie;
+
+  /// Remise de la campagne soldes active sur cet article, si elle
+  /// a servi à pré-remplir le prix négocié.
+  final int? promoPourcentage;
+
+  bool get enPromo => promoPourcentage != null;
 
   String get code => codeInventaire(articleId);
 
@@ -55,25 +64,59 @@ class LignePanier {
     prixNegocie: prixNegocie == null
         ? this.prixNegocie
         : arrondirCentime(prixNegocie < 0 ? 0 : prixNegocie),
+    promoPourcentage: promoPourcentage,
   );
 
-  factory LignePanier.depuisArticle(Article article) {
+  factory LignePanier.depuisArticle(
+    Article article, {
+    List<CampagneSoldes> campagnes = const [],
+    DateTime? maintenant,
+  }) {
     final depart = article.prixVenteVise ?? article.prixAchat;
+    final campagne = campagnePourArticle(
+      campagnes,
+      article.id,
+      maintenant ?? DateTime.now(),
+    );
+    final promo = campagne == null
+        ? null
+        : prixPromoArticle(
+            campagnes,
+            article.id,
+            article.prixVenteVise,
+            maintenant ?? DateTime.now(),
+          );
     return LignePanier(
       articleId: article.id,
       nom: article.nom,
       prixInitial: arrondirCentime(depart < 0 ? 0 : depart),
-      prixNegocie: arrondirCentime(depart < 0 ? 0 : depart),
+      prixNegocie: arrondirCentime(
+        (promo ?? depart) < 0 ? 0 : (promo ?? depart),
+      ),
+      promoPourcentage: promo == null ? null : campagne!.pourcentage,
     );
   }
 }
 
 /// Ajoute un article au panier ; déjà présent = panier inchangé
-/// (pièce unique, pas de quantité).
-List<LignePanier> ajouterAuPanier(List<LignePanier> panier, Article article) {
+/// (pièce unique, pas de quantité). En campagne soldes active, le
+/// prix négocié démarre au prix promo (badge côté UI).
+List<LignePanier> ajouterAuPanier(
+  List<LignePanier> panier,
+  Article article, {
+  List<CampagneSoldes> campagnes = const [],
+  DateTime? maintenant,
+}) {
   if (article.statut == StatutArticle.vendu.code) return panier;
   if (panier.any((l) => l.articleId == article.id)) return panier;
-  return [...panier, LignePanier.depuisArticle(article)];
+  return [
+    ...panier,
+    LignePanier.depuisArticle(
+      article,
+      campagnes: campagnes,
+      maintenant: maintenant,
+    ),
+  ];
 }
 
 /// Retire une ligne du panier.

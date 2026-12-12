@@ -339,6 +339,17 @@ class DashboardPage extends ConsumerWidget {
                   onTap: () => context.go('/rapport-pdf'),
                 ),
               ),
+              const SizedBox(height: AppTokens.espaceS),
+              Card(
+                child: ListTile(
+                  key: const Key('tuile_trophees'),
+                  leading: const Icon(Icons.emoji_events_outlined),
+                  title: const Text('Mes trophées'),
+                  subtitle: const Text('Badges débloqués par vos jalons réels'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/trophees'),
+                ),
+              ),
               const SizedBox(height: AppTokens.espaceL),
               _SectionLots(lots: resumerLots(articles, ventes)),
             ],

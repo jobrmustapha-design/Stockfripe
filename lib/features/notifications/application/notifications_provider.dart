@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/data/database.dart';
 import '../../compte/application/sauvegarde_auto_provider.dart';
 import '../../dashboard/application/stats_providers.dart';
+import '../../promotions/application/promotions_providers.dart';
 import '../../reglages/application/preferences_pro_provider.dart';
 import '../../reglages/application/theme_prefs_provider.dart';
 import '../../stock/application/rappels_repost_provider.dart';
@@ -140,6 +141,7 @@ final notificationsProvider = Provider<List<NotificationLocale>>((ref) {
         .watch(sauvegardeProtegeeProvider)
         .rappelMasqueLe,
     rappelsRepost: ref.watch(rappelsRepostProvider),
+    campagnes: ref.watch(campagnesSoldesProvider),
   );
 });
 

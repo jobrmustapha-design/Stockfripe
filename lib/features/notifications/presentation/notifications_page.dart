@@ -23,6 +23,7 @@ IconData _iconeType(TypeNotification type) {
     TypeNotification.bilanHebdo => Icons.bar_chart_outlined,
     TypeNotification.sauvegarde => Icons.backup_outlined,
     TypeNotification.repostPlanifie => Icons.schedule_outlined,
+    TypeNotification.campagneSoldes => Icons.local_offer_outlined,
   };
 }
 

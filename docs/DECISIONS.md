@@ -687,3 +687,43 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   et objectifs ajoutés à la liste blanche de la sauvegarde
   complète v2 (format inchangé, anciennes sauvegardes toujours
   restaurables) et nettoyés par l'effacement total.
+
+### D36. Version 3.0 — trophées, nouveautés, soldes complètes (2026-12-12)
+
+- Cap majeur 3.0.0+21 après les V9 à V17 : les accomplissements
+  célèbrent les jalons réels de l'utilisateur. Les trophées sont
+  calculés à la volée depuis les données locales (articles, ventes,
+  campagnes, session brocante, inventaire) et jamais stockés :
+  aucun faux déblocage, et une restauration de sauvegarde recalcule
+  les badges fidèlement. Seuils : ventes 1/10/50/100, bénéfice
+  cumulé 100/500/1 000 € (marge réelle, borné à 0 si négatif),
+  premier lot (lieu « Lot : … »), première brocante (lieu
+  brocante/vide-grenier ou session brocante avec achats), objectif
+  mensuel atteint sur un mois calendaire donné (pas en cumul),
+  30 jours d'activité distincts (ajouts + ventes), première
+  campagne soldes créée, inventaire terminé sans écart (tous les
+  articles actifs actuels trouvés — si le stock change ensuite, le
+  badge suit les données, choix assumé et documenté). Prochain
+  trophée = non débloqué à la progression la plus haute.
+- Nouveautés in-app : contenu en données (2.0 à 3.0, résumé FR),
+  badge discret sur les tuiles Réglages/Mon compte tant que la
+  version actuelle n'a pas été consultée (clé
+  `nouveautes_vue_version`), jamais bloquant ni modal ; une
+  nouvelle installation voit donc le badge une fois, ce qui sert de
+  découverte des fonctions récentes.
+- Soldes complètes : nouveau type de notification réglable
+  « Campagnes soldes » — début pendant la première semaine de la
+  campagne active, fin proche les 3 derniers jours, terminée
+  pendant la semaine suivante ; clés dédupliquées par campagne
+  (et par date de fin), comme les autres types. En caisse, la
+  ligne de panier d'un article en campagne active démarre au prix
+  promo (badge « Soldes -X % »), le prix négocié reste librement
+  modifiable et le prix visé n'est toujours jamais écrasé. Le plan
+  de baisses exclut les articles en campagne active pour éviter
+  une double remise ; ils reviennent automatiquement dans le plan
+  après la fin de campagne.
+- Export contacts CSV (nom, type, coordonnées, note ; séparateur
+  « ; », valeurs protégées) partagé uniquement sur action explicite
+  de l'utilisateur. Récap hebdo partageable depuis Mes trophées :
+  agrégats des 7 derniers jours + trophées débloqués, aucun détail
+  sensible.

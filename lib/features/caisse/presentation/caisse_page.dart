@@ -15,6 +15,8 @@ import '../../contacts/application/contacts_provider.dart';
 import '../../contacts/domain/contacts.dart';
 import '../../contacts/presentation/choix_contact.dart';
 import '../../partage/application/partage_providers.dart';
+import '../../promotions/application/promotions_providers.dart';
+import '../../promotions/domain/campagnes_soldes.dart';
 import '../../partage/domain/journal_article.dart';
 import '../../stock/application/stock_providers.dart';
 import '../../stock/domain/code_inventaire.dart';
@@ -72,7 +74,11 @@ class _CaissePageState extends ConsumerState<CaissePage> {
   }
 
   void _ajouter(Article article) {
-    final nouveau = ajouterAuPanier(_panier, article);
+    final nouveau = ajouterAuPanier(
+      _panier,
+      article,
+      campagnes: ref.read(campagnesSoldesProvider),
+    );
     if (identical(nouveau, _panier)) return;
     final ligne = nouveau.last;
     _prixLignes[article.id] = TextEditingController(
@@ -247,6 +253,7 @@ class _CaissePageState extends ConsumerState<CaissePage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final articles = ref.watch(tousArticlesProvider).value ?? const [];
+    final campagnes = ref.watch(campagnesSoldesProvider);
     final disponibles = articlesCaisseDisponibles(articles, _recherche.text);
     final idsPanier = {for (final l in _panier) l.articleId};
     final remise = _remise;
@@ -306,7 +313,11 @@ class _CaissePageState extends ConsumerState<CaissePage> {
                         title: Text(ligne.nom),
                         subtitle: Text(
                           '${ligne.code} · prix de départ '
-                          '${_formatEuros.format(ligne.prixInitial)}',
+                          '${_formatEuros.format(ligne.prixInitial)}'
+                          '${ligne.enPromo ? ' · Soldes -${ligne.promoPourcentage} % : prix promo pré-rempli' : ''}',
+                          key: ligne.enPromo
+                              ? Key('caisse_promo_${ligne.articleId}')
+                              : null,
                         ),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -491,10 +502,26 @@ class _CaissePageState extends ConsumerState<CaissePage> {
                       ListTile(
                         key: Key('caisse_article_${article.id}'),
                         title: Text(article.nom),
-                        subtitle: Text(
-                          '${codeInventaire(article.id)} · '
-                          '${article.categorie} · '
-                          '${_formatEuros.format(article.prixVenteVise ?? article.prixAchat)}',
+                        subtitle: Builder(
+                          builder: (context) {
+                            final campagne = campagnePourArticle(
+                              campagnes,
+                              article.id,
+                              DateTime.now(),
+                            );
+                            final promo = prixPromoArticle(
+                              campagnes,
+                              article.id,
+                              article.prixVenteVise,
+                              DateTime.now(),
+                            );
+                            return Text(
+                              '${codeInventaire(article.id)} · '
+                              '${article.categorie} · '
+                              '${_formatEuros.format(promo ?? article.prixVenteVise ?? article.prixAchat)}'
+                              '${promo != null && campagne != null ? ' (soldes -${campagne.pourcentage} %)' : ''}',
+                            );
+                          },
                         ),
                         trailing: idsPanier.contains(article.id)
                             ? const Icon(Icons.check_circle)
