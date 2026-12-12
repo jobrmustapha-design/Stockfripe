@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/data/database.dart';
 import '../../../core/data/providers.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../abonnement/application/gating.dart';
 import '../../calcul/domain/calcul_marge.dart';
 import '../application/stock_providers.dart';
 
@@ -49,7 +50,7 @@ class StockPage extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('bouton_nouvel_article'),
-        onPressed: () => context.go('/stock/nouveau'),
+        onPressed: () => allerAjouterArticle(context, ref),
         icon: const Icon(Icons.add),
         label: const Text('Article'),
       ),

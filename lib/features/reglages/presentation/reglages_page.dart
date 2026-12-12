@@ -2,11 +2,14 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../abonnement/application/abonnement_providers.dart';
+import '../../abonnement/domain/abonnement.dart';
 import '../../calcul/application/profils_frais_provider.dart';
 import '../../calcul/domain/calcul_marge.dart';
 import '../../stock/application/stock_providers.dart';
@@ -114,6 +117,30 @@ class ReglagesPage extends ConsumerWidget {
                       .read(themeModeProvider.notifier)
                       .choisir(choix.first),
                 ),
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            Text(
+              'Abonnement',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: ListTile(
+                key: const Key('tuile_abonnement'),
+                leading: const Icon(Icons.workspace_premium_outlined),
+                title: Text(
+                  ref.watch(premiumProvider).value ?? false
+                      ? 'Premium actif'
+                      : 'Version gratuite',
+                ),
+                subtitle: Text(
+                  ref.watch(premiumProvider).value ?? false
+                      ? 'Articles illimités'
+                      : '$plafondArticlesGratuits articles actifs maximum',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/abonnement'),
               ),
             ),
             const SizedBox(height: AppTokens.espaceM),

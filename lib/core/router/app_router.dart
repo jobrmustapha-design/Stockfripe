@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/abonnement/presentation/paywall_page.dart';
 import '../../features/calcul/presentation/calcul_page.dart';
 import '../../features/dashboard/presentation/dashboard_page.dart';
 import '../../features/reglages/presentation/reglages_page.dart';
@@ -16,6 +17,11 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/',
     routes: [
+      GoRoute(
+        path: '/abonnement',
+        name: 'abonnement',
+        builder: (context, state) => const PaywallPage(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             CoquilleNavigation(shell: navigationShell),
