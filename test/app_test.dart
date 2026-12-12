@@ -9,9 +9,9 @@ void main() {
       await tester.pumpWidget(const ProviderScope(child: StockFripeApp()));
       await tester.pumpAndSettle();
 
-      // L'accueil affiche l'écran Calcul rapide.
+      // L'accueil affiche l'écran Calcul rapide (étape 2 livrée).
       expect(find.text('Calcul rapide'), findsWidgets);
-      expect(find.text('Arrive à l’étape 2'), findsOneWidget);
+      expect(find.text('Prix d’achat'), findsOneWidget);
 
       // Chaque onglet affiche son écran.
       final onglets = <String, String>{
