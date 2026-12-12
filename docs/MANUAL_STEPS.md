@@ -8,7 +8,7 @@ pas à pas. Les sections sont dans l'ordre où elles deviennent nécessaires.
 ### 1.1 Créer le dépôt public vide
 
 1. Ouvrir https://github.com/new (connecté au compte `jobrmustapha-design`).
-2. **Repository name** : `stockfripe`.
+2. **Repository name** : `Stockfripe` (nom réellement créé).
 3. Visibilité : **Public**.
 4. Ne cocher **ni** « Add a README », **ni** « Add .gitignore », **ni**
    « Choose a license » (le dépôt doit être vide pour le premier envoi).
@@ -16,7 +16,7 @@ pas à pas. Les sections sont dans l'ordre où elles deviennent nécessaires.
 
 ### 1.2 Ajouter la clé de déploiement (accès en écriture limité à ce dépôt)
 
-1. Ouvrir https://github.com/jobrmustapha-design/stockfripe/settings/keys/new
+1. Ouvrir https://github.com/jobrmustapha-design/Stockfripe/settings/keys/new
 2. **Title** : `stockfripe-deploy`.
 3. **Key** : coller la clé publique fournie dans la conversation WhatsApp
    (une seule ligne commençant par `ssh-ed25519`).
@@ -29,10 +29,10 @@ Settings → Deploy keys.
 
 ### 1.3 Activer GitHub Pages
 
-1. Ouvrir https://github.com/jobrmustapha-design/stockfripe/settings/pages
+1. Ouvrir https://github.com/jobrmustapha-design/Stockfripe/settings/pages
 2. Sous **Build and deployment** → **Source** : choisir **GitHub Actions**.
 3. C'est tout : le site se déploiera automatiquement au premier push sur
-   `main`, à l'adresse https://jobrmustapha-design.github.io/stockfripe/
+   `main`, à l'adresse https://jobrmustapha-design.github.io/Stockfripe/
 
 ## 2. Comptes développeur (étape 7, avant soumission)
 
