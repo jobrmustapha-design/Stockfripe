@@ -7,8 +7,11 @@ sont marquées **[à valider]**.
 
 ### D1. Nom de l'application : « StockFripe » (provisoire) **[à valider]**
 
-Trois propositions sans marque protégée, vérifiées libres par recherche web
-le 12/12/2026 :
+Trois propositions sans marque protégée, pour lesquelles une recherche web
+simple (12/12/2026) n'a trouvé aucune collision évidente. **Attention : ce
+n'est pas une recherche d'antériorité de marque** (INPI/EUIPO) ni une
+vérification de disponibilité sur l'App Store / Google Play — à prévoir
+avant le dépôt du nom (étape 7).
 
 1. **StockFripe** (recommandé) : « fripe » évoque la seconde main, « stock »
    la fonction principale. Aucune collision trouvée.

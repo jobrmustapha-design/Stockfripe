@@ -52,6 +52,26 @@ void main() {
       );
     });
 
+    test('contraste icône active / pastille ≥ 4,5 en mode clair', () {
+      final theme = AppTheme.clair();
+      final nav = theme.navigationBarTheme;
+      final icone = nav.iconTheme!.resolve({WidgetState.selected})!;
+      expect(
+        contraste(icone.color!, nav.indicatorColor!),
+        greaterThanOrEqualTo(4.5),
+      );
+    });
+
+    test('contraste icône active / pastille ≥ 4,5 en mode sombre', () {
+      final theme = AppTheme.sombre();
+      final nav = theme.navigationBarTheme;
+      final icone = nav.iconTheme!.resolve({WidgetState.selected})!;
+      expect(
+        contraste(icone.color!, nav.indicatorColor!),
+        greaterThanOrEqualTo(4.5),
+      );
+    });
+
     test('les deux thèmes sont cohérents avec leur luminosité', () {
       expect(AppTheme.clair().brightness, Brightness.light);
       expect(AppTheme.sombre().brightness, Brightness.dark);

@@ -36,6 +36,14 @@ abstract final class AppTokens {
   /// Couleur « encre » posée sur le vert de marque en mode sombre.
   static const Color encreSurMarqueSombre = Color(0xFF06201B);
 
+  /// Pastille de l'onglet actif en mode clair (contraste ≥ 4,5 avec
+  /// [vertMarque]).
+  static const Color pastilleOngletActifClair = Color(0xFFE2F3EF);
+
+  /// Pastille de l'onglet actif en mode sombre (contraste ≥ 4,5 avec
+  /// [vertMarqueClair]).
+  static const Color pastilleOngletActifSombre = Color(0xFF123B34);
+
   // ------------------------------------------------------------------
   // Espacements (multiples de 4)
   // ------------------------------------------------------------------
