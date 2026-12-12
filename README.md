@@ -10,7 +10,7 @@ France (Vinted, Leboncoin, Vestiaire Collective…). Application indépendante,
 non affiliée à ces plateformes. Interface 100 % en français, données stockées
 uniquement sur l'appareil, sans compte utilisateur ni serveur.
 
-## Fonctionnalités prévues
+## Fonctionnalités
 
 1. **Calcul rapide** : marge nette, marge en % et retour sur investissement
    en quelques secondes, frais par plateforme modifiables.
@@ -21,7 +21,11 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
 4. **Tableau de bord** : bénéfices, chiffre d'affaires, meilleures
    catégories, délai moyen de vente, valeur du stock.
 5. **Réglages et abonnement** : frais par plateforme, export CSV, thème,
-   abonnement (gratuit jusqu'à 20 articles en stock).
+   abonnement (gratuit jusqu'à 20 articles actifs, paywall au-delà avec
+   faux fournisseur en attendant RevenueCat).
+
+Les 8 étapes du plan sont livrées : voir [docs/STATUS.md](docs/STATUS.md)
+et les textes stores dans [docs/STORES.md](docs/STORES.md).
 
 ## Stack technique
 

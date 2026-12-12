@@ -148,3 +148,13 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   liens CGU/confidentialité (pages hébergées, étape 7).
 - `purchases_flutter` n'est PAS encore une dépendance : inutile tant que le
   compte RevenueCat n'existe pas (action humaine, voir MANUAL_STEPS).
+
+### D16. Relecture finale (étape 8)
+
+- Noms affichés corrigés partout (Android `android:label`, iOS
+  `CFBundleDisplayName/CFBundleName`, titre et manifest web) : le modèle
+  Flutter laissait « stockfripe » en minuscules et « A new Flutter
+  project. » en description.
+- `image_picker` retiré : la photo était repoussée (D12), garder le plugin
+  inutilisé aurait exigé des textes de justification photo à la révision
+  App Store pour rien.
