@@ -209,3 +209,30 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   (jamais d'écrasement), plafond gratuit respecté. Export livre des
   recettes via le partage existant.
 - Version 1.2.0+3. Logique pure testée dans `test/features/pro/`.
+
+### D19. V2 terrain : photos, lots, mode brocante (étape 11, 2026-12-12)
+
+- Photos : `image_picker` réintroduit (retiré à l'étape 8 faute
+  d'usage). Compression à la sélection (maxWidth 1200, qualité 70).
+  Stockage 100 % local, sans migration (`photoPath` existait) :
+  mobile = copie dans le dossier documents (`photos/`), chemin en
+  base, fichier nettoyé au remplacement/suppression ; web = data
+  URL base64 en base Drift. Imports conditionnels
+  (stub/io/web) pour ne jamais importer `dart:io` sur le web.
+  Permissions iOS déclarées en français ; Android passe par le
+  sélecteur photo système (aucune permission large).
+- Lots : répartition du prix total au centime par la méthode des
+  plus grands restes (somme exacte), égalitaire ou proportionnelle
+  au prix de vente visé (repli égalitaire sans prix visé). Sans
+  migration Drift (pas de codegen dans cette étape) :
+  l'appartenance au lot est codée dans `lieuAchat` sous la forme
+  « Lot : <nom> — <lieu> », ce qui rend les lots cherchables dans
+  Stock et regroupables au Bilan. Limite assumée : renommer un lot
+  = modifier le lieu de ses articles ; un vrai champ lot viendra
+  avec une migration ultérieure si le besoin se confirme.
+- Mode brocante : session (budget, lieu, achats) persistée en
+  shared_preferences (JSON), reprise ou clôture au retour ; chaque
+  achat part immédiatement dans le stock avec le lieu de session.
+  Plafond gratuit vérifié à chaque ajout, session conservée si
+  blocage. Aucune automatisation contraire aux CGU des plateformes.
+- Version 1.3.0+4. Logique pure testée dans `test/features/v2/`.

@@ -9,6 +9,7 @@ import '../../calcul/domain/calcul_marge.dart';
 import '../../calcul/domain/prix_plancher.dart';
 import '../../reglages/application/preferences_pro_provider.dart';
 import '../../stock/application/stock_providers.dart';
+import '../../stock/domain/lots.dart';
 import '../application/stats_providers.dart';
 import '../domain/bilan_pro.dart';
 import 'graphique_benefices.dart';
@@ -159,6 +160,8 @@ class DashboardPage extends ConsumerWidget {
                   },
                 ),
               ),
+              const SizedBox(height: AppTokens.espaceL),
+              _SectionLots(lots: resumerLots(articles, ventes)),
               const SizedBox(height: AppTokens.espaceL),
               Text(
                 'Meilleures catégories',
@@ -546,6 +549,71 @@ class _SectionDormant extends StatelessWidget {
                   ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// Suivi des lots d'achat (étape 11) : coût, ventes, bénéfice réalisé
+/// et marge potentielle restante, lot par lot.
+class _SectionLots extends StatelessWidget {
+  const _SectionLots({required this.lots});
+
+  final List<ResumeLot> lots;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Lots d’achat', style: theme.textTheme.titleSmall),
+        const SizedBox(height: AppTokens.espaceS),
+        if (lots.isEmpty)
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(AppTokens.espaceM),
+              child: Text(
+                'Aucun lot pour le moment : créez-en un depuis '
+                'Stock → « Acheter un lot ».',
+              ),
+            ),
+          )
+        else
+          for (final lot in lots)
+            Card(
+              key: Key('lot_${lot.nom}'),
+              child: Padding(
+                padding: const EdgeInsets.all(AppTokens.espaceM),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(lot.nom, style: theme.textTheme.bodyLarge),
+                    const SizedBox(height: AppTokens.espaceXs),
+                    Text(
+                      '${lot.nombreVendus}/${lot.nombreArticles} vendu(s) · '
+                      '${lot.nombreRestants} restant(s) · '
+                      'coût ${_formatEuros.format(lot.coutTotal)}',
+                    ),
+                    Text(
+                      'CA réalisé '
+                      '${_formatEuros.format(lot.chiffreAffairesRealise)} · '
+                      'bénéfice ${_formatEuros.format(lot.beneficeRealise)} · '
+                      'marge potentielle restante '
+                      '${_formatEuros.format(lot.margePotentielleRestante)}',
+                    ),
+                    if (lot.rentabilise)
+                      Text(
+                        'Lot rentabilisé ✓',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: AppTokens.vertSucces,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
       ],
     );
   }

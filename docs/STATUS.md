@@ -1,6 +1,36 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 10, enrichissements V1, version 1.2.0+3).
+Dernière mise à jour : 12 décembre 2026 (étape 11, V2 terrain, version 1.3.0+4).
+
+## Étape 11 — V2 : photos, lots, mode brocante : TERMINÉE (en attente de push)
+
+Fait :
+
+- [x] Photos d'articles : `image_picker` réintroduit, galerie +
+      appareil photo, compression (1200 px, qualité 70), aperçu dans
+      le formulaire, vignettes dans Stock, repli logo si illisible.
+      Stockage local : fichier dans les documents de l'app sur
+      mobile (nettoyage au remplacement/suppression), data URL
+      base64 en base sur le web (imports conditionnels, aucun
+      `dart:io` sur le web). Textes de permission iOS en français ;
+      Android via le sélecteur photo système, sans permission large.
+- [x] Lots d'achat : « Acheter un lot » depuis Stock, répartition du
+      prix total au centime (égalitaire ou proportionnelle au prix
+      visé, somme exacte), aperçu des coûts, création en une fois,
+      plafond gratuit respecté avec rapport (création partielle ou
+      Premium). Suivi par lot au Bilan (vendus/restants, coût, CA,
+      bénéfice, marge potentielle, rentabilisé). Sans migration :
+      regroupement via `lieuAchat` « Lot : <nom> ».
+- [x] Mode brocante (`/brocante`, depuis Stock et Calcul) : session
+      budget + lieu, saisie rapide (nom, achat, revente estimée,
+      catégorie), marge potentielle instantanée, ajout au stock en
+      1 tap, compteurs en direct (dépensé, budget restant, alerte
+      dépassement), liste des achats, résumé de fin. Session
+      persistée (shared_preferences), reprise après redémarrage.
+- [x] Tests unitaires V2 : classification photo/data URL,
+      répartition de lot, suivi de lot, session brocante
+      (`test/features/v2/`). Version 1.3.0+4.
+
 
 ## Étape 10 — Enrichissements V1 (concurrents FR) : TERMINÉE (en attente de push)
 

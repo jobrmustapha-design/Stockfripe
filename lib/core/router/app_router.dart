@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/abonnement/presentation/paywall_page.dart';
+import '../../features/brocante/presentation/brocante_page.dart';
 import '../../features/calcul/presentation/calcul_page.dart';
 import '../../features/dashboard/presentation/dashboard_page.dart';
 import '../../features/reglages/presentation/reglages_page.dart';
 import '../../features/stock/presentation/article_form_page.dart';
+import '../../features/stock/presentation/lot_form_page.dart';
 import '../../features/stock/presentation/stock_page.dart';
 import '../../features/ventes/presentation/ventes_page.dart';
 import 'coquille_navigation.dart';
@@ -17,6 +19,11 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/',
     routes: [
+      GoRoute(
+        path: '/brocante',
+        name: 'brocante',
+        builder: (context, state) => const BrocantePage(),
+      ),
       GoRoute(
         path: '/abonnement',
         name: 'abonnement',
@@ -48,6 +55,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) => ArticleFormPage(
                       prefill: state.uri.queryParameters,
                     ),
+                  ),
+                  GoRoute(
+                    path: 'lot',
+                    name: 'stock-lot',
+                    builder: (context, state) => const LotFormPage(),
                   ),
                   GoRoute(
                     path: ':id/modifier',

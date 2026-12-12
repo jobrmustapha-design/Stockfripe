@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -221,6 +222,13 @@ class _CalculPageState extends ConsumerState<CalculPage> {
               },
               icon: const Icon(Icons.add),
               label: const Text('Ajouter au stock'),
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            OutlinedButton.icon(
+              key: const Key('bouton_brocante_calcul'),
+              onPressed: () => context.go('/brocante'),
+              icon: const Icon(Icons.storefront_outlined),
+              label: const Text('Mode brocante'),
             ),
           ],
         ),

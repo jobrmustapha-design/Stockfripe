@@ -30,7 +30,14 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
    bilan par plateforme, import CSV d'articles et export « livre des
    recettes ». Estimations indicatives, pas un conseil fiscal.
 
-Les étapes sont livrées jusqu'à l'étape 10 : voir
+7. **V2 terrain (étape 11)** : photos d'articles (galerie/appareil
+   photo, vignettes dans le stock, 100 % locales), achat en lot avec
+   répartition du prix (égalitaire ou proportionnelle) et suivi de
+   rentabilité par lot au Bilan, mode brocante (session avec budget,
+   saisie ultra-rapide, marge potentielle en direct, session reprise
+   après redémarrage).
+
+Les étapes sont livrées jusqu'à l'étape 11 : voir
 [docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
 [docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).

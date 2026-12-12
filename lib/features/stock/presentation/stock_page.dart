@@ -10,7 +10,9 @@ import '../../../core/widgets/logo_marque.dart';
 import '../../abonnement/application/gating.dart';
 import '../../calcul/domain/calcul_marge.dart';
 import '../../dashboard/domain/bilan_pro.dart';
+import '../application/photo_stockage.dart';
 import '../application/stock_providers.dart';
+import 'photo_article_widget.dart';
 
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 final _formatDate = DateFormat('dd/MM/yyyy', 'fr_FR');
@@ -124,6 +126,33 @@ class StockPage extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppTokens.espaceS),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.espaceM,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('bouton_lot'),
+                      onPressed: () => context.go('/stock/lot'),
+                      icon: const Icon(Icons.inventory_2_outlined),
+                      label: const Text('Acheter un lot'),
+                    ),
+                  ),
+                  const SizedBox(width: AppTokens.espaceS),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('bouton_brocante'),
+                      onPressed: () => context.go('/brocante'),
+                      icon: const Icon(Icons.storefront_outlined),
+                      label: const Text('Mode brocante'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceS),
             Expanded(
               child: articles.when(
                 loading: () =>
@@ -212,11 +241,7 @@ class _CarteArticle extends ConsumerWidget {
       ),
       child: ListTile(
         key: Key('article_${article.id}'),
-        leading: CircleAvatar(
-          child: Text(
-            article.nom.isEmpty ? '?' : article.nom.characters.first,
-          ),
-        ),
+        leading: PhotoArticle(photoPath: article.photoPath, taille: 52),
         title: Text(article.nom),
         subtitle: Text(
           '${article.categorie} · acheté ${_formatDate.format(article.dateAchat)}'
@@ -304,6 +329,7 @@ class _CarteArticle extends ConsumerWidget {
     );
     if (confirme ?? false) {
       await ref.read(baseDeDonneesProvider).supprimerArticle(article.id);
+      await supprimerPhotoArticle(article.photoPath);
     }
   }
 
