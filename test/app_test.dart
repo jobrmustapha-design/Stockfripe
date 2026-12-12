@@ -29,7 +29,7 @@ void main() {
       final onglets = <String, String>{
         'Stock': 'Aucun article',
         'Ventes': 'Aucune vente',
-        'Bilan': 'Arrive à l’étape 4',
+        'Bilan': 'Bénéfice du mois',
         'Réglages': 'Arrive à l’étape 5',
       };
       for (final entree in onglets.entries) {
