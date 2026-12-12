@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../abonnement/application/gating.dart';
 import '../application/profils_frais_provider.dart';
 import '../domain/calcul_marge.dart';
 
@@ -180,9 +180,13 @@ class _CalculPageState extends ConsumerState<CalculPage> {
                     'autres': _autresFrais.text,
                   'plateforme': profil.plateforme,
                 };
-                context.go(
-                  Uri(path: '/stock/nouveau', queryParameters: params)
-                      .toString(),
+                allerAjouterArticle(
+                  context,
+                  ref,
+                  cible: Uri(
+                    path: '/stock/nouveau',
+                    queryParameters: params,
+                  ).toString(),
                 );
               },
               icon: const Icon(Icons.add),

@@ -130,3 +130,21 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   paramètre d'URL ?theme= reste prioritaire pour les captures.
 - « Application indépendante, non affiliée » affiché dans À propos
   (conformité marques) ; les liens Confidentialité/CGU arrivent à l'étape 7.
+
+### D15. Abonnement derrière une interface, faux fournisseur (étape 6)
+
+- `ServiceAbonnement` est la seule porte : produits, prix, achat,
+  restauration. Les prix ne sont JAMAIS codés dans l'interface — ils
+  viennent du fournisseur (aujourd'hui `FauxServiceAbonnement`, demain
+  RevenueCat sans toucher aux écrans : bascule unique dans
+  `serviceAbonnementProvider`).
+- Le faux fournisseur persiste l'état dans shared_preferences, ce qui
+  simule fidèlement achat + restauration.
+- Plafond gratuit : 20 articles ACTIFS (en stock + en vente) ; les articles
+  vendus ne comptent pas. Le blocage se fait à l'ouverture du formulaire
+  (boutons « Ajouter au stock » et « + Article » mènent au paywall).
+- Paywall conforme App Store : prix et durée lus du fournisseur, essai
+  affiché, renouvellement automatique explicite, « Restaurer mes achats »,
+  liens CGU/confidentialité (pages hébergées, étape 7).
+- `purchases_flutter` n'est PAS encore une dépendance : inutile tant que le
+  compte RevenueCat n'existe pas (action humaine, voir MANUAL_STEPS).

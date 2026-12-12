@@ -1,6 +1,19 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 5).
+Dernière mise à jour : 12 décembre 2026 (étape 6).
+
+## Étape 6 — Abonnement et paywall : TERMINÉE (faux fournisseur)
+
+Fait :
+
+- [x] Interface `ServiceAbonnement` (produits, prix, achat, restauration).
+- [x] `FauxServiceAbonnement` : 2 produits simulés, état persisté.
+- [x] Paywall : prix lus du fournisseur, essai, renouvellement auto,
+      « Restaurer mes achats », liens CGU/confidentialité.
+- [x] Plafond gratuit de 20 articles actifs, paywall au-delà.
+- [x] Statut d'abonnement dans Réglages.
+- [x] 5 nouveaux tests (47 au total).
+- [ ] RevenueCat réel : nécessite le compte (voir MANUAL_STEPS §3).
 
 ## Étape 5 — Réglages, export CSV, thème : TERMINÉE
 
@@ -89,5 +102,5 @@ sur le dépôt (résolu le 12/12 par activation, sans changer aucun réglage).
 
 ## Prochaine étape
 
-Étape 6 : abonnement et paywall avec faux fournisseur (interface
-d'abstraction prête pour RevenueCat), plafond gratuit de 20 articles.
+Étape 7 : préparation des stores (textes FR, pages Confidentialité/CGU
+hébergées sur Pages, checklist de publication).
