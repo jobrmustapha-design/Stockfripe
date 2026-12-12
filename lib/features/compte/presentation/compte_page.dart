@@ -12,7 +12,10 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../abonnement/application/abonnement_providers.dart';
 import '../../abonnement/domain/abonnement.dart';
+import '../../calcul/domain/calcul_marge.dart' show parseMontant;
 import '../../dashboard/application/stats_providers.dart';
+import '../../promotions/application/promotions_providers.dart';
+import '../../promotions/domain/objectifs_boutique.dart';
 import '../../depenses/application/depenses_boutique_provider.dart';
 import '../../depenses/application/depenses_provider.dart';
 import '../../reglages/application/preferences_pro_provider.dart';
@@ -30,7 +33,7 @@ import '../domain/sauvegarde_auto.dart';
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 
 /// Version affichée dans Mon compte (alignée sur pubspec.yaml).
-const versionApplication = '2.8.0';
+const versionApplication = '2.9.0';
 
 /// Écran « Mon compte » (étape 12, V3) : profil 100 % local.
 ///
@@ -244,6 +247,20 @@ class ComptePage extends ConsumerWidget {
                         style: theme.textTheme.titleSmall,
                       ),
                     ),
+                    if (stat.boutiqueId != null)
+                      _ObjectifBoutiqueLigne(
+                        stat: stat,
+                        progression: progressionObjectifBoutique(
+                          objectifs: ref.watch(objectifsBoutiqueProvider),
+                          boutiqueId: stat.boutiqueId!,
+                          ventes: ventes,
+                          mapping: ref.watch(articlesBoutiqueProvider),
+                          boutiques: boutiques,
+                          maintenant: maintenant,
+                        ),
+                        onModifier: () =>
+                            _modifierObjectifBoutique(context, ref, stat),
+                      ),
                     const Divider(height: 1),
                   ],
                 ],
@@ -372,6 +389,17 @@ class ComptePage extends ConsumerWidget {
                     ),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.go('/contacts'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    key: const Key('compte_soldes'),
+                    leading: const Icon(Icons.local_offer_outlined),
+                    title: const Text('Soldes'),
+                    subtitle: const Text(
+                      'Campagnes de remise sur une sélection d’articles',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go('/soldes'),
                   ),
                 ],
               ),
@@ -566,6 +594,53 @@ class ComptePage extends ConsumerWidget {
 
   /// Crée (boutique null) ou modifie un profil boutique : nom,
   /// ville optionnelle et couleur de badge.
+  /// Objectif mensuel d'une boutique (V17) : montant en €, vide
+  /// ou 0 = retirer l'objectif.
+  Future<void> _modifierObjectifBoutique(
+    BuildContext context,
+    WidgetRef ref,
+    StatsBoutique stat,
+  ) async {
+    final actuel = ref.read(objectifsBoutiqueProvider)[stat.boutiqueId];
+    final controleur = TextEditingController(
+      text: actuel == null
+          ? ''
+          : actuel.toStringAsFixed(2).replaceAll('.', ','),
+    );
+    final confirme = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Objectif mensuel — ${stat.nom}'),
+        content: TextField(
+          key: const Key('champ_objectif_boutique'),
+          controller: controleur,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(
+            labelText: 'Bénéfice visé par mois',
+            suffixText: '€',
+            helperText: 'Vide ou 0 : aucun objectif pour cette boutique.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            key: const Key('confirmer_objectif_boutique'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Enregistrer'),
+          ),
+        ],
+      ),
+    );
+    if ((confirme ?? false) && stat.boutiqueId != null) {
+      await ref
+          .read(objectifsBoutiqueProvider.notifier)
+          .definir(stat.boutiqueId!, parseMontant(controleur.text) ?? 0);
+    }
+  }
+
   Future<void> _modifierBoutique(
     BuildContext context,
     WidgetRef ref,
@@ -1014,5 +1089,80 @@ class ComptePage extends ConsumerWidget {
         const SnackBar(content: Text('Toutes vos données ont été effacées.')),
       );
     }
+  }
+}
+
+/// Ligne objectif mensuel d'une boutique (V17) : jauge de
+/// progression du bénéfice du mois, ou invitation à définir un
+/// objectif. Le crayon rouvre le dialogue d'édition.
+class _ObjectifBoutiqueLigne extends StatelessWidget {
+  const _ObjectifBoutiqueLigne({
+    required this.stat,
+    required this.progression,
+    required this.onModifier,
+  });
+
+  final StatsBoutique stat;
+  final ProgressionObjectifBoutique? progression;
+  final VoidCallback onModifier;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final progression = this.progression;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppTokens.espaceM,
+        0,
+        AppTokens.espaceS,
+        AppTokens.espaceS,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: progression == null
+                ? Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: Key('objectif_boutique_modifier_${stat.boutiqueId}'),
+                      onPressed: onModifier,
+                      icon: const Icon(Icons.flag_outlined, size: 18),
+                      label: const Text('Définir un objectif mensuel'),
+                    ),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Objectif du mois : '
+                        '${_formatEuros.format(progression.realise)} / '
+                        '${_formatEuros.format(progression.objectif)} '
+                        '(${progression.pourcentage} %'
+                        '${progression.atteint ? ', atteint' : ''})',
+                        key: Key('objectif_boutique_${stat.boutiqueId}'),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: AppTokens.espaceXs),
+                      LinearProgressIndicator(
+                        key: Key('objectif_boutique_jauge_${stat.boutiqueId}'),
+                        value: progression.ratio,
+                        minHeight: 8,
+                        borderRadius: BorderRadius.circular(AppTokens.rayonS),
+                      ),
+                    ],
+                  ),
+          ),
+          if (progression != null)
+            IconButton(
+              key: Key('objectif_boutique_modifier_${stat.boutiqueId}'),
+              icon: const Icon(Icons.edit_outlined, size: 20),
+              tooltip: 'Modifier l’objectif mensuel',
+              onPressed: onModifier,
+            ),
+        ],
+      ),
+    );
   }
 }

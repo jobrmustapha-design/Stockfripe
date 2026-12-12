@@ -281,6 +281,19 @@ class ReglagesPage extends ConsumerWidget {
             const SizedBox(height: AppTokens.espaceS),
             Card(
               child: ListTile(
+                key: const Key('tuile_soldes'),
+                leading: const Icon(Icons.local_offer_outlined),
+                title: const Text('Soldes'),
+                subtitle: const Text(
+                  'Campagnes de remise sur une sélection d’articles',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/soldes'),
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              child: ListTile(
                 key: const Key('tuile_activite'),
                 leading: const Icon(Icons.history_outlined),
                 title: const Text('Journal d’activité'),
@@ -867,8 +880,8 @@ class _ChampReglageState extends State<_ChampReglage> {
   }
 }
 
-/// Choix de la nuance de bleu (étape 16, V7) : 4 pastilles
-/// sélectionnables, aperçu immédiat dans tout le thème.
+/// Choix de la nuance de bleu (étape 16, V7 ; 8 pastilles depuis
+/// la V17) : sélectionnables, aperçu immédiat dans tout le thème.
 class _SectionCouleurAccent extends ConsumerWidget {
   const _SectionCouleurAccent();
 
@@ -880,10 +893,13 @@ class _SectionCouleurAccent extends ConsumerWidget {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppTokens.espaceM),
-        child: Row(
+        child: Wrap(
+          spacing: AppTokens.espaceS,
+          runSpacing: AppTokens.espaceS,
           children: [
             for (final nuance in NuanceBleue.values)
-              Expanded(
+              SizedBox(
+                width: 72,
                 child: InkWell(
                   key: Key('choix_accent_${nuance.name}'),
                   borderRadius: BorderRadius.circular(AppTokens.rayonM),

@@ -74,6 +74,12 @@ class ActionsRapides extends ConsumerWidget {
             },
           ),
           (
+            cle: const Key('action_rapide_soldes'),
+            icone: Icons.local_offer_outlined,
+            libelle: 'Soldes',
+            onTap: () => context.go('/soldes'),
+          ),
+          (
             cle: const Key('action_rapide_inventaire'),
             icone: Icons.fact_check_outlined,
             libelle: 'Inventaire',

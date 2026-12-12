@@ -1,7 +1,42 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 26, V16
-clients & fournisseurs, version 2.8.0+19).
+Dernière mise à jour : 12 décembre 2026 (étape 27, V17
+promotions & objectifs, version 2.9.0+20).
+
+## Étape 27 — V17 : promotions & objectifs : TERMINÉE
+
+Fait :
+
+- [x] Campagnes soldes (`/soldes`, tuiles Réglages et Mon compte,
+      action rapide Calcul, création depuis la sélection du
+      stock avec articles pré-cochés) : nom, remise 1–90 %,
+      dates début/fin au jour près (bornes incluses), sélection
+      d'articles actifs, listes en cours / à venir / terminées,
+      suppression confirmée. Badge -X %, prix promo et prix visé
+      barré sur les cartes du stock ; annonce générée au prix
+      promo avec mention « Soldes -X % jusqu'au JJ/MM/AAAA (au
+      lieu de Y €) » et hashtag #soldes. Le prix visé n'est
+      jamais modifié : la fin de campagne retire le badge
+      automatiquement. Chevauchement : une seule campagne active
+      par article, la plus récemment créée gagne. SharedPreferences,
+      sauvegarde complète incluse (format v2 inchangé).
+- [x] Objectifs mensuels par boutique : bénéfice visé optionnel
+      par profil (dialogue depuis les stats par boutique de Mon
+      compte, vide/0 = retirer), jauge de progression sur le
+      bénéfice du mois courant des articles rattachés vendus,
+      pourcentage et mention « atteint ». Sauvegarde incluse.
+- [x] Accents étendus : 8 nuances de bleu (royal, cyan, nuit,
+      indigo + turquoise, azur, pervenche, violet bleuté),
+      pastilles en grille dans Réglages, contrastes AA ≥ 4,5
+      vérifiés par tests en clair et sombre, persistance
+      compatible (anciens noms inchangés).
+- [x] Finitions UX : « Tout cocher / Tout décocher » dans la
+      sélection du stock (articles visibles seulement), bouton
+      « Campagne soldes… » depuis la sélection, sélecteur
+      acheteur optionnel dans le dialogue « Marquer vendu »
+      (liaison interne, prix promo pré-rempli en campagne active).
+- [x] Logique pure testée (`test/features/v17/`).
+      Version 2.9.0+20.
 
 ## Étape 26 — V16 : clients & fournisseurs : TERMINÉE
 

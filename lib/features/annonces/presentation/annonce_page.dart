@@ -8,6 +8,8 @@ import '../../../core/data/database.dart';
 import '../../../core/data/providers.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../plateformes/application/plateformes_provider.dart';
+import '../../promotions/application/promotions_providers.dart';
+import '../../promotions/domain/campagnes_soldes.dart';
 import '../../plateformes/presentation/badge_plateforme.dart';
 import '../../stock/domain/code_inventaire.dart';
 import '../../stock/presentation/photo_article_widget.dart';
@@ -86,6 +88,15 @@ class _AnnoncePageState extends ConsumerState<AnnoncePage> {
     final plateforme =
         _plateforme ??
         (actives.isNotEmpty ? actives.first.nom : 'Autre / en main propre');
+    // Campagne soldes active (V17) : l'annonce affiche le prix
+    // promo avec la mention soldes et la date de fin.
+    final campagne = article.prixVenteVise == null
+        ? null
+        : campagnePourArticle(
+            ref.watch(campagnesSoldesProvider),
+            article.id,
+            DateTime.now(),
+          );
     final annonce = genererAnnonce(
       nom: article.nom,
       categorie: article.categorie,
@@ -95,6 +106,12 @@ class _AnnoncePageState extends ConsumerState<AnnoncePage> {
       prixVise: article.prixVenteVise,
       envoiPossible: _envoiPossible,
       remiseMainPropre: _mainPropre,
+      prixPromo: campagne == null
+          ? null
+          : prixPromo(article.prixVenteVise!, campagne.pourcentage),
+      pourcentagePromo: campagne?.pourcentage,
+      nomCampagne: campagne?.nom,
+      dateFinPromo: campagne?.dateFin,
     );
 
     return Scaffold(
@@ -128,6 +145,18 @@ class _AnnoncePageState extends ConsumerState<AnnoncePage> {
                 ),
               ],
             ),
+            if (campagne != null) ...[
+              const SizedBox(height: AppTokens.espaceM),
+              Chip(
+                key: const Key('annonce_promo'),
+                avatar: const Icon(Icons.local_offer_outlined, size: 18),
+                label: Text(
+                  'Soldes « ${campagne.nom} » : '
+                  '-${campagne.pourcentage} % appliqués au prix '
+                  'de l’annonce',
+                ),
+              ),
+            ],
             const SizedBox(height: AppTokens.espaceL),
             SelecteurPlateforme(
               key: const Key('annonce_plateforme'),

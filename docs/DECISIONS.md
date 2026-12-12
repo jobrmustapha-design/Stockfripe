@@ -653,3 +653,37 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   par boutique de Mon compte. Carnet, liaisons et mapping dépenses
   ajoutés à la liste blanche de la sauvegarde complète v2 (format
   inchangé, anciennes sauvegardes toujours restaurables).
+
+### D35. Promotions & objectifs, accents étendus (2026-12-12)
+
+- Campagnes soldes : remise en % sur une sélection d'articles
+  actifs, fenêtre de dates au jour près (bornes incluses),
+  SharedPreferences JSON sans migration Drift. Choix central : le
+  prix promo est calculé à l'affichage (cartes stock, annonce
+  générée, prix pré-rempli de « Marquer vendu »), le prix visé
+  n'est jamais modifié — la fin de campagne retire donc le badge
+  automatiquement, sans tâche de nettoyage ni risque d'écraser un
+  prix. Chevauchements : un article peut être dans plusieurs
+  campagnes, une seule s'applique, la plus récemment créée parmi
+  les actives (« dernière gagne », documenté dans l'écran).
+  Remise bornée 1–90 %. L'annonce promo est honnête : prix promo,
+  pourcentage, date de fin et prix d'origine affichés, hashtag
+  #soldes ; hors campagne, le texte généré est inchangé.
+- Objectifs par boutique : mapping SharedPreferences
+  boutiqueId -> objectif mensuel €, progression sur la marge
+  réelle des ventes du mois courant des articles rattachés.
+  Organisation/motivation, pas un cloisonnement comptable :
+  objectif mensuel global et bénéfice net réel inchangés ;
+  « Sans boutique » n'a pas d'objectif.
+- Accents : passage de 4 à 8 nuances, toujours famille bleue
+  (turquoise bleu-vert, azur, pervenche, violet bleuté), chaque
+  nuance vérifiée AA ≥ 4,5 par le test de contraste existant
+  (primaire/encre et icône/pastille, clair et sombre). Les noms
+  persistés historiques sont inchangés : aucune migration.
+- Finitions : « Tout cocher » bascule sur les seuls articles
+  visibles (même règle que les actions en lot V16) ; acheteur
+  optionnel dès le dialogue « Marquer vendu », liaison interne
+  comme depuis le reçu (jamais sur le reçu partagé). Campagnes
+  et objectifs ajoutés à la liste blanche de la sauvegarde
+  complète v2 (format inchangé, anciennes sauvegardes toujours
+  restaurables) et nettoyés par l'effacement total.

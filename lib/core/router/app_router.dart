@@ -34,6 +34,7 @@ import '../../features/partage/presentation/rapport_pdf_page.dart';
 import '../../features/stock/presentation/plan_baisses_page.dart';
 import '../../features/caisse/presentation/caisse_page.dart';
 import '../../features/contacts/presentation/contacts_page.dart';
+import '../../features/promotions/presentation/campagnes_page.dart';
 import 'coquille_navigation.dart';
 
 /// Routeur de l'application : une coquille à 5 onglets, un par écran
@@ -171,6 +172,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'contacts',
         pageBuilder: (context, state) =>
             _pageDouce(state, const ContactsPage()),
+      ),
+      GoRoute(
+        path: '/soldes',
+        name: 'soldes',
+        pageBuilder: (context, state) => _pageDouce(
+          state,
+          CampagnesPage(
+            articlesPreselectionnes: {
+              for (final brut
+                  in (state.uri.queryParameters['articles'] ?? '').split(','))
+                if (int.tryParse(brut.trim()) != null) int.parse(brut.trim()),
+            },
+          ),
+        ),
       ),
       GoRoute(
         path: '/compte',

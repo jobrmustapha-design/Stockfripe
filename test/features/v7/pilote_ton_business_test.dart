@@ -407,9 +407,9 @@ void main() {
       expect(NuanceBleue.depuisNom('indigo'), NuanceBleue.indigo);
     });
 
-    test('4 nuances, libellés distincts, défaut royal', () {
-      expect(NuanceBleue.values.length, 4);
-      expect(NuanceBleue.values.map((n) => n.libelle).toSet().length, 4);
+    test('8 nuances (V17), libellés distincts, défaut royal', () {
+      expect(NuanceBleue.values.length, 8);
+      expect(NuanceBleue.values.map((n) => n.libelle).toSet().length, 8);
       expect(NuanceBleue.values.first, NuanceBleue.royal);
     });
 

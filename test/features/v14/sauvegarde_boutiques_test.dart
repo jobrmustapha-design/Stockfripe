@@ -68,6 +68,8 @@ void main() {
           'ventes_acheteur_v1': '{"1":"contact_1"}',
           'articles_fournisseur_v1': '{"1":"contact_2"}',
           'depenses_boutique_v1': '{"1":"principale"}',
+          'campagnes_soldes_v1': '[]',
+          'objectifs_boutique_v1': '{"principale":500}',
           'cle_inconnue': 'ignorée à l’écriture',
         },
         maintenant: maintenant,

@@ -207,7 +207,29 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
     mapping dépenses inclus dans la sauvegarde complète (format v2
     inchangé).
 
-Les étapes sont livrées jusqu'à l'étape 26 : voir
+23. **V17 promotions & objectifs (étape 27)** : campagnes soldes
+    (`/soldes`, tuiles Réglages et Mon compte, action rapide,
+    création aussi depuis la sélection du stock) — remise en %
+    sur une sélection d'articles actifs pendant une fenêtre de
+    dates (bornes incluses), badge -X % et prix barré → promo sur
+    les cartes du stock, annonce générée au prix promo avec
+    mention soldes, dates et hashtag #soldes, listes en cours /
+    à venir / terminées, suppression confirmée. Le prix visé
+    n'est jamais modifié : la fin de campagne retire le badge
+    automatiquement ; un article dans plusieurs campagnes
+    actives suit la plus récemment créée. Objectifs mensuels par
+    boutique : bénéfice visé optionnel par profil, jauge de
+    progression du bénéfice du mois des articles rattachés dans
+    les stats par boutique de Mon compte. Accents étendus : 8
+    nuances de bleu (turquoise, azur, pervenche, violet bleuté
+    en plus), contrastes AA vérifiés par tests, anciennes
+    valeurs toujours lues. Finitions : « Tout cocher / Tout
+    décocher » dans la sélection du stock, acheteur optionnel
+    dans le dialogue « Marquer vendu » (prix promo pré-rempli en
+    campagne active). Campagnes et objectifs inclus dans la
+    sauvegarde complète (format v2 inchangé).
+
+Les étapes sont livrées jusqu'à l'étape 27 : voir
 [docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
 [docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).

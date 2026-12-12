@@ -13,6 +13,15 @@ Set<int> basculerSelection(Set<int> selection, int articleId) =>
     ? ({...selection}..remove(articleId))
     : {...selection, articleId};
 
+/// « Tout cocher » (V17) : coche tous les articles visibles ;
+/// si tout est déjà coché, décoche tout (bascule). Les articles
+/// masqués par un filtre ne sont jamais cochés.
+Set<int> toutCocherOuDecocher(Set<int> selection, List<Article> visibles) {
+  final ids = visibles.map((a) => a.id).toSet();
+  final dejaTout = ids.isNotEmpty && ids.every(selection.contains);
+  return dejaTout ? const {} : ids;
+}
+
 /// Ne garde que les articles encore visibles (filtres/recherche) :
 /// une sélection ne doit jamais agir sur un article masqué.
 Set<int> selectionVisible(Set<int> selection, List<Article> visibles) {

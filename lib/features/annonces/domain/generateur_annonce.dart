@@ -158,6 +158,11 @@ List<String> hashtagsAnnonce({required String nom, required String categorie}) {
 /// la remise en main propre. Le titre respecte la longueur maximale de
 /// la plateforme ; le ton change l'accroche et la formulation, jamais
 /// les faits (état, prix).
+///
+/// Campagne soldes active (V17) : [prixPromo] remplace le prix
+/// affiché, avec mention honnête « Soldes -X % jusqu'au JJ/MM/AAAA
+/// (au lieu de Y €) » et hashtag #soldes. Sans campagne, le texte
+/// est strictement celui d'avant.
 AnnonceGeneree genererAnnonce({
   required String nom,
   required String categorie,
@@ -167,15 +172,28 @@ AnnonceGeneree genererAnnonce({
   double? prixVise,
   bool envoiPossible = true,
   bool remiseMainPropre = false,
+  double? prixPromo,
+  int? pourcentagePromo,
+  String? nomCampagne,
+  DateTime? dateFinPromo,
 }) {
   final nomPropre = nom.trim().isEmpty ? 'Article' : nom.trim();
   final categoriePropre = categorie.trim().isEmpty
       ? 'Divers'
       : categorie.trim();
   final motsCles = motsClesPourCategorie(categoriePropre);
-  final prixTexte = prixVise == null
+  String formaterPrix(double prix) =>
+      '${prix.toStringAsFixed(2).replaceAll('.', ',')} €';
+  final enPromo = prixPromo != null && pourcentagePromo != null;
+  final prixAffiche = enPromo ? prixPromo : prixVise;
+  final prixTexte = prixAffiche == null ? null : formaterPrix(prixAffiche);
+  String deuxChiffres(int n) => n.toString().padLeft(2, '0');
+  final mentionPromo = !enPromo
       ? null
-      : '${prixVise.toStringAsFixed(2).replaceAll('.', ',')} €';
+      : '• Soldes${nomCampagne == null || nomCampagne.trim().isEmpty ? '' : ' « ${nomCampagne.trim()} »'} : '
+            '-$pourcentagePromo %'
+            '${dateFinPromo == null ? '' : ' jusqu’au ${deuxChiffres(dateFinPromo.day)}/${deuxChiffres(dateFinPromo.month)}/${dateFinPromo.year}'}'
+            '${prixVise == null ? '' : ' (au lieu de ${formaterPrix(prixVise)})'}.';
 
   final titreBrut = switch (ton) {
     TonAnnonce.simple => '$nomPropre – ${etat.libelle}',
@@ -197,7 +215,9 @@ AnnonceGeneree genererAnnonce({
     '',
     '• État : ${etat.mention}.',
     '• Catégorie : $categoriePropre.',
-    if (prixTexte != null) '• Prix : $prixTexte.',
+    if (prixTexte != null)
+      enPromo ? '• Prix promo : $prixTexte.' : '• Prix : $prixTexte.',
+    ?mentionPromo,
     if (envoiPossible) '• Envoi possible, colis préparé avec soin.',
     if (remiseMainPropre) '• Remise en main propre possible.',
     '',
@@ -215,9 +235,12 @@ AnnonceGeneree genererAnnonce({
     },
   ];
 
+  final hashtags = hashtagsAnnonce(nom: nomPropre, categorie: categoriePropre);
   return AnnonceGeneree(
     titre: titre,
     description: lignes.join('\n'),
-    hashtags: hashtagsAnnonce(nom: nomPropre, categorie: categoriePropre),
+    hashtags: enPromo && !hashtags.contains('soldes')
+        ? [...hashtags.take(7), 'soldes']
+        : hashtags,
   );
 }

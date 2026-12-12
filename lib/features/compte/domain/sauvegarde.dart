@@ -22,7 +22,8 @@ const versionSauvegarde = 2;
 /// plateformes personnalisées, réglages et lues de notifications,
 /// profils boutiques, rattachement des articles aux boutiques,
 /// rappels de repost planifiés (V15), carnet de contacts et ses
-/// liaisons acheteur/fournisseur, dépenses par boutique (V16).
+/// liaisons acheteur/fournisseur, dépenses par boutique (V16),
+/// campagnes soldes et objectifs par boutique (V17).
 /// Liste blanche : toute autre clé d'un fichier
 /// restauré est ignorée (jamais d'écriture arbitraire dans les prefs).
 /// `notifications_lues_v1` est stockée en liste côté prefs : elle est
@@ -44,6 +45,8 @@ const clesEtatLocalSauvegarde = <String>{
   'ventes_acheteur_v1',
   'articles_fournisseur_v1',
   'depenses_boutique_v1',
+  'campagnes_soldes_v1',
+  'objectifs_boutique_v1',
 };
 
 /// Contenu décodé et validé d'une sauvegarde.

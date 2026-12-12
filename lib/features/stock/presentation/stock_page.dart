@@ -14,7 +14,12 @@ import '../../calcul/domain/calcul_marge.dart';
 import '../../compte/application/articles_boutique_provider.dart';
 import '../../compte/application/boutiques_provider.dart';
 import '../../compte/domain/articles_boutique.dart';
+import '../../contacts/application/contacts_provider.dart';
+import '../../contacts/domain/contacts.dart';
+import '../../contacts/presentation/choix_contact.dart';
 import '../../plateformes/presentation/badge_plateforme.dart';
+import '../../promotions/application/promotions_providers.dart';
+import '../../promotions/domain/campagnes_soldes.dart';
 import '../application/photo_stockage.dart';
 import '../application/rappels_repost_provider.dart';
 import '../application/reposts_provider.dart';
@@ -397,6 +402,12 @@ class _StockPageState extends ConsumerState<StockPage> {
                           selection: selectionVisible(_selection, liste),
                           articlesVisibles: liste,
                           onTermine: _terminerSelection,
+                          onToutCocher: () => setState(
+                            () => _selection = toutCocherOuDecocher(
+                              _selection,
+                              liste,
+                            ),
+                          ),
                         ),
                     ],
                   );
@@ -460,6 +471,19 @@ class _CarteArticle extends ConsumerWidget {
               .where((b) => b.id == boutiqueId)
               .firstOrNull
               ?.nomAffiche;
+    // Campagne soldes active (V17) : badge -X % et prix barré,
+    // retirés automatiquement après la date de fin.
+    final campagne =
+        statut == StatutArticle.vendu || article.prixVenteVise == null
+        ? null
+        : campagnePourArticle(
+            ref.watch(campagnesSoldesProvider),
+            article.id,
+            DateTime.now(),
+          );
+    final promo = campagne == null
+        ? null
+        : prixPromo(article.prixVenteVise!, campagne.pourcentage);
 
     return Card(
       margin: const EdgeInsets.symmetric(
@@ -481,19 +505,61 @@ class _CarteArticle extends ConsumerWidget {
           '${codeInventaire(article.id)} · ${article.categorie} · acheté ${_formatDate.format(article.dateAchat)}'
           '${article.lieuAchat.isEmpty ? '' : ' · ${article.lieuAchat}'}'
           '${nomBoutique == null ? '' : ' · $nomBoutique'}'
+          '${campagne == null ? '' : ' · Soldes -${campagne.pourcentage} % '
+                    'jusqu’au ${_formatDate.format(campagne.dateFin)}'}'
           '${_mentionDormance(article, repost)}',
         ),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              _formatEuros.format(article.prixAchat),
-              style: theme.textTheme.titleSmall,
-            ),
-            _BadgeStatut(statut: statut),
-          ],
-        ),
+        trailing: campagne == null || promo == null
+            ? Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    _formatEuros.format(article.prixAchat),
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  _BadgeStatut(statut: statut),
+                ],
+              )
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    key: Key('promo_badge_${article.id}'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppTokens.espaceS,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(AppTokens.rayonS),
+                    ),
+                    child: Text(
+                      '-${campagne.pourcentage} %',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    _formatEuros.format(promo),
+                    key: Key('promo_prix_${article.id}'),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                  Text(
+                    _formatEuros.format(article.prixVenteVise),
+                    key: Key('promo_prix_barre_${article.id}'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      decoration: TextDecoration.lineThrough,
+                    ),
+                  ),
+                ],
+              ),
         onTap: modeSelection
             ? onBasculerSelection
             : () => _ouvrirActions(context, ref, statut),
@@ -806,11 +872,21 @@ class _CarteArticle extends ConsumerWidget {
   }
 
   Future<void> _marquerVendu(BuildContext context, WidgetRef ref) async {
+    // En campagne soldes active, le prix promo est pré-rempli (V17).
+    final prixInitial =
+        prixPromoArticle(
+          ref.read(campagnesSoldesProvider),
+          article.id,
+          article.prixVenteVise,
+          DateTime.now(),
+        ) ??
+        article.prixVenteVise;
     final prix = TextEditingController(
-      text: article.prixVenteVise == null
+      text: prixInitial == null
           ? ''
-          : article.prixVenteVise!.toStringAsFixed(2).replaceAll('.', ','),
+          : prixInitial.toStringAsFixed(2).replaceAll('.', ','),
     );
+    String? acheteurId;
     final frais = TextEditingController();
     String plateforme = article.plateforme.isEmpty
         ? 'Vinted'
@@ -870,6 +946,16 @@ class _CarteArticle extends ConsumerWidget {
                 valeur: plateforme,
                 onSelected: (v) => plateforme = v ?? plateforme,
               ),
+              const SizedBox(height: AppTokens.espaceS),
+              // Acheteur optionnel (V17) : liaison interne, jamais
+              // sur le reçu partagé.
+              ChoixContact(
+                key: const Key('vente_acheteur'),
+                type: TypeContact.acheteur,
+                valeur: acheteurId,
+                label: 'Acheteur (optionnel)',
+                onSelected: (v) => setState(() => acheteurId = v),
+              ),
             ],
           ),
           actions: [
@@ -899,6 +985,11 @@ class _CarteArticle extends ConsumerWidget {
             fraisReels: parseMontant(frais.text) ?? 0,
             plateforme: plateforme,
           );
+      if (acheteurId != null) {
+        await ref
+            .read(liaisonsAcheteurProvider.notifier)
+            .lier(article.id, acheteurId);
+      }
       await ref
           .read(journalArticleProvider.notifier)
           .enregistrer(
@@ -918,12 +1009,16 @@ class _BarreSelection extends ConsumerWidget {
     required this.selection,
     required this.articlesVisibles,
     required this.onTermine,
+    required this.onToutCocher,
   });
 
   /// Sélection déjà restreinte aux articles visibles.
   final Set<int> selection;
   final List<Article> articlesVisibles;
   final VoidCallback onTermine;
+
+  /// « Tout cocher » / « Tout décocher » les articles visibles (V17).
+  final VoidCallback onToutCocher;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -948,6 +1043,36 @@ class _BarreSelection extends ConsumerWidget {
                   : '${selection.length} article(s) coché(s)',
               key: const Key('selection_compteur'),
               style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: AppTokens.espaceS),
+            Wrap(
+              spacing: AppTokens.espaceS,
+              runSpacing: AppTokens.espaceS,
+              children: [
+                ActionChip(
+                  key: const Key('selection_tout_cocher'),
+                  avatar: const Icon(Icons.done_all_outlined, size: 18),
+                  label: Text(
+                    articlesVisibles.isNotEmpty &&
+                            articlesVisibles.every(
+                              (a) => selection.contains(a.id),
+                            )
+                        ? 'Tout décocher'
+                        : 'Tout cocher',
+                  ),
+                  onPressed: articlesVisibles.isEmpty ? null : onToutCocher,
+                ),
+                ActionChip(
+                  key: const Key('selection_campagne'),
+                  avatar: const Icon(Icons.local_offer_outlined, size: 18),
+                  label: const Text('Campagne soldes…'),
+                  onPressed: selection.isEmpty
+                      ? null
+                      : () => context.go(
+                          '/soldes?articles=${selection.join(',')}',
+                        ),
+                ),
+              ],
             ),
             const SizedBox(height: AppTokens.espaceS),
             Row(

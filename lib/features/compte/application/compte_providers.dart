@@ -10,6 +10,7 @@ import '../../calcul/domain/calcul_marge.dart';
 import '../../contacts/application/contacts_provider.dart';
 import '../../depenses/application/depenses_boutique_provider.dart';
 import '../../notifications/application/notifications_provider.dart';
+import '../../promotions/application/promotions_providers.dart';
 import '../../partage/application/partage_providers.dart';
 import '../../plateformes/application/plateformes_provider.dart';
 import '../../reglages/application/couleur_accent_provider.dart';
@@ -221,6 +222,8 @@ Future<String> restaurerSauvegarde(WidgetRef ref, Sauvegarde sauvegarde) async {
   ref.invalidate(liaisonsAcheteurProvider);
   ref.invalidate(liaisonsFournisseurProvider);
   ref.invalidate(depensesBoutiqueProvider);
+  ref.invalidate(campagnesSoldesProvider);
+  ref.invalidate(objectifsBoutiqueProvider);
   return sauvegarde.resume;
 }
 
@@ -238,6 +241,8 @@ Future<void> effacerToutesDonnees(WidgetRef ref) async {
     await prefs.remove('ventes_acheteur_v1');
     await prefs.remove('articles_fournisseur_v1');
     await prefs.remove('depenses_boutique_v1');
+    await prefs.remove('campagnes_soldes_v1');
+    await prefs.remove('objectifs_boutique_v1');
     // La sauvegarde automatique part aussi : « tout effacer » ne doit
     // pas laisser une copie des données sur l'appareil (V8).
     await prefs.remove(cleSauvegardeAutoJson);
@@ -255,4 +260,6 @@ Future<void> effacerToutesDonnees(WidgetRef ref) async {
   ref.invalidate(liaisonsAcheteurProvider);
   ref.invalidate(liaisonsFournisseurProvider);
   ref.invalidate(depensesBoutiqueProvider);
+  ref.invalidate(campagnesSoldesProvider);
+  ref.invalidate(objectifsBoutiqueProvider);
 }
