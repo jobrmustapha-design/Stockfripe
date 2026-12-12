@@ -1,7 +1,49 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 24, V14
-sauvegarde complète & boutiques, version 2.6.0+17).
+Dernière mise à jour : 12 décembre 2026 (étape 25, V15
+caisse brocante, version 2.7.0+18).
+
+## Étape 25 — V15 : caisse brocante : TERMINÉE
+
+Fait :
+
+- [x] Caisse / panier de vente directe (`/caisse`, action rapide
+      Calcul et icône du mode brocante) : ajout d'articles actifs
+      par recherche (nom/catégorie sans accents) ou code SF,
+      quantité 1 par article (pièce unique, dédup), prix négocié
+      modifiable par ligne (départ prix visé sinon prix d'achat),
+      remise globale en % ou en € bornée au sous-total et répartie
+      au prorata par plus grands restes (somme des prix finaux =
+      total encaissé, au centime), encaissement espèces (montant
+      reçu, monnaie à rendre ou manque affiché, blocage si
+      insuffisant) ou carte, confirmation puis articles marqués
+      vendus en main propre au prix final réparti, journal de
+      chaque article alimenté, reçu global partageable/copiable
+      (boutique active, lignes, sous-total, remise, total,
+      paiement, reçu/monnaie, mention vente entre particuliers,
+      aucun prix d'achat côté acheteur). Annulation du panier sans
+      aucun effet sur le stock.
+- [x] Articles par boutique : sélecteur au formulaire article
+      (défaut boutique active à la création, « Sans boutique »
+      possible), mapping SharedPreferences articleId -> boutiqueId
+      sans migration Drift, filtre du stock par boutique (toutes /
+      sans boutique / boutique), mention de la boutique sur la
+      carte article, statistiques par boutique dans Mon compte
+      (articles, en stock, ventes, bénéfice ; groupe « Sans
+      boutique » si non vide ; boutique supprimée = non rattaché).
+      Mapping inclus dans la sauvegarde complète (liste blanche).
+- [x] Rappels de repost planifiés : depuis les actions de
+      l'article (demain, dans 3 ou 7 jours, date choisie, annuler),
+      un rappel par article (replanifier remplace), notification
+      dans le centre quand échu (type réglable « Reposts
+      planifiés », article vendu/supprimé ignoré), liste des
+      rappels échus et à venir dans le centre avec « Fait »
+      (repost enregistré, dormance repoussée, journal, rappel
+      effacé) et annulation ; marquer reposté depuis le stock
+      efface aussi le rappel. SharedPreferences, inclus dans la
+      sauvegarde complète.
+- [x] Logique pure testée (`test/features/v15/`).
+      Version 2.7.0+18.
 
 ## Étape 24 — V14 : sauvegarde complète & boutiques : TERMINÉE
 

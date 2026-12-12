@@ -38,6 +38,12 @@ class ActionsRapides extends ConsumerWidget {
             onTap: () => context.go('/brocante'),
           ),
           (
+            cle: const Key('action_rapide_caisse'),
+            icone: Icons.point_of_sale_outlined,
+            libelle: 'Caisse brocante',
+            onTap: () => context.go('/caisse'),
+          ),
+          (
             cle: const Key('action_rapide_lot'),
             icone: Icons.inventory_2_outlined,
             libelle: 'Acheter un lot',

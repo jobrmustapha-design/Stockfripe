@@ -16,8 +16,10 @@ import '../../dashboard/application/stats_providers.dart';
 import '../../reglages/application/preferences_pro_provider.dart';
 import '../../reglages/domain/export_csv.dart';
 import '../../stock/application/stock_providers.dart';
+import '../application/articles_boutique_provider.dart';
 import '../application/boutiques_provider.dart';
 import '../application/compte_providers.dart';
+import '../domain/articles_boutique.dart';
 import '../domain/boutiques.dart';
 import '../application/sauvegarde_auto_provider.dart';
 import '../domain/sauvegarde.dart';
@@ -26,7 +28,7 @@ import '../domain/sauvegarde_auto.dart';
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 
 /// Version affichée dans Mon compte (alignée sur pubspec.yaml).
-const versionApplication = '2.6.0';
+const versionApplication = '2.7.0';
 
 /// Écran « Mon compte » (étape 12, V3) : profil 100 % local.
 ///
@@ -205,6 +207,38 @@ class ComptePage extends ConsumerWidget {
                     ),
                     onTap: () => _modifierBoutique(context, ref, null),
                   ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            Text('Par boutique', style: theme.textTheme.titleSmall),
+            const SizedBox(height: AppTokens.espaceS),
+            Card(
+              key: const Key('stats_boutiques'),
+              child: Column(
+                children: [
+                  for (final stat in statsParBoutique(
+                    articles: articles,
+                    ventes: ventes,
+                    mapping: ref.watch(articlesBoutiqueProvider),
+                    boutiques: boutiques,
+                  )) ...[
+                    ListTile(
+                      key: Key('stats_boutique_${stat.boutiqueId ?? 'sans'}'),
+                      leading: const Icon(Icons.storefront_outlined),
+                      title: Text(stat.nom),
+                      subtitle: Text(
+                        '${stat.articles} article(s) · '
+                        '${stat.actifs} en stock · '
+                        '${stat.ventes} vente(s)',
+                      ),
+                      trailing: Text(
+                        _formatEuros.format(stat.benefice),
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ),
+                    const Divider(height: 1),
+                  ],
                 ],
               ),
             ),

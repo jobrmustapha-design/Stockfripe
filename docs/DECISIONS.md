@@ -586,3 +586,35 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   conversion ; statut, code et vente en colonnes informatives
   ignorées à la réimportation (un vendu réimporté repart actif,
   photos exclues du CSV).
+
+### D33. Caisse brocante, articles par boutique, rappels de repost (2026-12-12)
+
+- Caisse : panier en mémoire d'écran seulement (pas de panier
+  persisté : une vente directe se conclut sur place, annuler ne
+  laisse aucune trace). Quantité 1 par article (pièce unique,
+  dédup à l'ajout, article vendu refusé). La remise globale est
+  répartie au prorata du prix négocié par la méthode des plus
+  grands restes, pour que chaque vente enregistrée porte son prix
+  final réel et que la somme vaille exactement le total encaissé
+  au centime (marges et bilans restent justes). Ventes enregistrées
+  en « Autre / en main propre », frais 0. Le reçu global ne montre
+  ni prix d'achat ni marge, comme le reçu unitaire V8. Pas de
+  terminal de paiement : « Carte » note le mode, l'encaissement
+  réel reste hors app.
+- Articles par boutique : mapping SharedPreferences
+  articleId -> boutiqueId plutôt qu'une colonne Drift — pas de
+  migration, rétrocompatible, et le rattachement reste une
+  organisation d'affichage/filtrage, pas un cloisonnement comptable
+  (dépenses et objectifs restent globaux). Défaut boutique active
+  à la création ; les articles existants restent « Sans boutique »
+  tant qu'on ne les rattache pas via le formulaire. Boutique
+  supprimée : ses articles retombent en « Sans boutique », jamais
+  d'orphelin bloquant. Mapping et rappels ajoutés à la liste
+  blanche de la sauvegarde complète v2 (format inchangé).
+- Rappels de repost : un seul rappel par article (replanifier
+  remplace), échéance au jour près (pas d'heure : un repost se fait
+  dans la journée). Notification in-app à l'échéance via un nouveau
+  type réglable, comme les autres alertes locales ; pas de
+  notification système (toujours en attente des stores). « Fait »
+  réutilise exactement le flux « marquer reposté » existant
+  (date de repost + journal) puis efface le rappel.

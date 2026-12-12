@@ -162,7 +162,17 @@ class _BrocantePageState extends ConsumerState<BrocantePage> {
   Widget build(BuildContext context) {
     final session = ref.watch(sessionBrocanteProvider);
     return Scaffold(
-      appBar: AppBar(title: const TitreMarque('Mode brocante')),
+      appBar: AppBar(
+        title: const TitreMarque('Mode brocante'),
+        actions: [
+          IconButton(
+            key: const Key('brocante_caisse'),
+            icon: const Icon(Icons.point_of_sale_outlined),
+            tooltip: 'Caisse brocante',
+            onPressed: () => context.go('/caisse'),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: session == null
             ? _ecranDemarrage(context)

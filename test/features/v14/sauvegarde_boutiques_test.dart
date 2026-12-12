@@ -62,6 +62,8 @@ void main() {
           'notifications_reglages_v1': '{}',
           'notifications_lues_v1': '["dormant-1"]',
           'boutiques_v1': '{"active":"principale","boutiques":[]}',
+          'articles_boutique_v1': '{"1":"principale"}',
+          'rappels_repost_v1': '[]',
           'cle_inconnue': 'ignorée à l’écriture',
         },
         maintenant: maintenant,

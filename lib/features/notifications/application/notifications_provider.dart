@@ -7,6 +7,7 @@ import '../../compte/application/sauvegarde_auto_provider.dart';
 import '../../dashboard/application/stats_providers.dart';
 import '../../reglages/application/preferences_pro_provider.dart';
 import '../../reglages/application/theme_prefs_provider.dart';
+import '../../stock/application/rappels_repost_provider.dart';
 import '../../stock/application/reposts_provider.dart';
 import '../../stock/application/stock_providers.dart';
 import '../../stock/domain/dormants.dart';
@@ -112,6 +113,7 @@ final notificationsProvider = Provider<List<NotificationLocale>>((ref) {
     articles: [
       for (final a in articles)
         ArticleNotif(
+          id: a.id,
           nom: a.nom,
           dateAchat: a.dateAchat,
           dateReference: dateReferenceDormance(a, reposts[a.id]),
@@ -137,6 +139,7 @@ final notificationsProvider = Provider<List<NotificationLocale>>((ref) {
     rappelSauvegardeMasqueLe: ref
         .watch(sauvegardeProtegeeProvider)
         .rappelMasqueLe,
+    rappelsRepost: ref.watch(rappelsRepostProvider),
   );
 });
 

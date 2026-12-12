@@ -169,7 +169,26 @@ uniquement sur l'appareil, sans compte utilisateur ni serveur.
     Export CSV complet du stock (actifs et vendus), réimportable
     par l'import d'articles existant.
 
-Les étapes sont livrées jusqu'à l'étape 24 : voir
+21. **V15 caisse brocante (étape 25)** : caisse de vente directe en
+    main propre (`/caisse`, action rapide et mode brocante) — panier
+    d'articles actifs par recherche ou code SF, prix négocié par
+    ligne, remise globale en % ou en € répartie au prorata au
+    centime près, encaissement espèces (monnaie à rendre) ou carte,
+    articles marqués vendus avec journal alimenté, reçu global
+    partageable au nom de la boutique active (mention vente entre
+    particuliers), annulation du panier sans effet. Articles
+    rattachables à une boutique (sélecteur au formulaire, défaut
+    boutique active, mapping local sans migration), filtre du stock
+    par boutique et statistiques par boutique dans Mon compte
+    (articles, en stock, ventes, bénéfice ; non rattachés =
+    « Sans boutique »). Rappels de repost planifiés (demain, dans
+    3 ou 7 jours, date choisie, depuis les actions de l'article) :
+    notification dans le centre à l'échéance, liste des rappels
+    échus et à venir, « Fait » enregistre le repost et efface le
+    rappel. Mapping boutique et rappels inclus dans la sauvegarde
+    complète.
+
+Les étapes sont livrées jusqu'à l'étape 25 : voir
 [docs/STATUS.md](docs/STATUS.md) et l'analyse des concurrents FR
 [docs/CONCURRENTS_FR.md](docs/CONCURRENTS_FR.md)
 et les textes stores dans [docs/STORES.md](docs/STORES.md).

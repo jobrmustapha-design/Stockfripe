@@ -2,10 +2,11 @@ import 'dart:convert';
 
 /// Profils boutiques locaux (étape 24, V14) : plusieurs boutiques sur
 /// l'appareil (nom, ville optionnelle, badge couleur), une active.
-/// 100 % local, SharedPreferences, aucune migration Drift : les
-/// articles ne sont pas rattachés à une boutique (le profil actif
-/// sert d'identité sur le reçu, la carte bilan, le rapport PDF et
-/// Mon compte). Logique pure testée.
+/// 100 % local, SharedPreferences, aucune migration Drift : le
+/// profil actif sert d'identité sur le reçu, la carte bilan, le
+/// rapport PDF et Mon compte ; depuis la V15 (étape 25) les articles
+/// peuvent en plus être rattachés à une boutique (voir
+/// articles_boutique.dart). Logique pure testée.
 
 /// Clé SharedPreferences des profils boutiques.
 const cleBoutiques = 'boutiques_v1';

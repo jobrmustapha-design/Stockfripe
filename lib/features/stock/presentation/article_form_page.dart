@@ -16,6 +16,8 @@ import '../domain/code_inventaire.dart';
 import '../domain/photo_article.dart';
 import '../../terrain/application/terrain_providers.dart';
 import '../../terrain/domain/historique_prix.dart';
+import '../../compte/application/articles_boutique_provider.dart';
+import '../../compte/application/boutiques_provider.dart';
 import '../../partage/application/partage_providers.dart';
 import '../../partage/domain/journal_article.dart';
 import 'estimation_prix_card.dart';
@@ -49,6 +51,10 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
   DateTime _dateAchat = DateTime.now();
   StatutArticle _statut = StatutArticle.enStock;
   String? _plateforme;
+
+  /// Boutique rattachée (V15) : défaut boutique active à la création,
+  /// rattachement existant en modification, null = sans boutique.
+  String? _boutiqueId;
   bool _charge = false;
 
   /// Prix visé d'origine (édition) pour l'historique des prix (V11).
@@ -74,6 +80,9 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
     _fraisEnvoi.text = widget.prefill['envoi'] ?? '';
     _autresFrais.text = widget.prefill['autres'] ?? '';
     _plateforme = widget.prefill['plateforme'];
+    _boutiqueId = widget.articleId == null
+        ? ref.read(boutiquesProvider).active.id
+        : ref.read(articlesBoutiqueProvider)[widget.articleId];
     // Estimation par historique (V12) : recalculée à la saisie du
     // nom et de la catégorie.
     _nom.addListener(() => setState(() {}));
@@ -225,8 +234,15 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
       photoPath: Value(encoderPhotos(_photos)),
     );
     final nouveauPrixVise = parseMontant(_prixVenteVise.text);
+    final boutiqueEffective =
+        ref.read(boutiquesProvider).boutiques.any((b) => b.id == _boutiqueId)
+        ? _boutiqueId
+        : null;
     if (widget.articleId == null) {
       final id = await base.ajouterArticle(compagnon);
+      await ref
+          .read(articlesBoutiqueProvider.notifier)
+          .rattacher(id, boutiqueEffective);
       await ref
           .read(journalArticleProvider.notifier)
           .enregistrer(
@@ -257,6 +273,9 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
       await base.modifierArticle(
         compagnon.copyWith(id: Value(widget.articleId!)),
       );
+      await ref
+          .read(articlesBoutiqueProvider.notifier)
+          .rattacher(widget.articleId!, boutiqueEffective);
       await ref
           .read(historiquePrixProvider.notifier)
           .enregistrer(
@@ -546,6 +565,33 @@ class _ArticleFormPageState extends ConsumerState<ArticleFormPage> {
               label: 'Plateforme de vente',
               valeur: _plateforme,
               onSelected: (v) => setState(() => _plateforme = v),
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            Builder(
+              builder: (context) {
+                final boutiques = ref.watch(boutiquesProvider);
+                final valeur =
+                    boutiques.boutiques.any((b) => b.id == _boutiqueId)
+                    ? _boutiqueId
+                    : null;
+                return DropdownButtonFormField<String?>(
+                  key: const Key('article_boutique'),
+                  initialValue: valeur,
+                  decoration: const InputDecoration(labelText: 'Boutique'),
+                  items: [
+                    const DropdownMenuItem<String?>(
+                      value: null,
+                      child: Text('Sans boutique'),
+                    ),
+                    for (final boutique in boutiques.boutiques)
+                      DropdownMenuItem<String?>(
+                        value: boutique.id,
+                        child: Text(boutique.nomAffiche),
+                      ),
+                  ],
+                  onChanged: (v) => setState(() => _boutiqueId = v),
+                );
+              },
             ),
             const SizedBox(height: AppTokens.espaceL),
             Text('Statut', style: Theme.of(context).textTheme.bodyMedium),

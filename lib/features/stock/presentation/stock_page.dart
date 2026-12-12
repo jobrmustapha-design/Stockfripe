@@ -11,13 +11,18 @@ import '../../../core/widgets/design_pro.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../abonnement/application/gating.dart';
 import '../../calcul/domain/calcul_marge.dart';
+import '../../compte/application/articles_boutique_provider.dart';
+import '../../compte/application/boutiques_provider.dart';
+import '../../compte/domain/articles_boutique.dart';
 import '../../plateformes/presentation/badge_plateforme.dart';
 import '../application/photo_stockage.dart';
+import '../application/rappels_repost_provider.dart';
 import '../application/reposts_provider.dart';
 import '../application/stock_providers.dart';
 import '../domain/code_inventaire.dart';
 import '../domain/dormants.dart';
 import '../domain/filtres_stock.dart';
+import '../domain/rappels_repost.dart';
 import '../../terrain/application/terrain_providers.dart';
 import '../../terrain/domain/historique_prix.dart';
 import '../../terrain/presentation/historique_prix_widget.dart';
@@ -54,6 +59,7 @@ class _StockPageState extends ConsumerState<StockPage> {
     ref.read(filtreCategorieProvider.notifier).choisir(null);
     ref.read(filtrePlateformeProvider.notifier).choisir(null);
     ref.read(filtreDormantsProvider.notifier).choisir(false);
+    ref.read(filtreBoutiqueProvider.notifier).choisir(null);
   }
 
   @override
@@ -65,6 +71,9 @@ class _StockPageState extends ConsumerState<StockPage> {
     final dormantsSeuls = ref.watch(filtreDormantsProvider);
     final categorie = ref.watch(filtreCategorieProvider);
     final plateforme = ref.watch(filtrePlateformeProvider);
+    final filtreBoutique = ref.watch(filtreBoutiqueProvider);
+    final mappingBoutique = ref.watch(articlesBoutiqueProvider);
+    final boutiques = ref.watch(boutiquesProvider);
     final reposts = ref.watch(repostsProvider);
     final criteres = CriteresStock(
       categorie: categorie,
@@ -77,6 +86,7 @@ class _StockPageState extends ConsumerState<StockPage> {
     final filtresActifs =
         criteres.filtresActifs ||
         filtre != null ||
+        filtreBoutique != null ||
         ref.watch(rechercheProvider).isNotEmpty;
 
     return Scaffold(
@@ -205,6 +215,52 @@ class _StockPageState extends ConsumerState<StockPage> {
                             .read(filtrePlateformeProvider.notifier)
                             .choisir(v),
                       ),
+                      PopupMenuButton<String?>(
+                        key: const Key('filtre_boutique'),
+                        tooltip: 'Boutique',
+                        onSelected: (v) => ref
+                            .read(filtreBoutiqueProvider.notifier)
+                            .choisir(v),
+                        itemBuilder: (context) => [
+                          const PopupMenuItem<String?>(
+                            value: null,
+                            child: Text('Toutes les boutiques'),
+                          ),
+                          const PopupMenuItem<String?>(
+                            value: filtreSansBoutique,
+                            child: Text('Sans boutique'),
+                          ),
+                          for (final boutique in boutiques.boutiques)
+                            PopupMenuItem<String?>(
+                              value: boutique.id,
+                              child: Text(boutique.nomAffiche),
+                            ),
+                        ],
+                        child: Chip(
+                          avatar: Icon(
+                            filtreBoutique != null
+                                ? Icons.check
+                                : Icons.arrow_drop_down,
+                            size: 18,
+                          ),
+                          label: Text(
+                            filtreBoutique == null
+                                ? 'Boutique'
+                                : filtreBoutique == filtreSansBoutique
+                                ? 'Sans boutique'
+                                : boutiques.boutiques
+                                          .where((b) => b.id == filtreBoutique)
+                                          .firstOrNull
+                                          ?.nomAffiche ??
+                                      'Boutique',
+                          ),
+                          side: filtreBoutique != null
+                              ? BorderSide(
+                                  color: Theme.of(context).colorScheme.primary,
+                                )
+                              : null,
+                        ),
+                      ),
                       if (filtresActifs)
                         ActionChip(
                           key: const Key('filtres_reinitialiser'),
@@ -263,7 +319,12 @@ class _StockPageState extends ConsumerState<StockPage> {
                 error: (erreur, _) =>
                     Center(child: Text('Erreur de lecture : $erreur')),
                 data: (listeBrute) {
-                  final liste = filtrerTrierArticles(listeBrute, criteres);
+                  final liste = filtrerArticlesParBoutique(
+                    filtrerTrierArticles(listeBrute, criteres),
+                    mappingBoutique,
+                    boutiques,
+                    filtreBoutique,
+                  );
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -331,6 +392,18 @@ class _CarteArticle extends ConsumerWidget {
     final theme = Theme.of(context);
     final statut = StatutArticle.depuisCode(article.statut);
     final repost = ref.watch(repostsProvider)[article.id];
+    final boutiques = ref.watch(boutiquesProvider);
+    final boutiqueId = boutiqueDeArticle(
+      ref.watch(articlesBoutiqueProvider),
+      article.id,
+      boutiques,
+    );
+    final nomBoutique = boutiqueId == null
+        ? null
+        : boutiques.boutiques
+              .where((b) => b.id == boutiqueId)
+              .firstOrNull
+              ?.nomAffiche;
 
     return Card(
       margin: const EdgeInsets.symmetric(
@@ -344,6 +417,7 @@ class _CarteArticle extends ConsumerWidget {
         subtitle: Text(
           '${codeInventaire(article.id)} · ${article.categorie} · acheté ${_formatDate.format(article.dateAchat)}'
           '${article.lieuAchat.isEmpty ? '' : ' · ${article.lieuAchat}'}'
+          '${nomBoutique == null ? '' : ' · $nomBoutique'}'
           '${_mentionDormance(article, repost)}',
         ),
         trailing: Column(
@@ -429,6 +503,9 @@ class _CarteArticle extends ConsumerWidget {
                         .read(repostsProvider.notifier)
                         .marquerReposte(article.id);
                     await ref
+                        .read(rappelsRepostProvider.notifier)
+                        .effacer(article.id);
+                    await ref
                         .read(journalArticleProvider.notifier)
                         .enregistrer(
                           articleId: article.id,
@@ -444,6 +521,30 @@ class _CarteArticle extends ConsumerWidget {
                         ),
                       );
                     }
+                  },
+                ),
+              if (s != StatutArticle.vendu)
+                Builder(
+                  builder: (_) {
+                    final rappel = rappelDeArticle(
+                      ref.watch(rappelsRepostProvider),
+                      article.id,
+                    );
+                    return ListTile(
+                      key: const Key('action_planifier_repost'),
+                      leading: const Icon(Icons.schedule_outlined),
+                      title: const Text('Planifier un repost'),
+                      subtitle: Text(
+                        rappel == null
+                            ? 'Demain, dans 3 ou 7 jours, ou date choisie'
+                            : 'Rappel ${libelleEcheanceRappel(rappel.echeance, maintenant)} '
+                                  '(${_formatDate.format(rappel.echeance)})',
+                      ),
+                      onTap: () {
+                        Navigator.pop(contextFeuille);
+                        _planifierRepost(context, ref);
+                      },
+                    );
                   },
                 ),
               if (s != StatutArticle.vendu)
@@ -472,6 +573,87 @@ class _CarteArticle extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// Planifie un rappel de repost (V15) : demain, dans 3 ou 7 jours,
+  /// date choisie, ou annulation du rappel existant.
+  Future<void> _planifierRepost(BuildContext context, WidgetRef ref) async {
+    final maintenant = DateTime.now();
+    final rappelExistant = rappelDeArticle(
+      ref.read(rappelsRepostProvider),
+      article.id,
+    );
+    final choix = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text('Reposter « ${article.nom} »…'),
+        children: [
+          SimpleDialogOption(
+            key: const Key('rappel_demain'),
+            onPressed: () => Navigator.pop(context, '1'),
+            child: const Text('Demain'),
+          ),
+          SimpleDialogOption(
+            key: const Key('rappel_3_jours'),
+            onPressed: () => Navigator.pop(context, '3'),
+            child: const Text('Dans 3 jours'),
+          ),
+          SimpleDialogOption(
+            key: const Key('rappel_7_jours'),
+            onPressed: () => Navigator.pop(context, '7'),
+            child: const Text('Dans 7 jours'),
+          ),
+          SimpleDialogOption(
+            key: const Key('rappel_date_choisie'),
+            onPressed: () => Navigator.pop(context, 'date'),
+            child: const Text('Choisir une date…'),
+          ),
+          if (rappelExistant != null)
+            SimpleDialogOption(
+              key: const Key('rappel_supprimer'),
+              onPressed: () => Navigator.pop(context, 'annuler'),
+              child: const Text('Annuler le rappel'),
+            ),
+        ],
+      ),
+    );
+    if (choix == null || !context.mounted) return;
+    if (choix == 'annuler') {
+      await ref.read(rappelsRepostProvider.notifier).effacer(article.id);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Rappel annulé pour « ${article.nom} ».')),
+        );
+      }
+      return;
+    }
+    DateTime? echeance;
+    if (choix == 'date') {
+      echeance = await showDatePicker(
+        context: context,
+        initialDate: echeanceDansJours(maintenant, 3),
+        firstDate: maintenant,
+        lastDate: maintenant.add(const Duration(days: 365)),
+        locale: const Locale('fr', 'FR'),
+      );
+      if (echeance == null) return;
+    } else {
+      echeance = echeanceDansJours(maintenant, int.parse(choix));
+    }
+    await ref
+        .read(rappelsRepostProvider.notifier)
+        .planifier(article.id, echeance);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Repost de « ${article.nom} » planifié '
+            '${libelleEcheanceRappel(echeance, maintenant)} '
+            '(${_formatDate.format(echeance)}).',
+          ),
+        ),
+      );
+    }
   }
 
   Future<void> _confirmerBaisse(

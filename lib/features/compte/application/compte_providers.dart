@@ -14,11 +14,13 @@ import '../../reglages/application/couleur_accent_provider.dart';
 import '../../reglages/application/preferences_pro_provider.dart';
 import '../../reglages/application/taille_texte_provider.dart';
 import '../../reglages/application/theme_prefs_provider.dart';
+import '../../stock/application/rappels_repost_provider.dart';
 import '../../stock/application/reposts_provider.dart';
 import '../../terrain/application/terrain_providers.dart';
 import '../domain/boutiques.dart';
 import '../domain/sauvegarde.dart';
 import '../domain/sauvegarde_auto.dart';
+import 'articles_boutique_provider.dart';
 import 'boutiques_provider.dart';
 
 export '../domain/boutiques.dart' show cleNomBoutique;
@@ -211,6 +213,8 @@ Future<String> restaurerSauvegarde(WidgetRef ref, Sauvegarde sauvegarde) async {
   ref.invalidate(plateformesProvider);
   ref.invalidate(reglagesNotificationsProvider);
   ref.invalidate(notificationsLuesProvider);
+  ref.invalidate(articlesBoutiqueProvider);
+  ref.invalidate(rappelsRepostProvider);
   return sauvegarde.resume;
 }
 
@@ -222,6 +226,8 @@ Future<void> effacerToutesDonnees(WidgetRef ref) async {
     final prefs = ref.read(sharedPrefsProvider);
     await prefs.remove(cleNomBoutique);
     await prefs.remove(cleBoutiques);
+    await prefs.remove('articles_boutique_v1');
+    await prefs.remove('rappels_repost_v1');
     // La sauvegarde automatique part aussi : « tout effacer » ne doit
     // pas laisser une copie des données sur l'appareil (V8).
     await prefs.remove(cleSauvegardeAutoJson);
@@ -233,4 +239,6 @@ Future<void> effacerToutesDonnees(WidgetRef ref) async {
   }
   ref.invalidate(boutiquesProvider);
   ref.invalidate(nomBoutiqueProvider);
+  ref.invalidate(articlesBoutiqueProvider);
+  ref.invalidate(rappelsRepostProvider);
 }

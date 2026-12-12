@@ -4,6 +4,7 @@
 // système (voir application/) pourra les pousser sur le téléphone.
 
 import '../../compte/domain/sauvegarde_auto.dart';
+import '../../stock/domain/rappels_repost.dart';
 
 /// Types de notifications, réglables un par un.
 enum TypeNotification {
@@ -14,6 +15,10 @@ enum TypeNotification {
   sauvegarde(
     'Rappel de sauvegarde',
     'Exporter vos données hors de l’appareil de temps en temps',
+  ),
+  repostPlanifie(
+    'Reposts planifiés',
+    'Rappel quand un repost planifié arrive à échéance',
   );
 
   const TypeNotification(this.libelle, this.description);
@@ -68,6 +73,7 @@ class NotificationLocale {
 /// Résumé d'article nécessaire à la génération (découplé de Drift).
 class ArticleNotif {
   const ArticleNotif({
+    this.id = 0,
     required this.nom,
     required this.dateAchat,
     required this.prixAchat,
@@ -75,6 +81,8 @@ class ArticleNotif {
     this.dateReference,
   });
 
+  /// Id de l'article (rappels de repost planifiés, V15).
+  final int id;
   final String nom;
   final DateTime dateAchat;
 
@@ -122,6 +130,10 @@ List<NotificationLocale> genererNotifications({
   DateTime? dernierExportManuel,
   bool aDesDonnees = false,
   DateTime? rappelSauvegardeMasqueLe,
+
+  /// Rappels de repost planifiés (V15) : un rappel échu par article
+  /// encore en stock génère une notification.
+  List<RappelRepost> rappelsRepost = const [],
 }) {
   final notifications = <NotificationLocale>[];
   bool actif(TypeNotification t) => reglages[t] ?? true;
@@ -292,6 +304,32 @@ List<NotificationLocale> genererNotifications({
         route: '/compte',
       ),
     );
+  }
+
+  // --- Reposts planifiés échus (V15) ---
+  if (actif(TypeNotification.repostPlanifie)) {
+    final parId = {for (final a in articles) a.id: a};
+    for (final rappel in rappelsEchus(rappelsRepost, maintenant)) {
+      final article = parId[rappel.articleId];
+      // Article vendu ou supprimé : plus rien à reposter.
+      if (article == null || article.vendu) continue;
+      notifications.add(
+        NotificationLocale(
+          cle:
+              'repost_rappel_${rappel.articleId}_'
+              '${_jour(rappel.echeance)}',
+          type: TypeNotification.repostPlanifie,
+          titre: 'Repost à faire : « ${article.nom} »',
+          corps:
+              'Vous aviez planifié ce repost pour '
+              '${libelleEcheanceRappel(rappel.echeance, maintenant)}. '
+              'Repostez l’annonce puis marquez-la repostée dans le '
+              'stock : le rappel s’effacera.',
+          date: maintenant,
+          route: '/stock',
+        ),
+      );
+    }
   }
 
   // Déduplication par clé, ordre stable (plus récentes d'abord).
