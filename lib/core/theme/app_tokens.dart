@@ -46,6 +46,11 @@ abstract final class AppTokens {
   /// Rouge clair des marges négatives sur fond bleu nuit / mode sombre.
   static const Color rougeClair = Color(0xFFF87171);
 
+  /// Rouge des tendances négatives posées sur les pastilles sombres de la
+  /// carte héros (contraste ≥ 6,2 sur la pastille, même au bout indigo
+  /// du dégradé).
+  static const Color rougeSurHeros = Color(0xFFFCA5A5);
+
   /// Vert des marges positives affichées en texte.
   static const Color vertSucces = Color(0xFF15803D);
 

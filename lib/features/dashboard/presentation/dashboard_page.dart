@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/data/database.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/couleurs_metier.dart';
 import '../../../core/widgets/design_pro.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../calcul/application/profils_frais_provider.dart';
@@ -22,6 +23,8 @@ import '../../stock/application/reposts_provider.dart';
 import '../../stock/application/stock_providers.dart';
 import '../../stock/domain/lots.dart';
 import '../application/stats_providers.dart';
+import 'graphiques_pro.dart';
+import 'section_performance.dart';
 import '../domain/bilan_pro.dart';
 import '../domain/comparateur_periodes.dart';
 import '../domain/objectif_annuel.dart';
@@ -87,6 +90,7 @@ class DashboardPage extends ConsumerWidget {
                 child: _CarteHeros(
                   beneficeMois: s.beneficeMois,
                   beneficeAnnee: s.beneficeAnnee,
+                  serie: [for (final m in s.beneficesParMois) m.montant],
                   tendance: tendanceMois(ventes, maintenant),
                   beneficeMoisApresCotisations:
                       s.beneficeMois -
@@ -100,12 +104,21 @@ class DashboardPage extends ConsumerWidget {
                           tauxCotisations,
                 ),
               ),
-              const SizedBox(height: AppTokens.espaceM),
+              const SizedBox(height: AppTokens.espaceL),
+              ApparitionEchelonnee(
+                index: 1,
+                child: SectionPerformance(
+                  ventes: ventes,
+                  maintenant: maintenant,
+                ),
+              ),
+              const TitreSection(titre: 'Vue d’ensemble'),
               Row(
                 children: [
                   Expanded(
                     child: _CarteIndicateur(
                       cle: const Key('ind_ca'),
+                      icone: Icons.payments_outlined,
                       titre: 'CA de l’année',
                       valeurEuros: s.chiffreAffairesAnnee,
                     ),
@@ -114,6 +127,7 @@ class DashboardPage extends ConsumerWidget {
                   Expanded(
                     child: _CarteIndicateur(
                       cle: const Key('ind_vendus'),
+                      icone: Icons.shopping_bag_outlined,
                       titre: 'Articles vendus',
                       valeurEntier: s.nombreVendus,
                     ),
@@ -126,6 +140,7 @@ class DashboardPage extends ConsumerWidget {
                   Expanded(
                     child: _CarteIndicateur(
                       cle: const Key('ind_delai'),
+                      icone: Icons.schedule,
                       titre: 'Délai moyen de vente',
                       valeur: s.delaiMoyenJours == null ? '—' : null,
                       valeurEntier: s.delaiMoyenJours?.round(),
@@ -136,6 +151,7 @@ class DashboardPage extends ConsumerWidget {
                   Expanded(
                     child: _CarteIndicateur(
                       cle: const Key('ind_valeur_stock'),
+                      icone: Icons.inventory_2_outlined,
                       titre: 'Valeur du stock',
                       valeurEuros: s.valeurStock,
                     ),
@@ -151,12 +167,7 @@ class DashboardPage extends ConsumerWidget {
                 ),
                 depensesMois: totalDepensesMois(depenses, maintenant),
               ),
-              const SizedBox(height: AppTokens.espaceL),
-              Text(
-                'Bénéfices des 6 derniers mois',
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              const SizedBox(height: AppTokens.espaceS),
+              const TitreSection(titre: 'Bénéfices des 6 derniers mois'),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(AppTokens.espaceM),
@@ -418,12 +429,16 @@ class _CarteHeros extends StatelessWidget {
   const _CarteHeros({
     required this.beneficeMois,
     required this.beneficeAnnee,
+    required this.serie,
     required this.tendance,
     required this.beneficeMoisApresCotisations,
   });
 
   final double beneficeMois;
   final double beneficeAnnee;
+
+  /// Bénéfices des 6 derniers mois (courbe en bas de la carte).
+  final List<double> serie;
   final TendanceMois tendance;
   final double beneficeMoisApresCotisations;
 
@@ -516,7 +531,9 @@ class _CarteHeros extends StatelessWidget {
                           '${_formatEuros.format(tendance.ecartEuros.abs())} '
                           'vs mois précédent'
                           '${tendance.ecartPourcent == null ? '' : ' (${tendance.ecartPourcent! >= 0 ? '+' : ''}${(tendance.ecartPourcent! * 100).round()} %)'}',
-                couleur: baisse ? AppTokens.rougeClair : AppTokens.limeAccent,
+                couleur: baisse
+                    ? AppTokens.rougeSurHeros
+                    : AppTokens.limeAccent,
               ),
               _PastilleHeros(
                 icone: Icons.account_balance_wallet_outlined,
@@ -526,6 +543,18 @@ class _CarteHeros extends StatelessWidget {
                 couleur: AppTokens.creme,
               ),
             ],
+          ),
+          const SizedBox(height: AppTokens.espaceM),
+          SparklineBenefices(
+            valeurs: serie,
+            couleur: AppTokens.limeAccent,
+            hauteur: 48,
+          ),
+          Text(
+            'Évolution sur 6 mois',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppTokens.creme.withValues(alpha: 0.85),
+            ),
           ),
         ],
       ),
@@ -552,7 +581,10 @@ class _PastilleHeros extends StatelessWidget {
         vertical: AppTokens.espaceS,
       ),
       decoration: BoxDecoration(
-        color: AppTokens.creme.withValues(alpha: 0.12),
+        // Fond sombre : contraste AA (≥ 6,2) pour le cyan, le rouge clair
+        // et la crème, même sur le bout indigo clair du dégradé (avec
+        // l'ancien fond crème à 12 %, le cyan tombait à 2,3 et le rouge à 1,5).
+        color: AppTokens.foretProfond.withValues(alpha: 0.70),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: AppTokens.creme.withValues(alpha: 0.25)),
       ),
@@ -605,8 +637,8 @@ class _CarteBeneficeNetReel extends StatelessWidget {
           key: const Key('ind_benefice_net_reel'),
           style: theme.textTheme.titleSmall?.copyWith(
             color: beneficeNetReel >= 0
-                ? AppTokens.vertSucces
-                : AppTokens.rougeErreur,
+                ? CouleursMetier.de(context).succes
+                : CouleursMetier.de(context).danger,
           ),
         ),
         onTap: () => context.go('/depenses'),
@@ -618,6 +650,7 @@ class _CarteBeneficeNetReel extends StatelessWidget {
 class _CarteIndicateur extends StatelessWidget {
   const _CarteIndicateur({
     required this.cle,
+    required this.icone,
     required this.titre,
     this.valeur,
     this.valeurEuros,
@@ -626,6 +659,7 @@ class _CarteIndicateur extends StatelessWidget {
   });
 
   final Key cle;
+  final IconData icone;
   final String titre;
   final String? valeur;
   final double? valeurEuros;
@@ -635,15 +669,30 @@ class _CarteIndicateur extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final style = theme.textTheme.titleSmall;
+    final style = theme.textTheme.titleSmall?.copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppTokens.espaceM),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(titre, style: theme.textTheme.bodySmall),
-            const SizedBox(height: AppTokens.espaceXs),
+            Row(
+              children: [
+                Icon(icone, size: 18, color: theme.colorScheme.primary),
+                const SizedBox(width: AppTokens.espaceS),
+                Expanded(
+                  child: Text(
+                    titre,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTokens.espaceS),
             if (valeurEuros != null)
               CompteurEurosAnime(
                 valeur: valeurEuros!,
@@ -791,7 +840,7 @@ class _SectionCotisationsDac7 extends StatelessWidget {
                       progression: c.progressionMax,
                       hauteur: 8,
                       couleur: c.seuilsDepasses || c.approche
-                          ? AppTokens.ambreAvertissement
+                          ? CouleursMetier.de(context).alerte
                           : null,
                     ),
                     if (c.seuilsDepasses)
@@ -821,7 +870,8 @@ class _SectionCotisationsDac7 extends StatelessWidget {
   }
 }
 
-/// Bénéfice et CA par plateforme, année en cours (étape 10).
+/// Bénéfice et CA par plateforme, année en cours (étape 10), avec un
+/// anneau de répartition du chiffre d'affaires.
 class _SectionParPlateforme extends StatelessWidget {
   const _SectionParPlateforme({required this.lignes});
 
@@ -830,11 +880,26 @@ class _SectionParPlateforme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final couleurs = CouleursMetier.de(context);
+    final totalCa = lignes.fold<double>(0, (t, l) => t + l.chiffreAffaires);
+    final classees = [...lignes]
+      ..sort((a, b) => b.chiffreAffaires.compareTo(a.chiffreAffaires));
+    final tranches = regrouperTranches(
+      [
+        for (var i = 0; i < classees.length; i++)
+          TrancheDonut(
+            libelle: classees[i].plateforme,
+            valeur: classees[i].chiffreAffaires,
+            couleur: couleurs.palette[i % couleurs.palette.length],
+          ),
+      ],
+      maximum: 5,
+      couleurAutres: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Par plateforme (année)', style: theme.textTheme.titleSmall),
-        const SizedBox(height: AppTokens.espaceS),
+        const TitreSection(titre: 'Par plateforme (année)'),
         Card(
           child: lignes.isEmpty
               ? const Padding(
@@ -843,6 +908,18 @@ class _SectionParPlateforme extends StatelessWidget {
                 )
               : Column(
                   children: [
+                    if (totalCa > 0) ...[
+                      Padding(
+                        padding: const EdgeInsets.all(AppTokens.espaceM),
+                        child: DonutRepartition(
+                          key: const Key('donut_plateformes'),
+                          tranches: tranches,
+                          titreCentre: _formatEuros.format(totalCa),
+                          sousTitreCentre: 'CA année',
+                        ),
+                      ),
+                      const Divider(),
+                    ],
                     for (final l in lignes)
                       ListTile(
                         key: Key('plateforme_${l.plateforme}'),
@@ -858,8 +935,8 @@ class _SectionParPlateforme extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Roboto',
                             color: l.benefice >= 0
-                                ? AppTokens.vertSucces
-                                : AppTokens.rougeErreur,
+                                ? couleurs.succes
+                                : couleurs.danger,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -980,7 +1057,7 @@ class _SectionLots extends StatelessWidget {
                       Text(
                         'Lot rentabilisé ✓',
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppTokens.vertSucces,
+                          color: CouleursMetier.de(context).succes,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -1010,11 +1087,12 @@ class _SectionInsights extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final couleurs = CouleursMetier.de(context);
     final couleurScore = switch (score.score) {
-      >= 80 => AppTokens.vertSucces,
-      >= 60 => AppTokens.vertMarque,
-      >= 40 => AppTokens.ambreAvertissement,
-      _ => AppTokens.rougeErreur,
+      >= 80 => couleurs.succes,
+      >= 60 => theme.colorScheme.primary,
+      >= 40 => couleurs.alerte,
+      _ => couleurs.danger,
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1088,8 +1166,10 @@ class _SectionInsights extends StatelessWidget {
                       TypeInsight.info => Icons.lightbulb_outline,
                     },
                     color: switch (insights[i].type) {
-                      TypeInsight.positif => AppTokens.vertSucces,
-                      TypeInsight.attention => AppTokens.ambreAvertissement,
+                      TypeInsight.positif => CouleursMetier.de(context).succes,
+                      TypeInsight.attention => CouleursMetier.de(
+                        context,
+                      ).alerte,
                       TypeInsight.info => theme.colorScheme.primary,
                     },
                   ),

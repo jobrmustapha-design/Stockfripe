@@ -11,6 +11,7 @@ import '../../../core/theme/app_tokens.dart';
 /// directement dans l'état final.
 
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
+final _formatPourcent = NumberFormat('0.0', 'fr_FR');
 
 bool _animationsReduites(BuildContext context) =>
     MediaQuery.of(context).disableAnimations;
@@ -40,6 +41,38 @@ class CompteurEurosAnime extends StatelessWidget {
       curve: Curves.easeOutCubic,
       builder: (context, v, _) =>
           Text(_formatEuros.format(v), key: cleTexte, style: style),
+    );
+  }
+}
+
+/// Compteur de pourcentage animé : une fraction (0,423) s'affiche
+/// « 42,3 % ». Anime depuis la valeur précédente quand elle change.
+class CompteurPourcentAnime extends StatelessWidget {
+  const CompteurPourcentAnime({
+    super.key,
+    required this.valeur,
+    required this.cleTexte,
+    this.style,
+  });
+
+  final double valeur;
+  final Key cleTexte;
+  final TextStyle? style;
+
+  static String formater(double fraction) =>
+      '${_formatPourcent.format(fraction * 100)} %';
+
+  @override
+  Widget build(BuildContext context) {
+    if (_animationsReduites(context)) {
+      return Text(formater(valeur), key: cleTexte, style: style);
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: valeur),
+      duration: const Duration(milliseconds: 800),
+      curve: Curves.easeOutCubic,
+      builder: (context, v, _) =>
+          Text(formater(v), key: cleTexte, style: style),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/couleurs_metier.dart';
 import '../domain/prevision_tresorerie.dart';
 
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
@@ -61,8 +62,8 @@ class SectionPrevision extends StatelessWidget {
                         titre: 'Bénéfice attendu',
                         valeur: _formatEuros.format(prevision.beneficeAttendu),
                         couleur: prevision.beneficeAttendu >= 0
-                            ? AppTokens.vertSucces
-                            : AppTokens.rougeErreur,
+                            ? CouleursMetier.de(context).succes
+                            : CouleursMetier.de(context).danger,
                       ),
                     ],
                   ),

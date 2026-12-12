@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/couleurs_metier.dart';
 import '../domain/stats_avancees.dart';
 
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
@@ -160,6 +161,7 @@ class _BarresTop extends StatelessWidget {
         .map((l) => l.benefice.abs())
         .fold<double>(0, (m, v) => v > m ? v : m);
     final sansAnimation = MediaQuery.disableAnimationsOf(context);
+    final couleurs = CouleursMetier.de(context);
     return Column(
       children: [
         for (final ligne in lignes)
@@ -198,9 +200,9 @@ class _BarresTop extends StatelessWidget {
                         value: valeur,
                         minHeight: 10,
                         color: ligne.benefice >= 0
-                            ? AppTokens.vertSucces
-                            : AppTokens.rougeErreur,
-                        backgroundColor: AppTokens.vertSucces.withValues(
+                            ? couleurs.succes
+                            : couleurs.danger,
+                        backgroundColor: couleurs.succes.withValues(
                           alpha: 0.12,
                         ),
                       ),
@@ -214,8 +216,8 @@ class _BarresTop extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Roboto',
                     color: ligne.benefice >= 0
-                        ? AppTokens.vertSucces
-                        : AppTokens.rougeErreur,
+                        ? couleurs.succes
+                        : couleurs.danger,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
