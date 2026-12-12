@@ -6,20 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
-
-/// Mode de thème de l'application.
-///
-/// Un paramètre d'URL `?theme=clair` ou `?theme=sombre` force le thème
-/// (utilisé pour les captures d'écran et la QA). Sans paramètre, le thème
-/// suit la préférence du système.
-final themeModeProvider = Provider<ThemeMode>((ref) {
-  final parametre = Uri.base.queryParameters['theme'];
-  return switch (parametre) {
-    'clair' => ThemeMode.light,
-    'sombre' => ThemeMode.dark,
-    _ => ThemeMode.system,
-  };
-});
+import 'features/reglages/application/theme_prefs_provider.dart';
 
 /// Application racine : thème clair/sombre et navigation par onglets.
 class StockFripeApp extends ConsumerWidget {

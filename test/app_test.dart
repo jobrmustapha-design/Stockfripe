@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stockfripe/app.dart';
 import 'package:stockfripe/core/data/database.dart';
+import 'package:stockfripe/features/reglages/application/theme_prefs_provider.dart';
 
 import 'helpers.dart';
 
@@ -30,7 +31,7 @@ void main() {
         'Stock': 'Aucun article',
         'Ventes': 'Aucune vente',
         'Bilan': 'Bénéfice du mois',
-        'Réglages': 'Arrive à l’étape 5',
+        'Réglages': 'Frais par plateforme',
       };
       for (final entree in onglets.entries) {
         await tester.tap(find.text(entree.key));

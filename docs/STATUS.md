@@ -1,6 +1,18 @@
 # StockFripe — état d'avancement
 
-Dernière mise à jour : 12 décembre 2026 (étape 4).
+Dernière mise à jour : 12 décembre 2026 (étape 5).
+
+## Étape 5 — Réglages, export CSV, thème : TERMINÉE
+
+Fait :
+
+- [x] Édition des profils de frais par plateforme (persistée en base).
+- [x] Export CSV des ventes (format Excel FR, share_plus + repli copie).
+- [x] Thème système/clair/sombre persisté (shared_preferences).
+- [x] Mention « application indépendante, non affiliée » dans À propos.
+- [x] Accessibilité : contrastes testés depuis l'étape 1, libellés
+      sémantiques des champs et boutons, cibles tactiles 48 dp.
+- [x] 5 nouveaux tests (3 CSV, 2 widgets Réglages) : 42 au total.
 
 ## Étape 4 — Tableau de bord : TERMINÉE
 
@@ -77,5 +89,5 @@ sur le dépôt (résolu le 12/12 par activation, sans changer aucun réglage).
 
 ## Prochaine étape
 
-Étape 5 : réglages (édition des profils de frais, export CSV des ventes,
-thème persistant, accessibilité).
+Étape 6 : abonnement et paywall avec faux fournisseur (interface
+d'abstraction prête pour RevenueCat), plafond gratuit de 20 articles.

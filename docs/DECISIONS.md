@@ -117,3 +117,16 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
 - Le graphique des 6 derniers mois est un histogramme maison (widgets +
   Container), sans bibliothèque de graphiques (brief : pas de dépendance
   inutile).
+
+### D14. Réglages, export CSV et thème persisté (étape 5)
+
+- L'édition des profils de frais vit dans Réglages (dialogue par
+  plateforme) ; l'édition rapide dans Calcul rapide écrit dans la même base.
+- Export CSV : séparateur « ; » et montants à virgule (Excel français),
+  texte entre guillemets échappés, fonction pure testée. Envoi via
+  share_plus (partage / téléchargement web), repli dialogue + copie presse-
+  papiers.
+- Thème persisté avec shared_preferences (« système » par défaut) ; le
+  paramètre d'URL ?theme= reste prioritaire pour les captures.
+- « Application indépendante, non affiliée » affiché dans À propos
+  (conformité marques) ; les liens Confidentialité/CGU arrivent à l'étape 7.
