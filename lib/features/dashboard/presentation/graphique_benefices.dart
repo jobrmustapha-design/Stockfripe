@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:intl/intl.dart';
+// intl définit sa propre TextDirection : on la masque pour garder celle de
+// Flutter (TextDirection.ltr).
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_tokens.dart';

@@ -359,8 +359,9 @@ _Tendance? _tendance(
 String _lireTendance(_Tendance? t, {required bool comparer}) {
   if (!comparer) return '';
   if (t == null) return ' Pas de comparaison disponible.';
-  if (t.sens == SensVariation.stable)
+  if (t.sens == SensVariation.stable) {
     return ' Stable par rapport à la période précédente.';
+  }
   final mot = t.sens == SensVariation.hausse ? 'hausse' : 'baisse';
   return ' En $mot de ${t.texte.substring(1)} par rapport à la période précédente.';
 }

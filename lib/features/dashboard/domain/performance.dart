@@ -3,6 +3,7 @@
 /// Fonctions pures, sans dépendance à Flutter ni à Drift : tout est
 /// calculé à partir de [LigneVente] et d'une date « maintenant » injectée,
 /// ce qui rend les tests déterministes.
+library;
 
 /// Période d'analyse choisie par l'utilisateur.
 enum Periode {
