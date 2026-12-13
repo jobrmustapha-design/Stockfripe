@@ -38,6 +38,7 @@ class BannierePublicite extends ConsumerWidget {
     if (!afficher) return const SizedBox.shrink();
 
     final theme = Theme.of(context);
+    final message = messagePubliciteDuJour(DateTime.now());
     return AnimatedSize(
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
@@ -50,71 +51,72 @@ class BannierePublicite extends ConsumerWidget {
           AppTokens.espaceM,
           0,
         ),
-        child: Container(
+        // Toute la bannière est cliquable (cible large, pas de bouton
+        // « Découvrir » qui volait la moitié de la largeur et tronquait le
+        // message). La croix reste un bouton à part.
+        child: Material(
           key: const Key('banniere_publicite'),
-          decoration: BoxDecoration(
-            gradient: AppTokens.degradeSignature,
-            borderRadius: BorderRadius.circular(AppTokens.rayonL),
-            border: Border.all(
-              color: AppTokens.cyanElectrique.withValues(alpha: 0.35),
+          color: Colors.transparent,
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: _degradeBanniere,
+              borderRadius: BorderRadius.circular(AppTokens.rayonL),
+              border: Border.all(
+                color: AppTokens.cyanElectrique.withValues(alpha: 0.35),
+              ),
             ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTokens.espaceM,
-              vertical: AppTokens.espaceS,
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.workspace_premium_outlined,
-                  color: AppTokens.dorePremium,
+            child: InkWell(
+              key: const Key('publicite_decouvrir'),
+              borderRadius: BorderRadius.circular(AppTokens.rayonL),
+              onTap: () => context.go('/abonnement'),
+              child: Padding(
+                padding: const EdgeInsets.only(
+                  left: AppTokens.espaceM,
+                  top: AppTokens.espaceXs,
+                  bottom: AppTokens.espaceXs,
                 ),
-                const SizedBox(width: AppTokens.espaceS),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Publicité · StockFripe Premium',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppTokens.limeAccent,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(
-                        messagePubliciteDuJour(DateTime.now()),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppTokens.creme,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                TextButton(
-                  key: const Key('publicite_decouvrir'),
-                  onPressed: () => context.go('/abonnement'),
-                  child: const Text(
-                    'Découvrir',
-                    style: TextStyle(
-                      fontFamily: 'Roboto',
-                      color: AppTokens.limeAccent,
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.workspace_premium_outlined,
+                      color: AppTokens.dorePremium,
                     ),
-                  ),
+                    const SizedBox(width: AppTokens.espaceS),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Publicité',
+                            maxLines: 1,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppTokens.limeAccent,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            message,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: AppTokens.creme,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, color: AppTokens.creme),
+                    IconButton(
+                      key: const Key('publicite_fermer'),
+                      tooltip: 'Masquer pour cette session',
+                      onPressed: () =>
+                          ref.read(publiciteFermeeProvider.notifier).fermer(),
+                      icon: const Icon(Icons.close, color: AppTokens.creme),
+                    ),
+                  ],
                 ),
-                IconButton(
-                  key: const Key('publicite_fermer'),
-                  tooltip: 'Masquer pour cette session',
-                  onPressed: () =>
-                      ref.read(publiciteFermeeProvider.notifier).fermer(),
-                  icon: const Icon(Icons.close, color: AppTokens.creme),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -122,3 +124,11 @@ class BannierePublicite extends ConsumerWidget {
     );
   }
 }
+
+/// Dégradé plus sombre que le dégradé signature : le texte crème et cyan
+/// reste lisible (contraste ≥ 5) sur toute la largeur de la bannière.
+const _degradeBanniere = LinearGradient(
+  begin: Alignment.centerLeft,
+  end: Alignment.centerRight,
+  colors: [AppTokens.nuitProfonde, AppTokens.foretProfond, Color(0xFF173F9E)],
+);

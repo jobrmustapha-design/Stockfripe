@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/couleurs_metier.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../abonnement/application/gating.dart';
 import '../../notifications/presentation/notifications_page.dart';
@@ -13,6 +14,7 @@ import '../application/profils_frais_provider.dart';
 import '../domain/calcul_marge.dart';
 import '../domain/prix_plancher.dart';
 import '../domain/prix_psychologiques.dart';
+import '../domain/verdict_marge.dart';
 import '../../terrain/presentation/actions_rapides.dart';
 import 'calculateur_envoi.dart';
 
@@ -105,185 +107,353 @@ class _CalculPageState extends ConsumerState<CalculPage> {
         ],
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppTokens.espaceM),
+        child: Column(
           children: [
-            TextField(
-              key: const Key('champ_prix_achat'),
-              controller: _prixAchat,
-              autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: const InputDecoration(
-                labelText: 'Prix d’achat',
-                suffixText: '€',
-              ),
-            ),
-            const SizedBox(height: AppTokens.espaceM),
-            TextField(
-              key: const Key('champ_prix_vente'),
-              controller: _prixVente,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: const InputDecoration(
-                labelText: 'Prix de revente visé',
-                suffixText: '€',
-              ),
-            ),
-            const SizedBox(height: AppTokens.espaceM),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    key: const Key('champ_frais_envoi'),
-                    controller: _fraisEnvoi,
+            // Marge en direct, toujours visible : au-dessus du clavier on
+            // ne voit plus la carte de résultat, tout en bas de la liste.
+            _BandeauMargeEnDirect(resultat: resultat, saisie: saisie),
+            Expanded(
+              child: ListView(
+                // Faire défiler la liste ferme le clavier : on lit le résultat.
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.all(AppTokens.espaceM),
+                children: [
+                  TextField(
+                    key: const Key('champ_prix_achat'),
+                    controller: _prixAchat,
+                    autofocus: true,
+                    textInputAction: TextInputAction.next,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
                     decoration: const InputDecoration(
-                      labelText: 'Frais d’envoi',
+                      labelText: 'Prix d’achat',
                       suffixText: '€',
                     ),
                   ),
-                ),
-                const SizedBox(width: AppTokens.espaceM),
-                Expanded(
-                  child: TextField(
-                    key: const Key('champ_autres_frais'),
-                    controller: _autresFrais,
+                  const SizedBox(height: AppTokens.espaceM),
+                  TextField(
+                    key: const Key('champ_prix_vente'),
+                    controller: _prixVente,
+                    textInputAction: TextInputAction.next,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
                     decoration: const InputDecoration(
-                      labelText: 'Autres frais',
+                      labelText: 'Prix de revente visé',
                       suffixText: '€',
                     ),
                   ),
+                  const SizedBox(height: AppTokens.espaceM),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          key: const Key('champ_frais_envoi'),
+                          controller: _fraisEnvoi,
+                          textInputAction: TextInputAction.next,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          decoration: const InputDecoration(
+                            labelText: 'Frais d’envoi',
+                            suffixText: '€',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppTokens.espaceM),
+                      Expanded(
+                        child: TextField(
+                          key: const Key('champ_autres_frais'),
+                          controller: _autresFrais,
+                          textInputAction: TextInputAction.done,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          decoration: const InputDecoration(
+                            labelText: 'Autres frais',
+                            suffixText: '€',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppTokens.espaceM),
+                  SelecteurPlateforme(
+                    key: const Key('choix_plateforme'),
+                    valeur: profil.plateforme,
+                    onSelected: (valeur) {
+                      if (valeur != null) {
+                        ref
+                            .read(plateformeSelectionneeProvider.notifier)
+                            .choisir(valeur);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: AppTokens.espaceS),
+                  _EditeurProfil(profil: profil),
+                  const SizedBox(height: AppTokens.espaceS),
+                  // Rappel discret (et non plus un gros bloc coloré qui repoussait
+                  // le résultat hors de l'écran).
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppTokens.espaceXs,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.info_outline,
+                          size: 18,
+                          color: CouleursMetier.de(context).alerte,
+                        ),
+                        const SizedBox(width: AppTokens.espaceS),
+                        Expanded(
+                          child: Text(
+                            'Les frais de plateforme changent : les valeurs sont '
+                            'à personnaliser. Vérifiez les conditions actuelles '
+                            'de la plateforme avant de compter sur cette marge.',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppTokens.espaceL),
+                  const ActionsRapides(),
+                  const SizedBox(height: AppTokens.espaceL),
+                  if (saisie)
+                    _CarteResultat(
+                      resultat: resultat,
+                      prixVente: entree.prixVente,
+                      tauxCotisations: tauxCotisations,
+                    ),
+                  if (entree.prixVente > 0) ...[
+                    const SizedBox(height: AppTokens.espaceM),
+                    _SuggestionsPrixPsychologiques(
+                      suggestions: suggestionsPrixPsychologiques(entree),
+                      onChoisir: (prix) {
+                        _prixVente.text = prix
+                            .toStringAsFixed(2)
+                            .replaceAll('.', ',');
+                      },
+                    ),
+                  ],
+                  const SizedBox(height: AppTokens.espaceL),
+                  _OutilsNegociation(
+                    entree: entree,
+                    profil: profil,
+                    tauxCotisations: tauxCotisations,
+                    cible: cible,
+                    controleurCible: _margeCible,
+                    controleurOffre: _offreRecue,
+                    cibleEnPourcent: _cibleEnPourcent,
+                    onCibleEnPourcent: (v) =>
+                        setState(() => _cibleEnPourcent = v),
+                  ),
+                  const SizedBox(height: AppTokens.espaceM),
+                  CalculateurEnvoi(
+                    onUtiliser: (prix) {
+                      _fraisEnvoi.text = prix
+                          .toStringAsFixed(2)
+                          .replaceAll('.', ',');
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Frais d’envoi remplis avec l’estimation '
+                            'indicative choisie.',
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: AppTokens.espaceM),
+                  const SizedBox(height: AppTokens.espaceM),
+                  FilledButton.icon(
+                    key: const Key('bouton_ajouter_stock'),
+                    onPressed: () {
+                      // Reprend les valeurs saisies dans le formulaire d'article.
+                      final params = <String, String>{
+                        if (parseMontant(_prixAchat.text) != null)
+                          'prixAchat': _prixAchat.text,
+                        if (parseMontant(_prixVente.text) != null)
+                          'prixVente': _prixVente.text,
+                        if (parseMontant(_fraisEnvoi.text) != null)
+                          'envoi': _fraisEnvoi.text,
+                        if (parseMontant(_autresFrais.text) != null)
+                          'autres': _autresFrais.text,
+                        'plateforme': profil.plateforme,
+                      };
+                      allerAjouterArticle(
+                        context,
+                        ref,
+                        cible: Uri(
+                          path: '/stock/nouveau',
+                          queryParameters: params,
+                        ).toString(),
+                      );
+                    },
+                    icon: const Icon(Icons.add),
+                    label: const Text('Ajouter au stock'),
+                  ),
+                  const SizedBox(height: AppTokens.espaceM),
+                  OutlinedButton.icon(
+                    key: const Key('bouton_brocante_calcul'),
+                    onPressed: () => context.go('/brocante'),
+                    icon: const Icon(Icons.storefront_outlined),
+                    label: const Text('Mode brocante'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Bandeau de marge en direct, fixé en haut de l'écran : le chiffre clé
+/// reste visible pendant la saisie, avec un verdict lisible (icône + mot,
+/// jamais la couleur seule).
+class _BandeauMargeEnDirect extends StatelessWidget {
+  const _BandeauMargeEnDirect({required this.resultat, required this.saisie});
+
+  final ResultatCalcul resultat;
+  final bool saisie;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final sombre = theme.brightness == Brightness.dark;
+    final couleurs = CouleursMetier.de(context);
+
+    if (!saisie) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppTokens.espaceM,
+          AppTokens.espaceS,
+          AppTokens.espaceM,
+          0,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.calculate_outlined,
+              size: 20,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+            ),
+            const SizedBox(width: AppTokens.espaceS),
+            Expanded(
+              child: Text(
+                'Saisissez vos prix : la marge s’affiche ici en direct.',
+                key: const Key('marge_en_direct_vide'),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
                 ),
-              ],
+              ),
             ),
-            const SizedBox(height: AppTokens.espaceM),
-            SelecteurPlateforme(
-              key: const Key('choix_plateforme'),
-              valeur: profil.plateforme,
-              onSelected: (valeur) {
-                if (valeur != null) {
-                  ref
-                      .read(plateformeSelectionneeProvider.notifier)
-                      .choisir(valeur);
-                }
-              },
-            ),
-            const SizedBox(height: AppTokens.espaceS),
-            _EditeurProfil(profil: profil),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              color: AppTokens.ambreAvertissement.withValues(alpha: 0.12),
-              child: const Padding(
-                padding: EdgeInsets.all(AppTokens.espaceM),
-                child: Row(
+          ],
+        ),
+      );
+    }
+
+    final verdict = verdictMarge(
+      margeNette: resultat.margeNette,
+      margePourcent: resultat.margePourcent,
+    );
+    final couleur = switch (verdict) {
+      VerdictMarge.perte => couleurs.danger,
+      VerdictMarge.faible => couleurs.alerte,
+      VerdictMarge.correcte => theme.colorScheme.primary,
+      VerdictMarge.bonne => couleurs.succes,
+    };
+    final icone = switch (verdict) {
+      VerdictMarge.perte => Icons.trending_down,
+      VerdictMarge.faible => Icons.remove_circle_outline,
+      VerdictMarge.correcte => Icons.check_circle_outline,
+      VerdictMarge.bonne => Icons.verified_outlined,
+    };
+    final pourcent = resultat.margePourcent;
+    final texteMarge = _formatEuros.format(resultat.margeNette);
+    final description =
+        'Marge nette $texteMarge, ${verdict.libelle}'
+        '${pourcent == null ? '' : ', ${_formatPourcent.format(pourcent)} % du prix de vente'}.';
+
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      excludeSemantics: true,
+      label: description,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppTokens.espaceM,
+          AppTokens.espaceS,
+          AppTokens.espaceM,
+          0,
+        ),
+        child: AnimatedContainer(
+          duration: AppTokens.dureeRapide,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTokens.espaceM,
+            vertical: AppTokens.espaceS,
+          ),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(AppTokens.rayonL),
+            border: Border.all(color: couleur, width: 1.5),
+            boxShadow: AppTokens.ombreCarte(sombre),
+          ),
+          child: Row(
+            children: [
+              Icon(icone, color: couleur, size: 28),
+              const SizedBox(width: AppTokens.espaceS),
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.info_outline,
-                      color: AppTokens.ambreAvertissement,
+                    Text(
+                      verdict.libelle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: couleur,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                    SizedBox(width: AppTokens.espaceS),
-                    Expanded(
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
                       child: Text(
-                        'Les frais de plateforme changent : les valeurs sont '
-                        'à personnaliser. Vérifiez les conditions actuelles '
-                        'de la plateforme avant de compter sur cette marge.',
+                        texteMarge,
+                        key: const Key('marge_en_direct'),
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          color: couleur,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: AppTokens.espaceL),
-            const ActionsRapides(),
-            const SizedBox(height: AppTokens.espaceL),
-            if (saisie)
-              _CarteResultat(
-                resultat: resultat,
-                prixVente: entree.prixVente,
-                tauxCotisations: tauxCotisations,
-              ),
-            if (entree.prixVente > 0) ...[
-              const SizedBox(height: AppTokens.espaceM),
-              _SuggestionsPrixPsychologiques(
-                suggestions: suggestionsPrixPsychologiques(entree),
-                onChoisir: (prix) {
-                  _prixVente.text = prix
-                      .toStringAsFixed(2)
-                      .replaceAll('.', ',');
-                },
-              ),
-            ],
-            const SizedBox(height: AppTokens.espaceL),
-            _OutilsNegociation(
-              entree: entree,
-              profil: profil,
-              tauxCotisations: tauxCotisations,
-              cible: cible,
-              controleurCible: _margeCible,
-              controleurOffre: _offreRecue,
-              cibleEnPourcent: _cibleEnPourcent,
-              onCibleEnPourcent: (v) => setState(() => _cibleEnPourcent = v),
-            ),
-            const SizedBox(height: AppTokens.espaceM),
-            CalculateurEnvoi(
-              onUtiliser: (prix) {
-                _fraisEnvoi.text = prix.toStringAsFixed(2).replaceAll('.', ',');
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Frais d’envoi remplis avec l’estimation '
-                      'indicative choisie.',
+              if (pourcent != null)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${_formatPourcent.format(pourcent)} %',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: AppTokens.espaceM),
-            const SizedBox(height: AppTokens.espaceM),
-            FilledButton.icon(
-              key: const Key('bouton_ajouter_stock'),
-              onPressed: () {
-                // Reprend les valeurs saisies dans le formulaire d'article.
-                final params = <String, String>{
-                  if (parseMontant(_prixAchat.text) != null)
-                    'prixAchat': _prixAchat.text,
-                  if (parseMontant(_prixVente.text) != null)
-                    'prixVente': _prixVente.text,
-                  if (parseMontant(_fraisEnvoi.text) != null)
-                    'envoi': _fraisEnvoi.text,
-                  if (parseMontant(_autresFrais.text) != null)
-                    'autres': _autresFrais.text,
-                  'plateforme': profil.plateforme,
-                };
-                allerAjouterArticle(
-                  context,
-                  ref,
-                  cible: Uri(
-                    path: '/stock/nouveau',
-                    queryParameters: params,
-                  ).toString(),
-                );
-              },
-              icon: const Icon(Icons.add),
-              label: const Text('Ajouter au stock'),
-            ),
-            const SizedBox(height: AppTokens.espaceM),
-            OutlinedButton.icon(
-              key: const Key('bouton_brocante_calcul'),
-              onPressed: () => context.go('/brocante'),
-              icon: const Icon(Icons.storefront_outlined),
-              label: const Text('Mode brocante'),
-            ),
-          ],
+                    Text('du prix de vente', style: theme.textTheme.bodySmall),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     );

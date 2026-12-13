@@ -5,7 +5,9 @@ import '../application/photo_stockage.dart';
 import '../domain/photo_article.dart';
 
 /// Affiche la photo d'un article (fichier local ou data URL web),
-/// avec repli sur le logo de marque si absente ou illisible.
+/// avec repli sur une pastille neutre si absente ou illisible (le logo de
+/// l'app comme repli faisait croire que tous les articles avaient la
+/// même photo).
 class PhotoArticle extends StatelessWidget {
   const PhotoArticle({
     super.key,
@@ -31,15 +33,10 @@ class PhotoArticle extends StatelessWidget {
     }
     final bord = BorderRadius.circular(rayon);
     if (fournisseur == null) {
-      return ClipRRect(
-        borderRadius: bord,
-        child: Image.asset(
-          'assets/icon/app_icon.png',
-          width: taille,
-          height: taille,
-          fit: BoxFit.cover,
-          semanticLabel: 'Pas de photo',
-        ),
+      return _PhotoAbsente(
+        taille: taille,
+        rayon: rayon,
+        libelle: 'Pas de photo',
       );
     }
     return ClipRRect(
@@ -50,12 +47,48 @@ class PhotoArticle extends StatelessWidget {
         height: taille,
         fit: BoxFit.cover,
         semanticLabel: 'Photo de l’article',
-        errorBuilder: (context, erreur, pile) => Image.asset(
-          'assets/icon/app_icon.png',
-          width: taille,
-          height: taille,
-          fit: BoxFit.cover,
-          semanticLabel: 'Photo illisible',
+        errorBuilder: (context, erreur, pile) => _PhotoAbsente(
+          taille: taille,
+          rayon: rayon,
+          libelle: 'Photo illisible',
+        ),
+      ),
+    );
+  }
+}
+
+/// Repli neutre : pastille teintée avec une icône « image », qui se lit
+/// d'un coup d'œil comme « pas de photo » (et non comme une vraie photo).
+class _PhotoAbsente extends StatelessWidget {
+  const _PhotoAbsente({
+    required this.taille,
+    required this.rayon,
+    required this.libelle,
+  });
+
+  final double taille;
+  final double rayon;
+  final String libelle;
+
+  @override
+  Widget build(BuildContext context) {
+    final schema = Theme.of(context).colorScheme;
+    return Semantics(
+      image: true,
+      label: libelle,
+      excludeSemantics: true,
+      child: Container(
+        width: taille,
+        height: taille,
+        decoration: BoxDecoration(
+          color: schema.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(rayon),
+          border: Border.all(color: schema.outlineVariant),
+        ),
+        child: Icon(
+          Icons.image_outlined,
+          size: taille * 0.45,
+          color: schema.onSurface.withValues(alpha: 0.6),
         ),
       ),
     );

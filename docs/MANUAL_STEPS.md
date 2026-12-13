@@ -57,29 +57,82 @@ Settings → Deploy keys.
 
 ### 3.1 Créer les produits d'abonnement
 
-- **App Store Connect** : groupe d'abonnements, mensuel (~4,99 €) et annuel
-  (~39,99 €) avec **essai gratuit**, textes en français.
-- **Google Play Console** : mêmes produits (base plans + offre d'essai).
+Utiliser **exactement** ces identifiants de produit (ce sont ceux du faux
+fournisseur de développement, les écrans n'en dépendent pas mais les tests
+et la démo oui) :
 
-### 3.2 Créer le compte RevenueCat
+| Produit | Identifiant | Prix indicatif | Essai |
+|---|---|---|---|
+| Mensuel | `premium_mensuel` | ~4,99 € | 7 jours |
+| Annuel | `premium_annuel` | ~39,99 € | 7 jours |
+
+- **App Store Connect** : un groupe d'abonnements « StockFripe Premium »
+  contenant les deux produits, avec offre d'essai gratuit de 7 jours,
+  textes en français.
+- **Google Play Console** : deux abonnements (`premium_mensuel`,
+  `premium_annuel`), chacun avec un *base plan* et une offre d'essai gratuit
+  de 7 jours.
+
+### 3.2 Créer le compte RevenueCat et brancher l'app
 
 1. S'inscrire sur https://app.revenuecat.com (gratuit sous 2 500 $ de
    revenus mensuels suivis).
 2. Créer un projet, y lier l'app iOS (clé partagée App Store Connect) et
-   l'app Android (credentials Play Console).
-3. Créer les produits et l'offering par défaut ; récupérer les **clés
-   publiques du SDK** et les mettre dans `.env` (voir `.env.example`) —
-   jamais dans le dépôt.
+   l'app Android (identifiants de service Play Console).
+3. **Entitlement** : créer un droit nommé exactement `premium` et lui
+   rattacher les deux produits.
+4. **Offering** : créer l'offering `default` (à marquer *Current*) avec deux
+   packages : **Monthly** → `premium_mensuel` et **Annual** → `premium_annuel`.
+5. Copier les deux **clés publiques du SDK** (`goog_…` pour Android,
+   `appl_…` pour iOS). Ce sont des clés *publiques*, faites pour être
+   embarquées dans l'app ; ne jamais utiliser la clé secrète.
+6. Les passer **à la compilation** (rien n'est commité) :
+
+   ```bash
+   flutter build appbundle --dart-define=REVENUECAT_API_KEY_ANDROID=goog_xxx
+   flutter build ipa       --dart-define=REVENUECAT_API_KEY_IOS=appl_xxx
+   ```
+
+7. Dans Xcode, ajouter la capacité **In-App Purchase** à la cible Runner.
+8. Tester en *sandbox* (testeurs App Store / testeurs de licence Google Play)
+   **avant** de publier : achat, annulation de la fenêtre d'achat,
+   restauration, expiration.
+
+**Garde-fou** : une application publiée sur iOS/Android *sans* clé
+RevenueCat n'affiche aucun abonnement et ne donne jamais Premium (au lieu
+d'activer le faux fournisseur, qui accorde Premium sans paiement). Pour
+tester un build release avec le faux fournisseur, ajouter
+`--dart-define=ABONNEMENT_SIMULE=true` (jamais pour un build soumis aux
+stores). La démo web et les tests gardent le faux fournisseur.
 
 ## 4. Signature et soumission (étape 7)
 
 ### 4.1 Android
 
-1. Générer un **keystore d'upload** local (`keytool`), le conserver en lieu
-   sûr (sa perte bloque les mises à jour). Il ne sera **jamais** commité.
-2. Activer **Play App Signing** dans la console (Google garde la clé
+1. Générer un **keystore d'upload** local, le conserver en lieu sûr (sa
+   perte bloque les mises à jour). Il ne sera **jamais** commité :
+
+   ```bash
+   keytool -genkey -v -keystore ~/stockfripe-upload.jks -keyalg RSA \
+     -keysize 2048 -validity 10000 -alias upload
+   ```
+
+2. Créer `android/key.properties` (ignoré par git) :
+
+   ```properties
+   storePassword=<mot de passe du keystore>
+   keyPassword=<mot de passe de la clé>
+   keyAlias=upload
+   storeFile=/chemin/absolu/vers/stockfripe-upload.jks
+   ```
+
+   Sans ce fichier, le build release est signé avec la clé de debug (un
+   avertissement s'affiche) et le Play Store le refusera.
+3. Activer **Play App Signing** dans la console (Google garde la clé
    finale).
-3. Construire l'AAB (`flutter build appbundle`) et le téléverser.
+4. Construire l'AAB (voir 3.2 pour la clé RevenueCat) et le téléverser.
+   Google Play exige, pour un compte personnel récent, un **test fermé**
+   (12 testeurs, 14 jours) avant la production.
 
 ### 4.2 iOS
 

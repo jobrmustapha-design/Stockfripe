@@ -3,6 +3,40 @@
 Dernière mise à jour : 12 décembre 2026 (étape 28, V18
 version 3.0 — accomplissements, version 3.0.0+21).
 
+## Chantier prod + UX expert (branche `feature/design-pro`) : À VÉRIFIER PAR LA CI
+
+**Écrit sans pouvoir lancer Flutter** (ni `flutter analyze`, ni
+`flutter test`, ni build) : la logique pure (performance, verdict de
+marge, aides d'abonnement, service indisponible : 35 tests) a été exécutée
+avec le SDK Dart et passe ; tout le reste (écrans, thème, Gradle) n'a été
+que relu. Si la CI échoue, c'est ce lot qu'il faut regarder en premier.
+
+Prod :
+
+- [x] Vrais achats : `RevenueCatServiceAbonnement` (`purchases_flutter`
+      12.2.0), activé seulement si une clé est passée à la compilation
+      (`--dart-define=REVENUECAT_API_KEY_ANDROID/IOS`). Voir
+      MANUAL_STEPS 3.2.
+- [x] Garde-fou : build mobile publié sans clé → `ServiceAbonnementIndisponible`
+      (jamais de Premium gratuit via le faux fournisseur).
+- [x] Paywall : achat annulé ≠ « activé », erreurs réseau expliquées,
+      catalogue vide expliqué, restauration honnête (« Aucun achat à
+      restaurer »).
+- [x] Signature Android de publication via `android/key.properties`.
+
+Design / UX :
+
+- [x] Calcul : marge en direct fixée en haut (verdict icône + mot,
+      lue par les lecteurs d'écran), avertissement discret, touche
+      « Suivant » du clavier, le défilement ferme le clavier.
+- [x] Stock : filtres sur 2 rangées défilantes (au lieu de 4-5 lignes),
+      repli de photo neutre (le logo de l'app laissait croire que tous
+      les articles avaient la même photo).
+- [x] Bannière : entièrement cliquable, message complet, dégradé AA.
+- [x] Bilan : section Performance (Mois / 3 mois / Année / Tout),
+      graphiques animés, anneau par plateforme, contrastes AA corrigés
+      (carte héros : cyan 2,3 et rouge 1,5 → ≥ 6,2).
+
 ## Étape 28 — V18 : version 3.0 — accomplissements : TERMINÉE
 
 Fait :

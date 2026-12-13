@@ -189,16 +189,14 @@ class _StockPageState extends ConsumerState<StockPage> {
                     ref.read(rechercheProvider.notifier).changer(v),
               ),
             ),
+            // Deux rangées défilantes horizontalement : les filtres ne
+            // mangent plus la moitié de l'écran avant le premier article.
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppTokens.espaceM,
-              ),
+              padding: EdgeInsets.zero,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Wrap(
-                    spacing: AppTokens.espaceS,
-                    runSpacing: AppTokens.espaceS,
+                  _RangeeDefilante(
                     children: [
                       FilterChip(
                         key: const Key('filtre_tous'),
@@ -220,9 +218,7 @@ class _StockPageState extends ConsumerState<StockPage> {
                     ],
                   ),
                   const SizedBox(height: AppTokens.espaceS),
-                  Wrap(
-                    spacing: AppTokens.espaceS,
-                    runSpacing: AppTokens.espaceS,
+                  _RangeeDefilante(
                     children: [
                       FilterChip(
                         key: const Key('filtre_dormants'),
@@ -1243,6 +1239,30 @@ class _MenuFiltre extends StatelessWidget {
         side: actif
             ? BorderSide(color: Theme.of(context).colorScheme.primary)
             : null,
+      ),
+    );
+  }
+}
+
+/// Rangée de filtres sur une seule ligne, défilante horizontalement et
+/// alignée sur les marges de l'écran (les puces passent sous le bord).
+class _RangeeDefilante extends StatelessWidget {
+  const _RangeeDefilante({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: AppTokens.espaceM),
+      child: Row(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const SizedBox(width: AppTokens.espaceS),
+            children[i],
+          ],
+        ],
       ),
     );
   }
