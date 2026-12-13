@@ -104,15 +104,7 @@ class DashboardPage extends ConsumerWidget {
                           tauxCotisations,
                 ),
               ),
-              const SizedBox(height: AppTokens.espaceL),
-              ApparitionEchelonnee(
-                index: 1,
-                child: SectionPerformance(
-                  ventes: ventes,
-                  maintenant: maintenant,
-                ),
-              ),
-              const TitreSection(titre: 'Vue d’ensemble'),
+              const SizedBox(height: AppTokens.espaceM),
               Row(
                 children: [
                   Expanded(
@@ -166,6 +158,16 @@ class DashboardPage extends ConsumerWidget {
                   maintenant: maintenant,
                 ),
                 depensesMois: totalDepensesMois(depenses, maintenant),
+              ),
+              // Après les indicateurs clés : le résumé reste en haut de page,
+              // l'analyse par période vient ensuite.
+              const SizedBox(height: AppTokens.espaceL),
+              ApparitionEchelonnee(
+                index: 1,
+                child: SectionPerformance(
+                  ventes: ventes,
+                  maintenant: maintenant,
+                ),
               ),
               const TitreSection(titre: 'Bénéfices des 6 derniers mois'),
               Card(
