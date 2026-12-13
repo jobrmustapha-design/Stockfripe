@@ -31,7 +31,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: surchargesTest(base),
+        overrides: await surchargesAvecPrefs(base),
         child: const StockFripeApp(),
       ),
     );
@@ -39,13 +39,34 @@ void main() {
 
     await tester.tap(find.text('Bilan'));
     await tester.pumpAndSettle();
+    // Les statistiques arrivent par un flux Drift asynchrone : attendre
+    // l'indicateur plutôt que supposer pumpAndSettle suffisant (CI lente).
+    for (var i = 0;
+        i < 50 && find.byKey(const Key('ind_benefice_mois')).evaluate().isEmpty;
+        i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pumpAndSettle();
 
     // Marge = 45 − 20 − 5 = 20 €.
     final beneficeMois =
         tester.widget<Text>(find.byKey(const Key('ind_benefice_mois')));
     expect(beneficeMois.data, contains('20,00'));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('ind_vendus')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    // Laisser le compteur animé arriver à sa valeur finale.
+    await tester.pumpAndSettle();
     final vendus = tester.widget<Text>(find.byKey(const Key('ind_vendus')));
     expect(vendus.data, '1');
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('ind_delai')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     final delai = tester.widget<Text>(find.byKey(const Key('ind_delai')));
     expect(delai.data, '10 j');
     await tester.scrollUntilVisible(

@@ -12,7 +12,7 @@ void main() {
     // widgets (les flux Drift peuvent émettre pendant la fermeture).
     await tester.pumpWidget(
       ProviderScope(
-        overrides: surchargesTest(base),
+        overrides: await surchargesAvecPrefs(base),
         child: const StockFripeApp(),
       ),
     );
@@ -51,7 +51,7 @@ void main() {
     // widgets (les flux Drift peuvent émettre pendant la fermeture).
     await tester.pumpWidget(
       ProviderScope(
-        overrides: surchargesTest(base),
+        overrides: await surchargesAvecPrefs(base),
         child: const StockFripeApp(),
       ),
     );
@@ -67,6 +67,8 @@ void main() {
       100,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(find.byKey(const Key('editeur_profil')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('editeur_profil')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('champ_taux')), '10');
@@ -93,11 +95,16 @@ void main() {
     // widgets (les flux Drift peuvent émettre pendant la fermeture).
     await tester.pumpWidget(
       ProviderScope(
-        overrides: surchargesTest(base),
+        overrides: await surchargesAvecPrefs(base),
         child: const StockFripeApp(),
       ),
     );
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.textContaining('frais de plateforme changent'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(
       find.textContaining('frais de plateforme changent'),
       findsOneWidget,
