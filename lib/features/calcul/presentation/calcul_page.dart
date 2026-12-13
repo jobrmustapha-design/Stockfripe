@@ -118,7 +118,7 @@ class _CalculPageState extends ConsumerState<CalculPage> {
                 // bandeau fixe réduit la hauteur visible ; sans cela, des
                 // éléments proches du bas (frais, avertissement) ne seraient
                 // plus construits tant qu'on n'a pas défilé.
-                cacheExtent: 1500,
+                scrollCacheExtent: const ScrollCacheExtent.pixels(1500),
                 // Faire défiler la liste ferme le clavier : on lit le résultat.
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
