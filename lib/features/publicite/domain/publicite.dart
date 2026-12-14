@@ -25,7 +25,7 @@ bool doitAfficherPublicite({
 /// les prix restent lus depuis le fournisseur d'abonnement).
 const messagesPublicite = <String>[
   'Passez à Premium : articles illimités et zéro publicité.',
-  'StockFripe Premium supprime cette publicité, pour toujours.',
+  'Margeo Premium supprime cette publicité, pour toujours.',
   'Votre stock grandit ? Premium lève le plafond gratuit.',
   'Premium : sans pub, sans plafond, sans compte.',
 ];

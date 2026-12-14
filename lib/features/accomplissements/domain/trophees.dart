@@ -174,7 +174,7 @@ List<Trophee> calculerTrophees({
     Trophee(
       id: 'activite_30_jours',
       titre: '30 jours d’activité',
-      description: 'Utiliser StockFripe sur 30 jours différents',
+      description: 'Utiliser Margeo sur 30 jours différents',
       icone: 'calendrier',
       valeur: jours.length.toDouble(),
       cible: 30,

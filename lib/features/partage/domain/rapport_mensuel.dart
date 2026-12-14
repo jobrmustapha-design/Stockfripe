@@ -86,7 +86,7 @@ class DonneesRapportMensuel {
 
   /// Nom de fichier PDF proposé au partage.
   String get nomFichierPdf =>
-      'rapport_stockfripe_${genereLe.year}_'
+      'rapport_margeo_${genereLe.year}_'
       '${genereLe.month.toString().padLeft(2, '0')}.pdf';
 
   /// Mention DAC7 affichée dans le rapport (indicatif, jamais

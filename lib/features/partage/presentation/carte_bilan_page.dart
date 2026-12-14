@@ -45,11 +45,11 @@ class _CarteBilanPageState extends ConsumerState<CarteBilanPage> {
           files: [
             XFile.fromData(
               octets.buffer.asUint8List(),
-              name: 'bilan_stockfripe.png',
+              name: 'bilan_margeo.png',
               mimeType: 'image/png',
             ),
           ],
-          subject: 'Mon bilan StockFripe — ${contenu.titre}',
+          subject: 'Mon bilan Margeo — ${contenu.titre}',
           text: contenu.textePartage,
         ),
       );
@@ -66,7 +66,7 @@ class _CarteBilanPageState extends ConsumerState<CarteBilanPage> {
       await SharePlus.instance.share(
         ShareParams(
           text: contenu.textePartage,
-          subject: 'Mon bilan StockFripe — ${contenu.titre}',
+          subject: 'Mon bilan Margeo — ${contenu.titre}',
         ),
       );
     } catch (_) {
@@ -191,7 +191,7 @@ class _CarteBilanVisuelle extends StatelessWidget {
               const Icon(Icons.sell_outlined, color: AppTokens.cyanElectrique),
               const SizedBox(width: AppTokens.espaceS),
               const Text(
-                'StockFripe',
+                'Margeo',
                 style: TextStyle(
                   color: blanc,
                   fontSize: 18,

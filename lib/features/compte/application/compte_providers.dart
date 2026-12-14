@@ -30,7 +30,7 @@ export '../domain/boutiques.dart' show cleNomBoutique;
 
 /// Compte local (étape 12, V3) : profil de boutique 100 % sur
 /// l'appareil. Aucun compte en ligne, aucun mot de passe, aucune
-/// donnée envoyée — c'est le positionnement de StockFripe.
+/// donnée envoyée — c'est le positionnement de Margeo.
 /// Depuis la V14 (étape 24), plusieurs profils boutiques coexistent
 /// (voir boutiques.dart) ; le nom ci-dessous est celui de l'active.
 

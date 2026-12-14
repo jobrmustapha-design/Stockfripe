@@ -263,7 +263,7 @@ class _AnnoncePageState extends ConsumerState<AnnoncePage> {
             Text(
               'Texte généré localement depuis votre fiche : relisez-le '
               'avant publication et ajustez l’état si besoin. '
-              'StockFripe ne publie rien à votre place.',
+              'Margeo ne publie rien à votre place.',
               style: theme.textTheme.bodySmall,
             ),
           ],

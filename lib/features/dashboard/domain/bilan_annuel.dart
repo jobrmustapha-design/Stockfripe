@@ -167,7 +167,7 @@ String texteBilanAnnuel(BilanAnnuel bilan) {
     'décembre',
   ];
   final lignes = <String>[
-    'StockFripe — Mon année ${bilan.annee}',
+    'Margeo — Mon année ${bilan.annee}',
     '',
     'Articles vendus : ${bilan.articlesVendus}',
     'Chiffre d’affaires : ${euros.format(bilan.chiffreAffaires)}',

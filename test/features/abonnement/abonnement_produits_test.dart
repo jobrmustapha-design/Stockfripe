@@ -27,22 +27,22 @@ void main() {
 
     test('titres fixes pour les forfaits connus', () {
       expect(
-        titreProduit(TypeForfait.mensuel, 'Premium (StockFripe)'),
+        titreProduit(TypeForfait.mensuel, 'Premium (Margeo)'),
         'Premium mensuel',
       );
       expect(
-        titreProduit(TypeForfait.annuel, 'Premium (StockFripe)'),
+        titreProduit(TypeForfait.annuel, 'Premium (Margeo)'),
         'Premium annuel',
       );
     });
 
     test('autre forfait : titre du store sans le nom de l’app', () {
       expect(
-        titreProduit(TypeForfait.autre, 'Premium à vie (StockFripe)'),
+        titreProduit(TypeForfait.autre, 'Premium à vie (Margeo)'),
         'Premium à vie',
       );
       expect(titreProduit(TypeForfait.autre, ''), 'Premium');
-      expect(titreProduit(TypeForfait.autre, '(StockFripe)'), 'Premium');
+      expect(titreProduit(TypeForfait.autre, '(Margeo)'), 'Premium');
     });
   });
 

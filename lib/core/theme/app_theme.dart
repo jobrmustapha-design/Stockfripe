@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_tokens.dart';
 import 'couleur_accent.dart';
 
-/// Construit les thèmes clair et sombre de StockFripe à partir des tokens.
+/// Construit les thèmes clair et sombre de Margeo à partir des tokens.
 /// Style « design pro » (v2.0) : surfaces teintées bleu nuit, cartes à
 /// ombre signature, champs remplis
 /// arrondis, boutons pleins de 52 dp, navigation et dialogues soignés.

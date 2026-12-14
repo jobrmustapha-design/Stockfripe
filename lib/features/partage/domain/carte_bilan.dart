@@ -66,7 +66,7 @@ class ContenuCarteBilan {
   /// Version texte de la carte (repli si le partage d'image échoue).
   String get textePartage {
     final lignes = <String>[
-      'StockFripe — mon bilan de $titre'
+      'Margeo — mon bilan de $titre'
           '${nomBoutique.trim().isEmpty ? '' : ' · ${nomBoutique.trim()}'}',
       'Ventes : $nombreVentes',
       'Chiffre d’affaires : ${_euros(chiffreAffaires)}',

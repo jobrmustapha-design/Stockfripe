@@ -360,7 +360,7 @@ class ReglagesPage extends ConsumerWidget {
                 key: const Key('tuile_presentation'),
                 leading: const Icon(Icons.slideshow_outlined),
                 title: const Text('Revoir la présentation'),
-                subtitle: const Text('Les 3 écrans de bienvenue de StockFripe'),
+                subtitle: const Text('Les 3 écrans de bienvenue de Margeo'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go('/presentation'),
               ),
@@ -388,7 +388,7 @@ class ReglagesPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'StockFripe — calculateur de marge et suivi de stock '
+                      'Margeo — calculateur de marge et suivi de stock '
                       'pour revendeurs d’occasion. Application '
                       'indépendante, non affiliée à Vinted, Leboncoin, '
                       'Vestiaire Collective, eBay ou toute autre plateforme '
@@ -497,11 +497,11 @@ class ReglagesPage extends ConsumerWidget {
           files: [
             XFile.fromData(
               utf8.encode(csv),
-              name: 'ventes_stockfripe.csv',
+              name: 'ventes_margeo.csv',
               mimeType: 'text/csv',
             ),
           ],
-          subject: 'Export des ventes StockFripe',
+          subject: 'Export des ventes Margeo',
         ),
       );
     } catch (_) {
@@ -541,7 +541,7 @@ class ReglagesPage extends ConsumerWidget {
       context,
       genererCsvLivreRecettes(ventes, depenses: depenses),
       'livre_recettes_stockfripe.csv',
-      'Livre des recettes StockFripe',
+      'Livre des recettes Margeo',
     );
   }
 

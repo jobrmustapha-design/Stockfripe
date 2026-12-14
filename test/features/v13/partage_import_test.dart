@@ -277,7 +277,7 @@ void main() {
       expect(rapport.ventes.first.nom, 'Robe');
       expect(rapport.depenses, hasLength(1));
       expect(rapport.compteursDac7, hasLength(2));
-      expect(rapport.nomFichierPdf, 'rapport_stockfripe_2026_12.pdf');
+      expect(rapport.nomFichierPdf, 'rapport_margeo_2026_12.pdf');
       expect(DonneesRapportMensuel.mentionDac7, contains('indicatifs'));
     });
 

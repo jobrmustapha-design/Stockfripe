@@ -1,7 +1,7 @@
 /// Contenus « Confiance & aide » (étape 20, V10) : pages légales
 /// intégrées et FAQ, en données structurées testables.
 ///
-/// Textes honnêtes et adaptés à StockFripe : données 100 % locales,
+/// Textes honnêtes et adaptés à Margeo : données 100 % locales,
 /// aucun compte, aucune collecte. À faire relire avant publication
 /// stores (voir docs/MANUAL_STEPS.md).
 library;
@@ -41,20 +41,20 @@ class PageLegale {
 const pageCgu = PageLegale(
   titre: 'Conditions d’utilisation',
   introduction:
-      'Bienvenue dans StockFripe. En utilisant l’application, vous '
+      'Bienvenue dans Margeo. En utilisant l’application, vous '
       'acceptez les présentes conditions. Elles sont rédigées en '
       'langage clair : prenez le temps de les lire.',
   sections: [
     SectionLegale(
       titre: '1. Le service',
       paragraphes: [
-        'StockFripe est un outil de calcul de marge et de suivi de '
+        'Margeo est un outil de calcul de marge et de suivi de '
             'stock destiné aux revendeurs d’objets d’occasion '
             '(plateformes de revente, brocantes, vide-greniers). '
             'L’application fonctionne entièrement sur votre appareil : '
             'aucun compte n’est nécessaire et aucune donnée n’est '
             'envoyée à un serveur.',
-        'StockFripe est une application indépendante. Elle n’est '
+        'Margeo est une application indépendante. Elle n’est '
             'affiliée, sponsorisée ni approuvée par Vinted, Leboncoin, '
             'eBay, Vestiaire Collective, Depop, Etsy, Amazon, Facebook '
             'Marketplace, Rakuten, Back Market, Cdiscount ou toute '
@@ -96,7 +96,7 @@ const pageCgu = PageLegale(
       titre: '4. Version gratuite, publicité et Premium',
       paragraphes: [
         'La version gratuite peut afficher une bannière publicitaire '
-            'interne promouvant StockFripe Premium. L’abonnement '
+            'interne promouvant Margeo Premium. L’abonnement '
             'Premium supprime cette publicité et lève le plafond '
             'd’articles actifs de la version gratuite.',
         'Les abonnements sont vendus et gérés par l’App Store '
@@ -112,7 +112,7 @@ const pageCgu = PageLegale(
     SectionLegale(
       titre: '5. Usage acceptable',
       paragraphes: [
-        'Vous vous engagez à utiliser StockFripe conformément à la '
+        'Vous vous engagez à utiliser Margeo conformément à la '
             'loi et aux conditions des plateformes sur lesquelles vous '
             'vendez. L’application ne se connecte pas à vos comptes de '
             'plateformes et ne publie rien à votre place : les textes '
@@ -155,14 +155,14 @@ const pageCgu = PageLegale(
 const pageConfidentialite = PageLegale(
   titre: 'Politique de confidentialité',
   introduction:
-      'Le principe de StockFripe est simple : vos données restent '
+      'Le principe de Margeo est simple : vos données restent '
       'sur votre appareil. Cette page explique précisément ce que '
       'cela signifie.',
   sections: [
     SectionLegale(
       titre: '1. Aucune collecte de données',
       paragraphes: [
-        'StockFripe ne crée aucun compte, ne demande ni adresse '
+        'Margeo ne crée aucun compte, ne demande ni adresse '
             'e-mail ni mot de passe, et n’envoie aucune donnée à un '
             'serveur. Vos articles, photos, ventes, dépenses, '
             'plateformes, réglages et sauvegardes automatiques sont '
@@ -171,7 +171,7 @@ const pageConfidentialite = PageLegale(
         'L’application n’intègre ni outil de mesure d’audience, ni '
             'traceur publicitaire, ni identifiant publicitaire. La '
             'bannière affichée en version gratuite est interne à '
-            'StockFripe (promotion de Premium) et ne transmet rien à '
+            'Margeo (promotion de Premium) et ne transmet rien à '
             'des tiers.',
       ],
     ),
@@ -190,7 +190,7 @@ const pageConfidentialite = PageLegale(
       titre: '3. Abonnements et paiements',
       paragraphes: [
         'Les abonnements Premium sont traités par l’App Store '
-            '(Apple) ou Google Play. StockFripe ne reçoit ni ne '
+            '(Apple) ou Google Play. Margeo ne reçoit ni ne '
             'conserve vos coordonnées bancaires. Le store peut '
             'transmettre à l’application le statut de votre abonnement '
             '(actif ou non) afin de débloquer les fonctions Premium, '
@@ -301,7 +301,7 @@ const faqStockFripe = <QuestionFaq>[
     reponse:
         'Oui : 12 plateformes sont pré-insérées avec leurs badges, '
         'et vous pouvez en ajouter d’autres avec votre propre '
-        'couleur et vos frais dans « Mes plateformes ». StockFripe '
+        'couleur et vos frais dans « Mes plateformes ». Margeo '
         'ne se connecte à aucun compte de plateforme : vous publiez '
         'vos annonces vous-même, l’application prépare les textes '
         'et les calculs.',
@@ -398,12 +398,12 @@ Uri lienSupport({required String versionApplication}) {
     scheme: 'mailto',
     path: adresseSupport,
     queryParameters: {
-      'subject': 'StockFripe — demande d’aide (version $versionApplication)',
+      'subject': 'Margeo — demande d’aide (version $versionApplication)',
       'body':
           'Bonjour,\n\n'
           'Décrivez votre question ou le problème rencontré :\n\n\n'
           '—\n'
-          'Application : StockFripe $versionApplication\n'
+          'Application : Margeo $versionApplication\n'
           'Appareil : (modèle et système, si vous le connaissez)',
     },
   );

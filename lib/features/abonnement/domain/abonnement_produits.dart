@@ -1,5 +1,5 @@
 /// Aides pures (sans SDK) pour transformer les produits d'un store en
-/// produits StockFripe. Testées sans plateforme ; le service RevenueCat
+/// produits Margeo. Testées sans plateforme ; le service RevenueCat
 /// s'en sert pour garder sa propre logique minimale.
 library;
 
@@ -30,7 +30,7 @@ String libellePeriode(TypeForfait type) => switch (type) {
 };
 
 /// Titre affiché : fixe pour les forfaits connus (les titres des stores
-/// contiennent souvent le nom de l'app, ex. « Premium (StockFripe) »),
+/// contiennent souvent le nom de l'app, ex. « Premium (Margeo) »),
 /// sinon le titre du store nettoyé de ce suffixe.
 String titreProduit(TypeForfait type, String titreStore) {
   switch (type) {

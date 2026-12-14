@@ -43,7 +43,7 @@ class PlateformesPage extends ConsumerWidget {
             const Text(
               'Activez les plateformes que vous utilisez, réglez leurs '
               'frais et ajoutez les vôtres avec votre badge. Badges '
-              'originaux : StockFripe est indépendante et non affiliée '
+              'originaux : Margeo est indépendante et non affiliée '
               'aux plateformes citées.',
             ),
             const SizedBox(height: AppTokens.espaceM),

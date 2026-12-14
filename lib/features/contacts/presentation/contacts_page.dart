@@ -240,11 +240,11 @@ class _ContactsPageState extends ConsumerState<ContactsPage> {
           files: [
             XFile.fromData(
               utf8.encode(contenu),
-              name: 'contacts_stockfripe.csv',
+              name: 'contacts_margeo.csv',
               mimeType: 'text/csv',
             ),
           ],
-          subject: 'Export des contacts StockFripe',
+          subject: 'Export des contacts Margeo',
         ),
       );
     } catch (_) {

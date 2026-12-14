@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Design tokens de StockFripe — identité « design pro » (étape 18, v2.0).
+/// Design tokens de Margeo — identité « design pro » (étape 18, v2.0).
 ///
 /// Source unique de vérité pour les couleurs, les espacements, les rayons,
 /// la typographie et les durées. Aucune valeur visuelle « en dur » ailleurs

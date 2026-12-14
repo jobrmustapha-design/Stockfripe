@@ -90,7 +90,6 @@ class DashboardPage extends ConsumerWidget {
                 child: _CarteHeros(
                   beneficeMois: s.beneficeMois,
                   beneficeAnnee: s.beneficeAnnee,
-                  serie: [for (final m in s.beneficesParMois) m.montant],
                   tendance: tendanceMois(ventes, maintenant),
                   beneficeMoisApresCotisations:
                       s.beneficeMois -
@@ -395,7 +394,7 @@ extension _RapportMensuel on DashboardPage {
     );
     try {
       await SharePlus.instance.share(
-        ShareParams(text: rapport, subject: 'Rapport mensuel StockFripe'),
+        ShareParams(text: rapport, subject: 'Rapport mensuel Margeo'),
       );
     } catch (_) {
       if (context.mounted) {
@@ -431,16 +430,12 @@ class _CarteHeros extends StatelessWidget {
   const _CarteHeros({
     required this.beneficeMois,
     required this.beneficeAnnee,
-    required this.serie,
     required this.tendance,
     required this.beneficeMoisApresCotisations,
   });
 
   final double beneficeMois;
   final double beneficeAnnee;
-
-  /// Bénéfices des 6 derniers mois (courbe en bas de la carte).
-  final List<double> serie;
   final TendanceMois tendance;
   final double beneficeMoisApresCotisations;
 
@@ -545,18 +540,6 @@ class _CarteHeros extends StatelessWidget {
                 couleur: AppTokens.creme,
               ),
             ],
-          ),
-          const SizedBox(height: AppTokens.espaceM),
-          SparklineBenefices(
-            valeurs: serie,
-            couleur: AppTokens.limeAccent,
-            hauteur: 48,
-          ),
-          Text(
-            'Évolution sur 6 mois',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: AppTokens.creme.withValues(alpha: 0.85),
-            ),
           ),
         ],
       ),

@@ -71,7 +71,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   children: const [
                     _EcranPresentation(
                       visuel: LogoMarque(taille: 128),
-                      titre: 'Bienvenue sur StockFripe',
+                      titre: 'Bienvenue sur Margeo',
                       texte:
                           'Marge et stock pour revendeurs : achetez '
                           'malin, vendez plus vite, sans compte et sans '

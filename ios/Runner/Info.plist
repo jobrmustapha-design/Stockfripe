@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>StockFripe</string>
+	<string>Margeo</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>StockFripe</string>
+	<string>Margeo</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -25,9 +25,9 @@
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>StockFripe utilise vos photos pour illustrer vos articles en stock. Elles restent uniquement sur votre appareil.</string>
+	<string>Margeo utilise vos photos pour illustrer vos articles en stock. Elles restent uniquement sur votre appareil.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>StockFripe utilise l’appareil photo pour photographier vos articles en stock. Les photos restent uniquement sur votre appareil.</string>
+	<string>Margeo utilise l’appareil photo pour photographier vos articles en stock. Les photos restent uniquement sur votre appareil.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

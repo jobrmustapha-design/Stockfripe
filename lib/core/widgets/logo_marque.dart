@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_tokens.dart';
 
-/// Logo StockFripe (asset PNG 1024, coins arrondis) et titre d'écran
+/// Logo Margeo (asset PNG 1024, coins arrondis) et titre d'écran
 /// de marque : logo + titre, utilisés dans les AppBars des écrans
 /// principaux pour une identité cohérente partout.
 class LogoMarque extends StatelessWidget {
@@ -19,7 +19,7 @@ class LogoMarque extends StatelessWidget {
         width: taille,
         height: taille,
         fit: BoxFit.cover,
-        semanticLabel: 'Logo StockFripe',
+        semanticLabel: 'Logo Margeo',
       ),
     );
   }

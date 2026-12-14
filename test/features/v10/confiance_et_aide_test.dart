@@ -126,7 +126,7 @@ void main() {
       expect(lien.scheme, 'mailto');
       expect(lien.path, adresseSupport);
       expect(lien.queryParameters['subject'], contains('2.2.0'));
-      expect(lien.queryParameters['body'], contains('StockFripe 2.2.0'));
+      expect(lien.queryParameters['body'], contains('Margeo 2.2.0'));
     });
   });
 

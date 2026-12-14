@@ -49,10 +49,10 @@ String texteEtiquettes(List<Article> articles) {
       if (a.statut != StatutArticle.vendu.code) a,
   ]..sort((a, b) => a.id.compareTo(b.id));
   if (actifs.isEmpty) {
-    return 'Étiquettes StockFripe\nAucun article actif.';
+    return 'Étiquettes Margeo\nAucun article actif.';
   }
   final lignes = <String>[
-    'Étiquettes StockFripe (${actifs.length} article'
+    'Étiquettes Margeo (${actifs.length} article'
         '${actifs.length > 1 ? 's' : ''})',
     for (final a in actifs)
       '${codeInventaire(a.id)} · ${a.nom} · '

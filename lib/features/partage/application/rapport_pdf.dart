@@ -7,7 +7,7 @@ import '../domain/rapport_mensuel.dart';
 
 /// Génération du rapport mensuel PDF (étape 23, V13) avec le
 /// package libre `pdf` (compatible web/mobile, aucun `dart:io`) :
-/// en-tête StockFripe bleu nuit, synthèse du mois, ventes listées,
+/// en-tête Margeo bleu nuit, synthèse du mois, ventes listées,
 /// dépenses, bénéfice net réel, compteurs DAC7 indicatifs.
 
 String _euros(double v) => '${v.toStringAsFixed(2).replaceAll('.', ',')} €';
@@ -23,8 +23,8 @@ const _cyan = PdfColor.fromInt(0xFF0E7FA8);
 /// Construit les octets du PDF du rapport mensuel.
 Future<Uint8List> genererRapportPdf(DonneesRapportMensuel rapport) async {
   final document = pw.Document(
-    title: 'StockFripe — rapport de ${rapport.titre}',
-    author: 'StockFripe',
+    title: 'Margeo — rapport de ${rapport.titre}',
+    author: 'Margeo',
   );
   final styleTitre = pw.TextStyle(
     fontSize: 20,
@@ -74,7 +74,7 @@ Future<Uint8List> genererRapportPdf(DonneesRapportMensuel rapport) async {
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.all(36),
       footer: (contexte) => pw.Text(
-        'StockFripe — rapport généré localement le '
+        'Margeo — rapport généré localement le '
         '${_date(rapport.genereLe)} · page ${contexte.pageNumber}/'
         '${contexte.pagesCount}',
         style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
@@ -90,7 +90,7 @@ Future<Uint8List> genererRapportPdf(DonneesRapportMensuel rapport) async {
           child: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              pw.Text('StockFripe', style: styleTitre),
+              pw.Text('Margeo', style: styleTitre),
               pw.SizedBox(height: 4),
               pw.Text(
                 'Rapport mensuel — ${rapport.titre}'

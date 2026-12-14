@@ -606,7 +606,7 @@ class ComptePage extends ConsumerWidget {
             const SizedBox(height: AppTokens.espaceM),
             Center(
               child: Text(
-                'StockFripe version $versionApplication',
+                'Margeo version $versionApplication',
                 key: const Key('compte_version'),
                 style: theme.textTheme.bodySmall,
               ),
@@ -804,8 +804,8 @@ class ComptePage extends ConsumerWidget {
     await _partagerTexte(
       context,
       contenu: genererCsvStock(articles, [for (final v in ventes) v.vente]),
-      nomFichier: 'stock_stockfripe.csv',
-      sujet: 'Export du stock StockFripe',
+      nomFichier: 'stock_margeo.csv',
+      sujet: 'Export du stock Margeo',
       titreRepli: 'Export CSV du stock',
     );
   }
@@ -904,8 +904,8 @@ class ComptePage extends ConsumerWidget {
     await _partagerTexte(
       context,
       contenu: json,
-      nomFichier: 'sauvegarde_stockfripe.json',
-      sujet: 'Sauvegarde StockFripe',
+      nomFichier: 'sauvegarde_margeo.json',
+      sujet: 'Sauvegarde Margeo',
       titreRepli: 'Sauvegarde JSON',
     );
   }
@@ -940,8 +940,8 @@ class ComptePage extends ConsumerWidget {
     await _partagerTexte(
       context,
       contenu: genererCsvVentes(ventes),
-      nomFichier: 'ventes_stockfripe.csv',
-      sujet: 'Export des ventes StockFripe',
+      nomFichier: 'ventes_margeo.csv',
+      sujet: 'Export des ventes Margeo',
       titreRepli: 'Export CSV',
     );
   }

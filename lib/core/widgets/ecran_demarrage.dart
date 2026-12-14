@@ -83,7 +83,7 @@ class _ContenuDemarrage extends StatelessWidget {
         const LogoMarque(taille: 128),
         const SizedBox(height: AppTokens.espaceL),
         const Text(
-          'StockFripe',
+          'Margeo',
           style: TextStyle(
             fontFamily: 'Roboto',
             color: AppTokens.creme,

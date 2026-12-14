@@ -29,7 +29,7 @@ class _RapportPdfPageState extends ConsumerState<RapportPdfPage> {
 
   String _texteRapport(DonneesRapportMensuel rapport) {
     final lignes = <String>[
-      'StockFripe — rapport de ${rapport.titre}'
+      'Margeo — rapport de ${rapport.titre}'
           '${rapport.nomBoutique.trim().isEmpty ? '' : ' · ${rapport.nomBoutique.trim()}'}',
       'Ventes : ${rapport.nombreVentes}',
       'Chiffre d’affaires : ${_formatEuros.format(rapport.chiffreAffaires)}',
@@ -57,7 +57,7 @@ class _RapportPdfPageState extends ConsumerState<RapportPdfPage> {
               mimeType: 'application/pdf',
             ),
           ],
-          subject: 'Rapport mensuel StockFripe — ${rapport.titre}',
+          subject: 'Rapport mensuel Margeo — ${rapport.titre}',
         ),
       );
     } catch (_) {
@@ -73,7 +73,7 @@ class _RapportPdfPageState extends ConsumerState<RapportPdfPage> {
       await SharePlus.instance.share(
         ShareParams(
           text: texte,
-          subject: 'Rapport mensuel StockFripe — ${rapport.titre}',
+          subject: 'Rapport mensuel Margeo — ${rapport.titre}',
         ),
       );
     } catch (_) {

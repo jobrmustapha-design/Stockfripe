@@ -48,7 +48,7 @@ class _NouveautesPageState extends ConsumerState<NouveautesPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'StockFripe $versionActuelle',
+                    'Margeo $versionActuelle',
                     key: const Key('nouveautes_version_actuelle'),
                     style: theme.textTheme.headlineSmall?.copyWith(
                       color: AppTokens.limeAccent,
@@ -59,7 +59,7 @@ class _NouveautesPageState extends ConsumerState<NouveautesPage> {
                   Text(
                     'Le cap des 3.0 : trophées, soldes complètes '
                     'et récap hebdomadaire. Merci de faire grandir '
-                    'votre boutique avec StockFripe !',
+                    'votre boutique avec Margeo !',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: AppTokens.creme.withValues(alpha: 0.85),
                     ),

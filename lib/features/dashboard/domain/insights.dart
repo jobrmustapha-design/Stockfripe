@@ -386,7 +386,7 @@ String rapportMensuelTexte({
   );
 
   final lignes = <String>[
-    'StockFripe — rapport de ${moisNoms[maintenant.month - 1]} '
+    'Margeo — rapport de ${moisNoms[maintenant.month - 1]} '
         '${maintenant.year}'
         '${nomBoutique.trim().isEmpty ? '' : ' · ${nomBoutique.trim()}'}',
     'Ventes : ${ventesMois.length}',

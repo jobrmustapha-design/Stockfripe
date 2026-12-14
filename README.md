@@ -1,4 +1,4 @@
-# StockFripe
+# Margeo
 
 - **Dépôt** : https://github.com/jobrmustapha-design/Stockfripe
 - **Démo web (cliquable)** : https://jobrmustapha-design.github.io/Stockfripe/
@@ -293,9 +293,9 @@ docs/                      # STATUS, DECISIONS, MANUAL_STEPS, captures
 
 ## Nom et icône
 
-Le nom « StockFripe » est **provisoire** (voir
+Le nom « Margeo » est **provisoire** (voir
 [docs/DECISIONS.md](docs/DECISIONS.md)). Trois propositions sans marque
-protégée : **StockFripe** (recommandé), **MargeStock**, **FripeMarge**.
+protégée : **Margeo** (recommandé), **MargeStock**, **FripeMarge**.
 L'icône pro (étape 9, version 1.1.0) : [`assets/icon/app_icon.svg`](assets/icon/app_icon.svg)
 — étiquette de prix crème inclinée, monogramme S vert forêt, flèche de
 marge montante lime, sur dégradé forêt profond `#042C22` → émeraude

@@ -95,7 +95,7 @@ String encoderSauvegarde({
   Map<String, String> etatLocal = const {},
 }) {
   final donnees = <String, Object?>{
-    'application': 'StockFripe',
+    'application': 'Margeo',
     'version': versionSauvegarde,
     'exporteLe': maintenant.toIso8601String(),
     'articles': [
@@ -169,10 +169,9 @@ Sauvegarde decoderSauvegarde(String texte) {
   if (brut is! Map<String, Object?>) {
     throw const FormatException('Sauvegarde illisible : objet attendu.');
   }
-  if (brut['application'] != 'StockFripe') {
-    throw const FormatException(
-      'Ce fichier n’est pas une sauvegarde StockFripe.',
-    );
+  // Les sauvegardes créées sous l'ancien nom (StockFripe) restent valides.
+  if (brut['application'] != 'Margeo' && brut['application'] != 'StockFripe') {
+    throw const FormatException('Ce fichier n’est pas une sauvegarde Margeo.');
   }
   final version = brut['version'];
   if (version is! int || version < 1 || version > versionSauvegarde) {

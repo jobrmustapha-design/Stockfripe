@@ -147,7 +147,7 @@ class TropheesPage extends ConsumerWidget {
     );
     try {
       await SharePlus.instance.share(
-        ShareParams(text: texte, subject: 'Ma semaine StockFripe'),
+        ShareParams(text: texte, subject: 'Ma semaine Margeo'),
       );
     } catch (_) {
       await Clipboard.setData(ClipboardData(text: texte));

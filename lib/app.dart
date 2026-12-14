@@ -42,7 +42,7 @@ class _StockFripeAppState extends ConsumerState<StockFripeApp> {
     final tailleTexte = ref.watch(tailleTexteProvider);
 
     return MaterialApp.router(
-      title: 'StockFripe',
+      title: 'Margeo',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.clair(nuance),
       darkTheme: AppTheme.sombre(nuance),

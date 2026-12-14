@@ -65,7 +65,7 @@ class _BilanAnnuelPageState extends ConsumerState<BilanAnnuelPage> {
                 : () => SharePlus.instance.share(
                     ShareParams(
                       text: texteBilanAnnuel(bilan),
-                      subject: 'StockFripe — Mon année $annee',
+                      subject: 'Margeo — Mon année $annee',
                     ),
                   ),
           ),
@@ -238,7 +238,7 @@ class _BilanAnnuelPageState extends ConsumerState<BilanAnnuelPage> {
                 onPressed: () => SharePlus.instance.share(
                   ShareParams(
                     text: texteBilanAnnuel(bilan),
-                    subject: 'StockFripe — Mon année $annee',
+                    subject: 'Margeo — Mon année $annee',
                   ),
                 ),
                 icon: const Icon(Icons.share_outlined),

@@ -7,7 +7,7 @@ import 'features/abonnement/application/abonnement_bootstrap.dart';
 import 'features/abonnement/application/abonnement_providers.dart';
 import 'features/reglages/application/theme_prefs_provider.dart';
 
-/// Point d'entrée de StockFripe.
+/// Point d'entrée de Margeo.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();

@@ -29,7 +29,7 @@ String texteRecapHebdo({
   final debloques = tropheesDebloques(trophees);
 
   final lignes = <String>[
-    'StockFripe — ma semaine'
+    'Margeo — ma semaine'
         '${nomBoutique.trim().isEmpty ? '' : ' · ${nomBoutique.trim()}'}',
     'Ventes (7 derniers jours) : ${recentes.length}',
     'Chiffre d’affaires : ${_euros(ca)}',

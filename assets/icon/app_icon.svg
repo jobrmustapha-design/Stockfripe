@@ -1,29 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- StockFripe — logo design pro v2.0 (étape 18). Étiquette de prix crème inclinée,
-     monogramme S bleu nuit, flèche de marge montante cyan électrique,
-     sur dégradé signature nuit (#04122B) → royal (#1565D8) → indigo.
-     Master vectoriel ; les PNG sont générés en supersampling PIL. -->
+<!-- Margeo — logo : un « M » dont la dernière jambe devient une flèche de
+     marge qui monte (cyan). Dégradé bleu nuit → royal → azur, lueur cyan en
+     haut à droite. Master vectoriel ; les PNG (icônes Android, iOS, web)
+     sont rendus depuis ce fichier. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs>
     <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#04122B"/>
-      <stop offset="0.42" stop-color="#0A1F44"/>
-      <stop offset="0.78" stop-color="#1565D8"/>
-      <stop offset="1" stop-color="#3B5BFF"/>
+      <stop offset="0" stop-color="#061A47"/>
+      <stop offset="0.55" stop-color="#0E48C2"/>
+      <stop offset="1" stop-color="#2F6BFF"/>
     </linearGradient>
+    <radialGradient id="lueur" cx="0.88" cy="0.08" r="0.75">
+      <stop offset="0" stop-color="#38E1FF" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#38E1FF" stop-opacity="0"/>
+    </radialGradient>
+    
   </defs>
-  <rect width="1024" height="1024" fill="url(#fond)"/>
-  <circle cx="993" cy="-71" r="317" fill="#38E1FF" opacity="0.10"/>
-  <circle cx="-71" cy="1013" r="276" fill="#FFFFFF" opacity="0.06"/>
-  <g transform="rotate(-9 512 512)">
-    <rect x="238" y="196" width="552" height="640" rx="112" fill="#F5F9FF"/>
-    <circle cx="322" cy="292" r="42" fill="#0B3B8F"/>
-    <circle cx="322" cy="292" r="16" fill="#38E1FF"/>
+  <g>
+  <rect width="1024" height="1024" fill="url(#fond)"/><rect width="1024" height="1024" fill="url(#lueur)"/>
+  <g transform="translate(512 512) scale(1.0) translate(-512 -512) translate(-43 40)">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="112">
+      <path d="M252 758 V300 L512 560 L772 300" stroke="#F5F9FF"/>
+      <path d="M772 758 V170" stroke="#38E1FF"/>
+    </g>
+    <g fill="none" stroke="#38E1FF" stroke-linecap="round" stroke-linejoin="round" stroke-width="84">
+      <path d="M672 270 L772 170 L872 270"/>
+    </g>
   </g>
-  <path d="M648 372 C562 292 402 306 398 434 C394 548 638 522 632 646
-           C626 758 436 778 368 688"
-        fill="none" stroke="#0B3B8F" stroke-width="94" stroke-linecap="round"/>
-  <line x1="622" y1="398" x2="742" y2="278" stroke="#38E1FF"
-        stroke-width="60" stroke-linecap="round"/>
-  <polygon points="772,188 772,352 608,352" fill="#38E1FF"/>
+  </g>
 </svg>

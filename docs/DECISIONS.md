@@ -727,3 +727,22 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
   de l'utilisateur. Récap hebdo partageable depuis Mes trophées :
   agrégats des 7 derniers jours + trophées débloqués, aucun détail
   sensible.
+
+## Nouveau nom : Margeo (logo « M + flèche de marge »)
+
+- **Ce qui change** : le nom affiché partout (écrans, textes d'aide,
+  partages, PDF, exports, étiquette Android, nom iOS, titre web,
+  fiche des stores) et le logo (un « M » dont la dernière jambe devient une
+  flèche de marge qui monte). Le master est `assets/icon/app_icon.svg` ; les
+  PNG Android, iOS et web sont rendus depuis ce fichier.
+- **Ce qui ne change PAS (volontairement)** : le nom du paquet Dart
+  (`stockfripe`) et des classes (`StockFripeApp`…), l'identifiant d'application
+  (`fr.stockfripe.stockfripe`), le nom du fichier de base de données, les codes
+  articles `SF-0001` et l'adresse de support `support@stockfripe.app`.
+  Les renommer casserait les données existantes ou demande des comptes
+  (domaine, boîte mail) qui n'existent pas encore.
+- **Compatibilité** : les sauvegardes créées sous l'ancien nom (« application »
+  = `StockFripe`) se restaurent toujours ; les nouvelles portent `Margeo`.
+- **Avant publication** : vérifier la disponibilité du nom (stores, INPI/EUIPO),
+  choisir l'identifiant d'application définitif (non modifiable après la
+  première publication), créer le domaine et l'adresse de support.

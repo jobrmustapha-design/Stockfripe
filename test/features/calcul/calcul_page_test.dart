@@ -33,8 +33,9 @@ void main() {
     expect(find.byKey(const Key('resultat_marge')), findsOneWidget);
     final marge = tester.widget<Text>(find.byKey(const Key('resultat_marge')));
     expect(marge.data, contains('15,00'));
-    final pct =
-        tester.widget<Text>(find.byKey(const Key('resultat_marge_pct')));
+    final pct = tester.widget<Text>(
+      find.byKey(const Key('resultat_marge_pct')),
+    );
     expect(pct.data, contains('60,0'));
     final roi = tester.widget<Text>(find.byKey(const Key('resultat_roi')));
     expect(roi.data, contains('150,0'));
@@ -44,8 +45,9 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('la modification des frais de plateforme change le résultat',
-      (tester) async {
+  testWidgets('la modification des frais de plateforme change le résultat', (
+    tester,
+  ) async {
     final base = baseEnMemoire();
     // Base en mémoire : pas de fermeture explicite dans les tests de
     // widgets (les flux Drift peuvent émettre pendant la fermeture).
@@ -71,6 +73,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('editeur_profil')));
     await tester.pumpAndSettle();
+    // Le bandeau de marge en direct réduit la zone visible : on fait défiler
+    // jusqu'au champ avant de le chercher (les finders ignorent ce qui est
+    // sous la ligne de flottaison).
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('champ_taux')),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.enterText(find.byKey(const Key('champ_taux')), '10');
     await tester.pumpAndSettle();
 
@@ -88,8 +98,9 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('l’avertissement sur les frais variables est affiché',
-      (tester) async {
+  testWidgets('l’avertissement sur les frais variables est affiché', (
+    tester,
+  ) async {
     final base = baseEnMemoire();
     // Base en mémoire : pas de fermeture explicite dans les tests de
     // widgets (les flux Drift peuvent émettre pendant la fermeture).
@@ -100,15 +111,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // L'avertissement est sous le formulaire de saisie : défiler jusqu'à lui.
     await tester.scrollUntilVisible(
       find.textContaining('frais de plateforme changent'),
       100,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(
-      find.textContaining('frais de plateforme changent'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('frais de plateforme changent'), findsOneWidget);
 
     // Démonter l'arbre et laisser les minuteurs Drift s'achever.
     await tester.pumpWidget(const SizedBox());

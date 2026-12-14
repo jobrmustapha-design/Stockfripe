@@ -1,4 +1,4 @@
-# StockFripe — préparation des stores
+# Margeo — préparation des stores
 
 Textes et réponses prêts à copier dans App Store Connect et Google Play
 Console. Fiche validée par Mustapha le 12 décembre 2026, alignée sur
@@ -7,7 +7,7 @@ l'état réel de l'app (3.0.0, design pro bleu nuit fusionné dans `main`).
 
 ## Textes de fiche (français)
 
-- **Titre (30 caractères max)** : `StockFripe : Marge et Stock`
+- **Titre (30 caractères max)** : `Margeo : Marge et Stock`
 - **Sous-titre / description courte (30 / 80)** :
   `Marge et stock pour revendeurs`
 - **Mots-clés App Store (100 max)** :
@@ -15,7 +15,7 @@ l'état réel de l'app (3.0.0, design pro bleu nuit fusionné dans `main`).
 
 ### Description longue
 
-> StockFripe est le calculateur de marge et le suivi de stock des
+> Margeo est le calculateur de marge et le suivi de stock des
 > revendeurs d'occasion : Vinted, Leboncoin, eBay, brocantes et
 > vide-greniers.
 >

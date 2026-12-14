@@ -79,7 +79,7 @@ class Depenses extends Table {
   DateTimeColumn get creeLe => dateTime().withDefault(currentDateAndTime)();
 }
 
-/// Base de données locale StockFripe (Drift / SQLite).
+/// Base de données locale Margeo (Drift / SQLite).
 ///
 /// Les données restent sur l'appareil : aucun compte, aucun serveur.
 @DriftDatabase(tables: [Articles, Ventes, ProfilsFraisTable, Depenses])

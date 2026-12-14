@@ -32,7 +32,7 @@ class EtiquettesPage extends ConsumerWidget {
   Future<void> _partager(BuildContext context, String texte) async {
     try {
       await SharePlus.instance.share(
-        ShareParams(text: texte, subject: 'Étiquettes StockFripe'),
+        ShareParams(text: texte, subject: 'Étiquettes Margeo'),
       );
     } catch (_) {
       if (context.mounted) await _copier(context, texte);
