@@ -18,6 +18,16 @@ void main() {
 
     await tester.tap(find.text('Réglages'));
     await tester.pumpAndSettle();
+    // Le hub Réglages mène à la page dédiée aux frais par plateforme.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('tuile_frais')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.byKey(const Key('tuile_frais')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tuile_frais')));
+    await tester.pumpAndSettle();
     expect(find.text('Frais par plateforme'), findsOneWidget);
 
     // Ouvrir le profil Vinted et saisir 10 % + 0,70 €.
@@ -61,6 +71,14 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Réglages'));
+    await tester.pumpAndSettle();
+    // Apparence : page dédiée, accessible depuis le hub.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('tuile_apparence')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const Key('tuile_apparence')));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(const Key('choix_theme')),

@@ -288,6 +288,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/reglages',
                 name: 'reglages',
                 builder: (context, state) => const ReglagesPage(),
+                // Pages de section : la barre de navigation reste visible
+                // et le retour revient au hub.
+                routes: [
+                  for (final section in SectionReglages.values)
+                    GoRoute(
+                      path: section.name,
+                      name: 'reglages-${section.name}',
+                      pageBuilder: (context, state) => _pageDouce(
+                        state,
+                        ReglagesSectionPage(section: section),
+                      ),
+                    ),
+                ],
               ),
             ],
           ),

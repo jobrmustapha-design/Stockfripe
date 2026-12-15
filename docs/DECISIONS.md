@@ -746,3 +746,18 @@ finale (adaptative Android, coins iOS) sera produite à l'étape 7.
 - **Avant publication** : vérifier la disponibilité du nom (stores, INPI/EUIPO),
   choisir l'identifiant d'application définitif (non modifiable après la
   première publication), créer le domaine et l'adresse de support.
+
+## Réglages réorganisés en hub (refonte pro)
+
+- **Problème** : Réglages était une liste plate de ~20 blocs (frais par
+  plateforme en tête, puis exports, thème, compte, abonnement, aide…), et
+  « Mon compte » dupliquait une partie des mêmes entrées.
+- **Nouvelle organisation** : une carte profil (→ Mon compte), une carte
+  abonnement (statut + gestion), puis des groupes : Personnalisation,
+  Ma boutique, Données et administration, Aide et informations.
+- **Pages de section** (sous `/reglages/…`, barre de navigation conservée,
+  retour vers le hub) : Frais par plateforme, Cotisations et objectifs,
+  Données et administration, Apparence (avec aperçu en direct).
+- **Pas de connexion / compte en ligne** : l'application fonctionne sans
+  serveur (données sur l'appareil). Un vrai login demande un service
+  d'authentification et de synchronisation ; il n'est pas simulé.

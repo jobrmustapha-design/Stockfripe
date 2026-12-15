@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/data/database.dart';
 import '../../../core/data/providers.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/design_pro.dart';
 import '../../../core/widgets/logo_marque.dart';
 import '../../abonnement/application/abonnement_providers.dart';
 import '../../accomplissements/application/accomplissements_providers.dart';
@@ -35,385 +36,613 @@ import '../domain/import_csv.dart';
 final _formatPourcent = NumberFormat('0.0', 'fr_FR');
 final _formatEuros = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 
-/// Écran « Réglages » : frais par plateforme, export CSV, thème,
-/// informations légales. (L'abonnement arrive à l'étape 6.)
+/// Écran « Réglages » : un hub organisé en groupes. Chaque groupe mène à
+/// une page dédiée (frais, cotisations, données, apparence…) au lieu d'une
+/// longue liste de vingt réglages mélangés.
 class ReglagesPage extends ConsumerWidget {
   const ReglagesPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final nom = ref.watch(nomBoutiqueProvider).trim();
+    final premium = ref.watch(premiumProvider).value ?? false;
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: const TitreMarque('Réglages')),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            AppTokens.espaceM,
+            AppTokens.espaceS,
+            AppTokens.espaceM,
+            AppTokens.espaceL,
+          ),
+          children: [
+            // --- Profil -------------------------------------------------
+            CarteHero(
+              premium: premium,
+              padding: EdgeInsets.zero,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  key: const Key('tuile_compte'),
+                  onTap: () => context.go('/compte'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTokens.espaceL),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 28,
+                          backgroundColor: AppTokens.limeAccent,
+                          child: Text(
+                            initialesBoutique(nom),
+                            style: const TextStyle(
+                              fontFamily: 'Roboto',
+                              fontSize: 20,
+                              color: AppTokens.foretProfond,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppTokens.espaceM),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                nom.isEmpty ? 'Ma boutique' : nom,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: AppTokens.creme,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              Text(
+                                'Profil, boutiques et sauvegardes',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppTokens.creme.withValues(
+                                    alpha: 0.88,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: AppTokens.espaceS),
+                              _PastillePlan(premium: premium),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right, color: AppTokens.creme),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+
+            // --- Abonnement ---------------------------------------------
+            _Groupe(
+              tuiles: [
+                ListTile(
+                  key: const Key('tuile_abonnement'),
+                  leading: const _PuceReglage(Icons.workspace_premium_outlined),
+                  title: Text(premium ? 'Premium actif' : 'Version gratuite'),
+                  subtitle: Text(
+                    premium
+                        ? 'Articles illimités'
+                        : '$plafondArticlesGratuits articles actifs maximum',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/abonnement'),
+                ),
+                ListTile(
+                  key: const Key('tuile_gerer_abonnement'),
+                  leading: const _PuceReglage(Icons.manage_accounts_outlined),
+                  title: const Text('Gérer mon abonnement'),
+                  subtitle: const Text(
+                    'Plan, usage, restauration, annulation via le store',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/abonnement/gerer'),
+                ),
+              ],
+            ),
+
+            // --- Ma boutique --------------------------------------------
+            const TitreSection(titre: 'Personnalisation'),
+            _Groupe(
+              tuiles: [
+                const _Tuile(
+                  key: Key('tuile_apparence'),
+                  icone: Icons.palette_outlined,
+                  titre: 'Apparence',
+                  sousTitre:
+                      'Thème clair ou sombre, couleur d’accent, '
+                      'taille du texte',
+                  route: '/reglages/apparence',
+                ),
+                _Tuile(
+                  key: const Key('tuile_notifications'),
+                  leading: _PuceReglage(
+                    Icons.notifications_outlined,
+                    badge: ref.watch(notificationsNonLuesProvider),
+                  ),
+                  titre: 'Notifications',
+                  sousTitre:
+                      'Stock dormant, objectif, DAC7, bilan hebdomadaire',
+                  route: '/notifications',
+                ),
+              ],
+            ),
+            const TitreSection(titre: 'Ma boutique'),
+            const _Groupe(
+              tuiles: [
+                _Tuile(
+                  key: Key('tuile_plateformes'),
+                  icone: Icons.storefront_outlined,
+                  titre: 'Mes plateformes',
+                  sousTitre: 'Badges, activation et plateformes personnalisées',
+                  route: '/plateformes',
+                ),
+                _Tuile(
+                  key: Key('tuile_frais'),
+                  icone: Icons.percent_outlined,
+                  titre: 'Frais par plateforme',
+                  sousTitre: 'Les taux utilisés dans tous vos calculs de marge',
+                  route: '/reglages/frais',
+                ),
+                _Tuile(
+                  key: Key('tuile_fiscal'),
+                  icone: Icons.account_balance_outlined,
+                  titre: 'Cotisations et objectifs',
+                  sousTitre: 'Statut fiscal, objectif mensuel et annuel',
+                  route: '/reglages/fiscal',
+                ),
+                _Tuile(
+                  key: Key('tuile_depenses'),
+                  icone: Icons.receipt_long_outlined,
+                  titre: 'Dépenses',
+                  sousTitre:
+                      'Emballage, déplacements, stand : le bénéfice net réel',
+                  route: '/depenses',
+                ),
+                _Tuile(
+                  key: Key('tuile_contacts'),
+                  icone: Icons.contacts_outlined,
+                  titre: 'Contacts',
+                  sousTitre:
+                      'Acheteurs et fournisseurs, statistiques par contact',
+                  route: '/contacts',
+                ),
+                _Tuile(
+                  key: Key('tuile_soldes'),
+                  icone: Icons.local_offer_outlined,
+                  titre: 'Soldes',
+                  sousTitre: 'Campagnes de remise sur une sélection d’articles',
+                  route: '/soldes',
+                ),
+                _Tuile(
+                  key: Key('tuile_etiquettes'),
+                  icone: Icons.qr_code_2_outlined,
+                  titre: 'Étiquettes inventaire',
+                  sousTitre: 'Codes SF-0001 de vos articles, prêts à imprimer',
+                  route: '/etiquettes',
+                ),
+              ],
+            ),
+            const TitreSection(titre: 'Données et administration'),
+            const _Groupe(
+              tuiles: [
+                _Tuile(
+                  key: Key('tuile_donnees'),
+                  icone: Icons.storage_outlined,
+                  titre: 'Exports, imports et sauvegardes',
+                  sousTitre: 'CSV, livre des recettes, sauvegarde, effacement',
+                  route: '/reglages/donnees',
+                ),
+                _Tuile(
+                  key: Key('tuile_activite'),
+                  icone: Icons.history_outlined,
+                  titre: 'Journal d’activité',
+                  sousTitre: 'Ajouts, ventes, reposts et lots, jour par jour',
+                  route: '/activite',
+                ),
+              ],
+            ),
+            const TitreSection(titre: 'Aide et informations'),
+            _Groupe(
+              tuiles: [
+                _Tuile(
+                  key: const Key('tuile_nouveautes'),
+                  leading: _PuceReglage(
+                    Icons.new_releases_outlined,
+                    pastille: ref.watch(badgeNouveautesProvider),
+                    clePastille: const Key('tuile_nouveautes_badge'),
+                  ),
+                  titre: 'Nouveautés',
+                  sousTitre: 'Ce qui a changé, de la 2.0 à la 3.0',
+                  route: '/nouveautes',
+                ),
+                const _Tuile(
+                  key: Key('tuile_presentation'),
+                  icone: Icons.slideshow_outlined,
+                  titre: 'Revoir la présentation',
+                  sousTitre: 'Les 3 écrans de bienvenue de Margeo',
+                  route: '/presentation',
+                ),
+                const _Tuile(
+                  key: Key('tuile_aide'),
+                  icone: Icons.help_outline,
+                  titre: 'Aide',
+                  sousTitre: 'Questions fréquentes, support, pages légales',
+                  route: '/aide',
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.espaceS,
+              ),
+              child: Text(
+                'Margeo — calculateur de marge et suivi de stock pour '
+                'revendeurs d’occasion. Application indépendante, non '
+                'affiliée à Vinted, Leboncoin, Vestiaire Collective, eBay ou '
+                'toute autre plateforme citée. Les données restent sur votre '
+                'appareil.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
+                ),
+              ),
+            ),
+            Wrap(
+              children: [
+                TextButton(
+                  key: const Key('a_propos_confidentialite'),
+                  onPressed: () => context.go('/confidentialite'),
+                  child: const Text('Confidentialité'),
+                ),
+                TextButton(
+                  key: const Key('a_propos_cgu'),
+                  onPressed: () => context.go('/cgu'),
+                  child: const Text('Conditions d’utilisation'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Plan actuel (pastille sur la carte profil).
+class _PastillePlan extends StatelessWidget {
+  const _PastillePlan({required this.premium});
+
+  final bool premium;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppTokens.foretProfond.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(
+          color: (premium ? AppTokens.dorePremium : AppTokens.cyanElectrique)
+              .withValues(alpha: 0.6),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            premium ? Icons.workspace_premium : Icons.bolt_outlined,
+            size: 14,
+            color: premium ? AppTokens.dorePremium : AppTokens.limeAccent,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            premium ? 'Premium' : 'Plan gratuit',
+            style: TextStyle(
+              fontFamily: 'Roboto',
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: premium ? AppTokens.dorePremium : AppTokens.limeAccent,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Icône de réglage dans une pastille arrondie teintée, avec compteur ou
+/// point de notification optionnels.
+class _PuceReglage extends StatelessWidget {
+  const _PuceReglage(
+    this.icone, {
+    this.badge = 0,
+    this.pastille = false,
+    this.clePastille,
+  });
+
+  final IconData icone;
+  final int badge;
+  final bool pastille;
+  final Key? clePastille;
+
+  @override
+  Widget build(BuildContext context) {
+    final primaire = Theme.of(context).colorScheme.primary;
+    Widget icone = Icon(this.icone, size: 22, color: primaire);
+    if (badge > 0 || pastille) {
+      icone = Badge(
+        key: clePastille,
+        isLabelVisible: badge > 0 || pastille,
+        label: badge > 0 ? Text('$badge') : null,
+        child: icone,
+      );
+    }
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: primaire.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Center(child: icone),
+    );
+  }
+}
+
+/// Ligne de navigation d'un groupe de réglages.
+class _Tuile extends StatelessWidget {
+  const _Tuile({
+    super.key,
+    this.icone,
+    this.leading,
+    required this.titre,
+    required this.sousTitre,
+    required this.route,
+  });
+
+  final IconData? icone;
+  final Widget? leading;
+  final String titre;
+  final String sousTitre;
+  final String route;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: leading ?? _PuceReglage(icone ?? Icons.circle_outlined),
+      title: Text(titre),
+      subtitle: Text(sousTitre),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => context.go(route),
+    );
+  }
+}
+
+/// Carte regroupant des lignes séparées par un trait fin.
+class _Groupe extends StatelessWidget {
+  const _Groupe({required this.tuiles});
+
+  final List<Widget> tuiles;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Column(
+        children: [
+          for (var i = 0; i < tuiles.length; i++) ...[
+            if (i > 0) const Divider(height: 1, indent: 68),
+            tuiles[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Sections de Réglages affichées sur leur propre page.
+enum SectionReglages {
+  frais('Frais par plateforme'),
+  fiscal('Cotisations et objectifs'),
+  donnees('Données et administration'),
+  apparence('Apparence');
+
+  const SectionReglages(this.titre);
+
+  final String titre;
+}
+
+/// Page d'une section de réglages (frais, cotisations et objectifs,
+/// données, apparence).
+class ReglagesSectionPage extends ConsumerWidget {
+  const ReglagesSectionPage({super.key, required this.section});
+
+  final SectionReglages section;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profils = ref.watch(profilsFraisProvider).value ?? profilsFraisDefaut;
     final modeTheme = ref.watch(themeModeProvider);
 
-    return Scaffold(
-      appBar: AppBar(title: const TitreMarque('Réglages')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppTokens.espaceM),
-          children: [
-            Text(
-              'Frais par plateforme',
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              child: Column(
-                children: [
-                  for (final p in profils)
-                    ListTile(
-                      key: Key('profil_${p.plateforme}'),
-                      leading: BadgePlateformeParNom(nom: p.plateforme),
-                      title: Text(p.plateforme),
-                      subtitle: Text(
-                        '${_formatPourcent.format(p.pourcentage * 100)} % '
-                        '+ ${_formatEuros.format(p.fixe)}',
-                      ),
-                      trailing: const Icon(Icons.edit_outlined),
-                      onTap: () => _editerProfil(context, ref, p),
-                    ),
-                ],
+    final List<Widget> blocs = switch (section) {
+      SectionReglages.frais => [
+        Card(
+          child: Column(
+            children: [
+              for (final p in profils)
+                ListTile(
+                  key: Key('profil_${p.plateforme}'),
+                  leading: BadgePlateformeParNom(nom: p.plateforme),
+                  title: Text(p.plateforme),
+                  subtitle: Text(
+                    '${_formatPourcent.format(p.pourcentage * 100)} % '
+                    '+ ${_formatEuros.format(p.fixe)}',
+                  ),
+                  trailing: const Icon(Icons.edit_outlined),
+                  onTap: () => _editerProfil(context, ref, p),
+                ),
+            ],
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.all(AppTokens.espaceS),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.info_outline,
+                size: 18,
+                color: AppTokens.ambreAvertissement,
               ),
-            ),
-            const Padding(
-              padding: EdgeInsets.all(AppTokens.espaceS),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.info_outline,
-                    size: 18,
-                    color: AppTokens.ambreAvertissement,
-                  ),
-                  SizedBox(width: AppTokens.espaceS),
-                  Expanded(
-                    child: Text(
-                      'Les frais changent : renseignez les valeurs réelles '
-                      'de vos plateformes avant de compter sur les marges.',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppTokens.espaceM),
-            const _SectionCotisations(),
-            const SizedBox(height: AppTokens.espaceM),
-            const _SectionObjectif(),
-            const SizedBox(height: AppTokens.espaceL),
-            const _SectionObjectifAnnuel(),
-            const SizedBox(height: AppTokens.espaceM),
-            Text('Export', style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              child: Column(
-                children: [
-                  ListTile(
-                    key: const Key('export_csv'),
-                    leading: const Icon(Icons.download_outlined),
-                    title: const Text('Exporter les ventes (CSV)'),
-                    subtitle: const Text(
-                      'Toutes les ventes, avec marges réelles',
-                    ),
-                    onTap: () => _exporterCsv(context, ref),
-                  ),
-                  ListTile(
-                    key: const Key('export_livre_recettes'),
-                    leading: const Icon(Icons.menu_book_outlined),
-                    title: const Text('Exporter le livre des recettes (CSV)'),
-                    subtitle: const Text(
-                      'Ventes triées par date : recette, frais, marge',
-                    ),
-                    onTap: () => _exporterLivreRecettes(context, ref),
-                  ),
-                  ListTile(
-                    key: const Key('import_csv'),
-                    leading: const Icon(Icons.upload_outlined),
-                    title: const Text('Importer des articles (CSV)'),
-                    subtitle: const Text(
-                      'Coller un CSV : les articles sont ajoutés, '
-                      'rien n’est écrasé',
-                    ),
-                    onTap: () => _importerCsv(context, ref),
-                  ),
-                  ListTile(
-                    key: const Key('import_ventes_csv'),
-                    leading: const Icon(Icons.point_of_sale_outlined),
-                    title: const Text('Importer des ventes (CSV)'),
-                    subtitle: const Text(
-                      'Coller un CSV : aperçu, doublons détectés, '
-                      'confirmation avant import',
-                    ),
-                    onTap: () => context.go('/import-ventes'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppTokens.espaceM),
-            Text('Thème', style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppTokens.espaceM),
-                child: SegmentedButton<ThemeMode>(
-                  key: const Key('choix_theme'),
-                  segments: const [
-                    ButtonSegment(
-                      value: ThemeMode.system,
-                      label: Text('Système'),
-                    ),
-                    ButtonSegment(value: ThemeMode.light, label: Text('Clair')),
-                    ButtonSegment(value: ThemeMode.dark, label: Text('Sombre')),
-                  ],
-                  selected: {modeTheme},
-                  onSelectionChanged: (choix) =>
-                      ref.read(themeModeProvider.notifier).choisir(choix.first),
+              SizedBox(width: AppTokens.espaceS),
+              Expanded(
+                child: Text(
+                  'Les frais changent : renseignez les valeurs réelles '
+                  'de vos plateformes avant de compter sur les marges.',
                 ),
               ),
-            ),
-            const SizedBox(height: AppTokens.espaceM),
-            Text(
-              'Couleur d’accent',
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: AppTokens.espaceS),
-            const _SectionCouleurAccent(),
-            const SizedBox(height: AppTokens.espaceM),
-            Text(
-              'Taille du texte',
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: AppTokens.espaceS),
-            const _SectionTailleTexte(),
-            const SizedBox(height: AppTokens.espaceM),
-            Text('Mon compte', style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              child: ListTile(
-                key: const Key('tuile_compte'),
-                leading: CircleAvatar(
-                  backgroundColor: AppTokens.limeAccent,
-                  child: Text(
-                    initialesBoutique(ref.watch(nomBoutiqueProvider)),
-                    style: TextStyle(
-                      fontFamily: 'Roboto',
-                      color: AppTokens.foretProfond,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppTokens.espaceM),
+      ],
+      SectionReglages.fiscal => [
+        const _SectionCotisations(),
+        const SizedBox(height: AppTokens.espaceM),
+        const _SectionObjectif(),
+        const SizedBox(height: AppTokens.espaceL),
+        const _SectionObjectifAnnuel(),
+        const SizedBox(height: AppTokens.espaceM),
+      ],
+      SectionReglages.donnees => [
+        const TitreSection(titre: 'Administration'),
+        Card(
+          child: Column(
+            children: [
+              ListTile(
+                key: const Key('admin_compte'),
+                leading: const _PuceReglage(Icons.shield_outlined),
+                title: const Text('Sauvegarde, restauration et effacement'),
+                subtitle: const Text(
+                  'Sauvegarde automatique, fichier JSON, boutiques, '
+                  'suppression de toutes les données',
                 ),
-                title: Text(
-                  ref.watch(nomBoutiqueProvider).trim().isEmpty
-                      ? 'Ma boutique'
-                      : ref.watch(nomBoutiqueProvider),
-                ),
-                subtitle: const Text('Profil local, sauvegarde et mes données'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go('/compte'),
               ),
-            ),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              child: ListTile(
-                key: const Key('tuile_plateformes'),
-                leading: const Icon(Icons.storefront_outlined),
-                title: const Text('Mes plateformes'),
-                subtitle: const Text(
-                  'Badges, activation, frais et plateformes personnalisées',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go('/plateformes'),
-              ),
-            ),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              child: ListTile(
-                key: const Key('tuile_notifications'),
-                leading: Badge(
-                  isLabelVisible: ref.watch(notificationsNonLuesProvider) > 0,
-                  label: Text('${ref.watch(notificationsNonLuesProvider)}'),
-                  child: const Icon(Icons.notifications_outlined),
-                ),
-                title: const Text('Notifications'),
-                subtitle: const Text(
-                  'Stock dormant, objectif, DAC7, bilan hebdomadaire',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go('/notifications'),
-              ),
-            ),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              child: ListTile(
-                key: const Key('tuile_etiquettes'),
-                leading: const Icon(Icons.qr_code_2_outlined),
-                title: const Text('Étiquettes inventaire'),
-                subtitle: const Text(
-                  'Codes SF-0001 de vos articles, prêts à imprimer',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go('/etiquettes'),
-              ),
-            ),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              child: ListTile(
-                key: const Key('tuile_depenses'),
-                leading: const Icon(Icons.receipt_long_outlined),
-                title: const Text('Dépenses'),
-                subtitle: const Text(
-                  'Emballage, déplacements, stand : le bénéfice net réel',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go('/depenses'),
-              ),
-            ),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              child: ListTile(
-                key: const Key('tuile_contacts'),
-                leading: const Icon(Icons.contacts_outlined),
-                title: const Text('Contacts'),
-                subtitle: const Text(
-                  'Acheteurs et fournisseurs, statistiques par contact',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go('/contacts'),
-              ),
-            ),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              child: ListTile(
-                key: const Key('tuile_soldes'),
-                leading: const Icon(Icons.local_offer_outlined),
-                title: const Text('Soldes'),
-                subtitle: const Text(
-                  'Campagnes de remise sur une sélection d’articles',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go('/soldes'),
-              ),
-            ),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              child: ListTile(
-                key: const Key('tuile_nouveautes'),
-                leading: Badge(
-                  key: const Key('tuile_nouveautes_badge'),
-                  isLabelVisible: ref.watch(badgeNouveautesProvider),
-                  child: const Icon(Icons.new_releases_outlined),
-                ),
-                title: const Text('Nouveautés'),
-                subtitle: const Text('Ce qui a changé, de la 2.0 à la 3.0'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go('/nouveautes'),
-              ),
-            ),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              child: ListTile(
-                key: const Key('tuile_activite'),
-                leading: const Icon(Icons.history_outlined),
+              const Divider(height: 1, indent: 68),
+              ListTile(
+                key: const Key('admin_activite'),
+                leading: const _PuceReglage(Icons.history_outlined),
                 title: const Text('Journal d’activité'),
-                subtitle: const Text(
-                  'Ajouts, ventes, reposts et lots, jour par jour',
-                ),
+                subtitle: const Text('Qui a fait quoi, jour par jour'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go('/activite'),
               ),
-            ),
-            const SizedBox(height: AppTokens.espaceM),
-            Text('Abonnement', style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              child: ListTile(
-                key: const Key('tuile_abonnement'),
-                leading: const Icon(Icons.workspace_premium_outlined),
-                title: Text(
-                  ref.watch(premiumProvider).value ?? false
-                      ? 'Premium actif'
-                      : 'Version gratuite',
-                ),
-                subtitle: Text(
-                  ref.watch(premiumProvider).value ?? false
-                      ? 'Articles illimités'
-                      : '$plafondArticlesGratuits articles actifs maximum',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go('/abonnement'),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppTokens.espaceS),
+        Text('Export', style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: AppTokens.espaceS),
+        Card(
+          child: Column(
+            children: [
+              ListTile(
+                key: const Key('export_csv'),
+                leading: const Icon(Icons.download_outlined),
+                title: const Text('Exporter les ventes (CSV)'),
+                subtitle: const Text('Toutes les ventes, avec marges réelles'),
+                onTap: () => _exporterCsv(context, ref),
               ),
-            ),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              child: ListTile(
-                key: const Key('tuile_gerer_abonnement'),
-                leading: const Icon(Icons.manage_accounts_outlined),
-                title: const Text('Gérer mon abonnement'),
+              ListTile(
+                key: const Key('export_livre_recettes'),
+                leading: const Icon(Icons.menu_book_outlined),
+                title: const Text('Exporter le livre des recettes (CSV)'),
                 subtitle: const Text(
-                  'Plan, usage, restauration, annulation via le store',
+                  'Ventes triées par date : recette, frais, marge',
                 ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go('/abonnement/gerer'),
+                onTap: () => _exporterLivreRecettes(context, ref),
               ),
-            ),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              child: ListTile(
-                key: const Key('tuile_presentation'),
-                leading: const Icon(Icons.slideshow_outlined),
-                title: const Text('Revoir la présentation'),
-                subtitle: const Text('Les 3 écrans de bienvenue de Margeo'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go('/presentation'),
-              ),
-            ),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              child: ListTile(
-                key: const Key('tuile_aide'),
-                leading: const Icon(Icons.help_outline),
-                title: const Text('Aide'),
+              ListTile(
+                key: const Key('import_csv'),
+                leading: const Icon(Icons.upload_outlined),
+                title: const Text('Importer des articles (CSV)'),
                 subtitle: const Text(
-                  'Questions fréquentes, support, pages légales',
+                  'Coller un CSV : les articles sont ajoutés, '
+                  'rien n’est écrasé',
                 ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go('/aide'),
+                onTap: () => _importerCsv(context, ref),
               ),
-            ),
-            const SizedBox(height: AppTokens.espaceM),
-            Text('À propos', style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: AppTokens.espaceS),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppTokens.espaceM),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Margeo — calculateur de marge et suivi de stock '
-                      'pour revendeurs d’occasion. Application '
-                      'indépendante, non affiliée à Vinted, Leboncoin, '
-                      'Vestiaire Collective, eBay ou toute autre plateforme '
-                      'citée. Les données restent sur votre appareil.',
-                    ),
-                    const SizedBox(height: AppTokens.espaceS),
-                    Wrap(
-                      children: [
-                        TextButton(
-                          key: const Key('a_propos_confidentialite'),
-                          onPressed: () => context.go('/confidentialite'),
-                          child: const Text('Confidentialité'),
-                        ),
-                        TextButton(
-                          key: const Key('a_propos_cgu'),
-                          onPressed: () => context.go('/cgu'),
-                          child: const Text('Conditions d’utilisation'),
-                        ),
-                      ],
-                    ),
-                  ],
+              ListTile(
+                key: const Key('import_ventes_csv'),
+                leading: const Icon(Icons.point_of_sale_outlined),
+                title: const Text('Importer des ventes (CSV)'),
+                subtitle: const Text(
+                  'Coller un CSV : aperçu, doublons détectés, '
+                  'confirmation avant import',
                 ),
+                onTap: () => context.go('/import-ventes'),
               ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppTokens.espaceM),
+      ],
+      SectionReglages.apparence => [
+        const _ApercuApparence(),
+        const SizedBox(height: AppTokens.espaceM),
+        Text('Thème', style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: AppTokens.espaceS),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(AppTokens.espaceM),
+            child: SegmentedButton<ThemeMode>(
+              key: const Key('choix_theme'),
+              segments: const [
+                ButtonSegment(value: ThemeMode.system, label: Text('Système')),
+                ButtonSegment(value: ThemeMode.light, label: Text('Clair')),
+                ButtonSegment(value: ThemeMode.dark, label: Text('Sombre')),
+              ],
+              selected: {modeTheme},
+              onSelectionChanged: (choix) =>
+                  ref.read(themeModeProvider.notifier).choisir(choix.first),
             ),
-          ],
+          ),
+        ),
+        const SizedBox(height: AppTokens.espaceM),
+        Text('Couleur d’accent', style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: AppTokens.espaceS),
+        const _SectionCouleurAccent(),
+        const SizedBox(height: AppTokens.espaceM),
+        Text('Taille du texte', style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: AppTokens.espaceS),
+        const _SectionTailleTexte(),
+        const SizedBox(height: AppTokens.espaceM),
+      ],
+    };
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/reglages'),
+        ),
+        title: TitreMarque(section.titre),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(AppTokens.espaceM),
+          children: blocs,
         ),
       ),
     );
@@ -1003,6 +1232,61 @@ class _SectionTailleTexte extends ConsumerWidget {
             const Text(
               'Aperçu : votre marge nette, en un coup d’œil.',
               key: Key('apercu_taille_texte'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Aperçu en direct de l'apparence : une mini-carte et des commandes qui
+/// reprennent le thème, la couleur d'accent et la taille de texte choisis.
+class _ApercuApparence extends StatelessWidget {
+  const _ApercuApparence();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      key: const Key('apercu_apparence'),
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.espaceM),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Aperçu', style: theme.textTheme.bodySmall),
+            const SizedBox(height: AppTokens.espaceS),
+            Row(
+              children: [
+                const LogoMarque(),
+                const SizedBox(width: AppTokens.espaceM),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Marge nette', style: theme.textTheme.bodySmall),
+                      Text(
+                        '+14,00 €',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            Wrap(
+              spacing: AppTokens.espaceS,
+              runSpacing: AppTokens.espaceS,
+              children: [
+                FilledButton(onPressed: () {}, child: const Text('Valider')),
+                OutlinedButton(onPressed: () {}, child: const Text('Annuler')),
+                const Chip(label: Text('Vinted')),
+              ],
             ),
           ],
         ),

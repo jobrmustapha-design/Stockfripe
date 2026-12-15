@@ -13,7 +13,7 @@ void main() {
     (tester) async {
       final base = baseEnMemoire();
       // Base en mémoire : pas de fermeture explicite dans les tests de
-    // widgets (les flux Drift peuvent émettre pendant la fermeture).
+      // widgets (les flux Drift peuvent émettre pendant la fermeture).
       await tester.pumpWidget(
         ProviderScope(
           overrides: surchargesTest(base),
@@ -31,7 +31,7 @@ void main() {
         'Stock': 'Aucun article',
         'Ventes': 'Aucune vente',
         'Bilan': 'Bénéfice du mois',
-        'Réglages': 'Frais par plateforme',
+        'Réglages': 'Personnalisation',
       };
       for (final entree in onglets.entries) {
         await tester.tap(find.text(entree.key));

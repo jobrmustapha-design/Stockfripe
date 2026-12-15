@@ -74,17 +74,10 @@ class DashboardPage extends ConsumerWidget {
           data: (s) => ListView(
             padding: const EdgeInsets.all(AppTokens.espaceM),
             children: [
-              if (s.nombreVendus == 0)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTokens.espaceM),
-                    child: Text(
-                      'Aucune vente pour le moment : les indicateurs '
-                      's’afficheront dès la première vente.',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ),
-                ),
+              if (s.nombreVendus == 0) ...[
+                const _CartePremiersPas(),
+                const SizedBox(height: AppTokens.espaceM),
+              ],
               ApparitionEchelonnee(
                 index: 0,
                 child: _CarteHeros(
@@ -1166,6 +1159,58 @@ class _SectionInsights extends StatelessWidget {
             const SizedBox(height: AppTokens.espaceS),
           ],
       ],
+    );
+  }
+}
+
+/// Carte d'accueil d'un bilan encore vide : au lieu d'une simple phrase,
+/// trois actions pour démarrer (calculer, ajouter un article, encaisser).
+class _CartePremiersPas extends StatelessWidget {
+  const _CartePremiersPas();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      key: const Key('premiers_pas'),
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.espaceM),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Aucune vente pour le moment : les indicateurs '
+              's’afficheront dès la première vente.',
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: AppTokens.espaceM),
+            Wrap(
+              spacing: AppTokens.espaceS,
+              runSpacing: AppTokens.espaceS,
+              children: [
+                ActionChip(
+                  key: const Key('premiers_pas_calcul'),
+                  avatar: const Icon(Icons.calculate_outlined, size: 18),
+                  label: const Text('Calculer une marge'),
+                  onPressed: () => context.go('/'),
+                ),
+                ActionChip(
+                  key: const Key('premiers_pas_article'),
+                  avatar: const Icon(Icons.add_box_outlined, size: 18),
+                  label: const Text('Ajouter un article'),
+                  onPressed: () => context.go('/stock/nouveau'),
+                ),
+                ActionChip(
+                  key: const Key('premiers_pas_caisse'),
+                  avatar: const Icon(Icons.point_of_sale_outlined, size: 18),
+                  label: const Text('Encaisser une vente'),
+                  onPressed: () => context.go('/caisse'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
