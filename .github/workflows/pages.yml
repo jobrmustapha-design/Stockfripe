@@ -31,6 +31,11 @@ jobs:
 
       - name: Construire la version web
         run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+	
+      - name: Ajouter la maquette de refonte
+        run: |
+          mkdir -p build/web/refonte
+          cp docs/refonte/index.html build/web/refonte/index.html
 
       - name: Préparer l'artefact Pages
         uses: actions/upload-pages-artifact@v3
